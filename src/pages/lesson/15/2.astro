@@ -1,0 +1,120 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import TraceSim from '../../../components/TraceSim.astro';
+import traces from '../../../data/traces.json';
+
+const goals = [
+  '문자열에서 인덱싱과 슬라이싱으로 글자를 골라내고, 문자열을 이어 붙일 수 있다.',
+  '비교 연산과 논리 연산(and, or, not)으로 참과 거짓을 구할 수 있다.',
+  '형 변환(int, float, str)으로 자료형을 바꾸고, 자료형이 맞지 않아 생긴 오류를 읽고 고칠 수 있다.',
+];
+---
+<Lesson day={15} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 같은 기호, 다른 일</h2>
+  <Quiz q='print(123 + 456) 과 print("123" + "456") 의 결과를 차례로 쓰면?' options={['579와 579', '579와 123456', '123456과 123456', '579와 오류']} answer={1}>
+    수끼리의 <code>+</code>는 더하고, 문자열끼리의 <code>+</code>는 이어 붙여요. 같은 기호라도 자료형에 따라 하는 일이 달라요. 그래서 자료형을 아는 것이 중요해요.
+  </Quiz>
+
+  <h2 id="str">문자열: 글자 골라내기</h2>
+  <p>문자열의 글자에는 <strong>0부터</strong> 번호가 붙어 있어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>연산</th><th>뜻</th><th>예 (s = "hello")</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th>s[x]</th><td>인덱싱: x번째 글자</td><td>s[0], s[2]</td><td>'h', 'l'</td></tr>
+        <tr><th>s[x:y]</th><td>슬라이싱: x번째부터 y−1번째까지</td><td>s[0:3], s[2:5]</td><td>'hel', 'llo'</td></tr>
+        <tr><th>+</th><td>이어 붙이기</td><td>"hel" + "lo"</td><td>'hello'</td></tr>
+        <tr><th>*</th><td>되풀이하기</td><td>"가" * 5</td><td>'가가가가가'</td></tr>
+        <tr><th>len(s)</th><td>길이</td><td>len(s)</td><td>5</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <TraceSim id="d15p2-str" t={traces.t15_str} title="한 줄씩 실행해 보기: 문자열 다루기" />
+  <Quiz q='s = "python"일 때 s[1:4]는?' options={["'pyt'", "'yth'", "'ytho'", "'pyth'"]} answer={1}>
+    1번째(y)부터 3번째(h)까지예요. 끝 번호 4는 들어가지 않아요. 번호가 0부터라는 것, 끝 번호는 빠진다는 것 두 가지를 기억해요.
+  </Quiz>
+
+  <h2 id="bool">불: 참과 거짓</h2>
+  <p>비교 연산의 결과는 <code>True</code>(참)나 <code>False</code>(거짓)예요. 이런 값을 <strong>불(bool)</strong> 자료형이라고 해요. 불끼리는 논리 연산을 해요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>연산자</th><th>뜻</th><th>예</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th>and</th><td>둘 다 참일 때만 참</td><td>3 &gt; 1 and 2 &lt; 1</td><td>False</td></tr>
+        <tr><th>or</th><td>하나라도 참이면 참</td><td>3 &gt; 1 or 2 &lt; 1</td><td>True</td></tr>
+        <tr><th>not</th><td>참과 거짓을 뒤집기</td><td>not(3 &gt; 1)</td><td>False</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <TraceSim id="d15p2-bool" t={traces.t15_bool} title="한 줄씩 실행해 보기: 조건을 참과 거짓으로" />
+  <Quiz q="나이 = 20, 회원 = False일 때 (나이 < 19 and 회원) or (나이 >= 19) 의 결과는?" options={['True', 'False', '오류가 난다']} answer={0}>
+    앞의 괄호는 False and False라서 False, 뒤의 괄호는 True예요. False or True는 True예요.
+  </Quiz>
+
+  <h2 id="conv">형 변환: 자료형 바꾸기</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>함수</th><th>바꾸는 것</th><th>예</th><th>결과</th></tr></thead>
+      <tbody>
+        <tr><th>int()</th><td>실수, 문자열 → 정수</td><td>int(1.25), int("7")</td><td>1, 7</td></tr>
+        <tr><th>float()</th><td>정수, 문자열 → 실수</td><td>float("0.1")</td><td>0.1</td></tr>
+        <tr><th>str()</th><td>정수, 실수 → 문자열</td><td>str(119)</td><td>'119'</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <TraceSim id="d15p2-conv" t={traces.t15_conv} title="한 줄씩 실행해 보기: 형 변환" />
+  <Quiz q="int(3.9)의 결과는?" options={['3', '4', '3.9', '오류가 난다']} answer={0}>
+    <code>int()</code>는 반올림하지 않고 소수점 아래를 버려요. 그래서 3이에요.
+  </Quiz>
+
+  <h2 id="error">오류 메시지 읽기</h2>
+  <p>아래 코드는 오류가 나요. 끝까지 실행해 오류 메시지를 읽어 봐요.</p>
+  <TraceSim id="d15p2-err" t={traces.t15_err} title="한 줄씩 실행해 보기: 오류가 나는 코드" />
+  <p><code>TypeError</code>는 자료형이 맞지 않는다는 뜻이에요. "can only concatenate str (not "float") to str"은 "문자열에는 문자열만 이어 붙일 수 있는데 실수가 왔다"는 말이에요. 실수를 문자열로 바꿔 주면 돼요.</p>
+  <TraceSim id="d15p2-fix" t={traces.t15_fix} title="한 줄씩 실행해 보기: 고친 코드" />
+  <Callout title="오류는 고장이 아니라 안내예요">
+    <p>오류 메시지의 <strong>마지막 줄</strong>에 무엇이 잘못됐는지가, 그 위에 <strong>몇 번째 줄</strong>인지가 적혀 있어요. 오류가 나면 먼저 그 두 가지를 읽어요. 수업에서 오류를 만나면 메모에 "오류 이름, 줄 번호, 고친 방법"을 적어 둬요.</p>
+  </Callout>
+
+  <h2 id="prog">프로그램 만들기: 도서 대출 안내</h2>
+  <p>알맞은 자료형을 골라 도서관의 대출 안내를 출력하는 프로그램이에요. 먼저 한 줄씩 따라가요.</p>
+  <TraceSim id="d15p2-book" t={traces.t15_book} title="한 줄씩 실행해 보기: 도서 대출 안내" />
+  <Activity title="코랩에서 직접: 고치고 더하기" time="약 12분" kind="실습">
+    <ol>
+      <li>위의 코드를 코랩에 쓰고 실행해요. 변수마다 자료형이 무엇인지 메모에 적어요.</li>
+      <li><code>연체일</code>을 2로 바꾸면 "대출 가능"이 어떻게 될지 예상하고 실행해요.</li>
+      <li>8번 줄의 <code>str(남은권수)</code>에서 <code>str( )</code>를 지우면 어떻게 될지 예상하고 실행해요. 오류 메시지를 적어요.</li>
+      <li><strong>더하기</strong>: 연체일이 0보다 크면 연체료(하루에 100원)를 출력하는 줄을 더해요. 예: <code>연체료: 200원</code></li>
+    </ol>
+    <Memo id="d15p2-book" label="자료형, 예상과 결과, 더한 코드를 적어요." rows={8} placeholder={`① 이름:      , 빌린책:      , 대출가능:
+② 예상:        → 실제:
+③ 예상:        → 오류 이름:        , 줄 번호:
+④ 더한 코드:
+
+`} />
+  </Activity>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q='날짜 = "20270315" 일 때, 달과 날을 "03월 15일"로 출력하려고 해요. 알맞은 코드는?' options={['print(날짜[4:6] + "월 " + 날짜[6:8] + "일")', 'print(날짜[5:6] + "월 " + 날짜[7:8] + "일")', 'print(날짜[4:5] + "월 " + 날짜[6:7] + "일")', 'print(날짜[4] + 6 + "월")']} answer={0}>
+    번호는 0부터예요. "20270315"에서 4~5번째가 "03", 6~7번째가 "15"예요. 슬라이싱의 끝 번호는 빠지므로 [4:6]과 [6:8]이에요.
+  </Quiz>
+  <Quiz n="도전 2" q='"7" * 3 + str(7 * 3) 의 결과는?' options={["'77721'", "'2121'", "42", "오류가 난다"]} answer={0}>
+    <code>"7" * 3</code>은 문자열을 세 번 되풀이한 "777", <code>str(7 * 3)</code>은 "21"이에요. 둘을 이어 붙이면 "77721"이에요.
+  </Quiz>
+  <Memo id="d15p2-challenge" label="도전 3. 온라인 서점의 영수증 프로그램을 만들어 보세요. 정가 12000, 할인율 0.1, 배송료 3500, 회원 True일 때 판매가(정수), 총액, 사은품 여부(판매가가 10000원 이상이거나 회원이면 True)를 출력해요. 코드와 결과를 적어요." rows={8} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>문자열에서 x번째 글자를 고르는 것을 <Blank answer="인덱싱" label="첫째 빈칸" />, x번째부터 y−1번째까지를 고르는 것을 <Blank answer="슬라이싱" label="둘째 빈칸" />이라고 해요. 참과 거짓을 나타내는 자료형은 <Blank answer="불|bool" label="셋째 빈칸" />이에요. 수를 문자열로 바꾸는 함수는 <Blank answer="str|str()" label="넷째 빈칸" />이에요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>메모는 쪽 끝의 단추로 PDF로 저장해 구글 클래스룸의 Ⅲ-02-1 게시물에 올리고, 구글 계정에서 로그아웃해요.</p>
+  </Callout>
+  <p>다음 시간에는 키보드로 값을 받고 화면에 내보내는 표준 입출력을 배워요.</p>
+</Lesson>

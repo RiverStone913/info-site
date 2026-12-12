@@ -1,0 +1,86 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import TraceSim from '../../../components/TraceSim.astro';
+import traces from '../../../data/traces.json';
+
+const goals = [
+  '표준 입력(input)과 표준 출력(print)이 무엇인지 설명할 수 있다.',
+  '키보드로 받은 값을 알맞은 자료형으로 바꾸어 계산하는 프로그램을 만들 수 있다.',
+  '입력 → 처리 → 출력의 흐름으로 프로그램을 설계할 수 있다.',
+];
+---
+<Lesson day={16} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 전기밥솥</h2>
+  <p>전기밥솥에 쌀을 넣고 취사 버튼을 누르면(입력), 밥솥이 밥을 짓고(처리), 밥이 되면 알려 줘요(출력). 프로그램도 같아요. 지금까지 만든 프로그램은 값을 코드 안에 적어 두어서, 값을 바꾸려면 코드를 고쳐야 했어요. 오늘은 실행하는 사람이 값을 넣게 만들어요.</p>
+
+  <h2 id="io">표준 입력과 표준 출력</h2>
+  <p>키보드로 프로그램에 값을 넣는 것이 <strong>표준 입력</strong>, 화면에 결과를 보여 주는 것이 <strong>표준 출력</strong>이에요. 파이썬에서는 <code>input()</code>과 <code>print()</code>가 그 일을 해요.</p>
+  <TraceSim id="d16p1-hello" t={traces.t16_hello} title="한 줄씩 실행해 보기: 이름 묻기" />
+  <p><code>input("너의 이름은? ")</code>은 따옴표 안의 글을 보여 주고, 사용자가 치고 Enter를 누른 글을 돌려줘요. 그 글이 변수 <code>이름</code>에 저장돼요.</p>
+
+  <h2 id="type">input()이 돌려주는 것은 언제나 문자열</h2>
+  <p>가격과 개수를 받아 합계를 구하려고 해요. 아래 코드는 오류가 나요. 끝까지 실행하고, 변수 표의 자료형을 봐요.</p>
+  <TraceSim id="d16p1-err" t={traces.t16_err} title="한 줄씩 실행해 보기: 오류가 나는 코드" />
+  <Quiz q="오류가 난 까닭은?" options={['가격이 너무 커서', 'input()으로 받은 값이 문자열이라서 문자열끼리 곱하려 했기 때문에', 'print()를 잘못 써서']} answer={1}>
+    <code>input()</code>은 숫자를 쳐도 문자열로 돌려줘요. "1500"과 "3"은 글자예요. 계산하려면 <code>int()</code>나 <code>float()</code>로 바꿔야 해요.
+  </Quiz>
+  <TraceSim id="d16p1-fix" t={traces.t16_fix} title="한 줄씩 실행해 보기: 고친 코드" />
+  <p><code>int(input("가격: "))</code>처럼 함수 안에 함수를 넣으면 <strong>안쪽부터</strong> 실행돼요. <code>input()</code>이 "1500"을 돌려주고, 그것을 <code>int()</code>가 1500으로 바꿔요.</p>
+  <Order q='변수1 = int(input("정수 입력: ")) 에서 9를 입력했을 때 일어나는 일을 차례대로 놓아 보세요.' items={[
+    '화면에 "정수 입력: "이 나온다',
+    '사용자가 9를 치고 Enter를 누른다',
+    'input()이 문자열 "9"를 돌려준다',
+    'int()가 문자열 "9"를 정수 9로 바꾼다',
+    '정수 9가 변수1에 저장된다',
+  ]}>
+    안쪽 함수가 먼저, 대입은 맨 마지막이에요.
+  </Order>
+  <Quiz q='a = input() 에 3을, b = int(input()) 에 3을 입력했어요. print(a + a, b + b) 의 결과는?' options={['6 6', '33 6', '33 33', '오류가 난다']} answer={1}>
+    a는 문자열 "3"이라 이어 붙여 "33", b는 정수 3이라 더해서 6이에요.
+  </Quiz>
+
+  <h2 id="prog">프로그램 만들기: 평균 속력</h2>
+  <TraceSim id="d16p1-speed" t={traces.t16_speed} title="한 줄씩 실행해 보기: 평균 속력 구하기" />
+  <Activity title="코랩에서 직접: 입력 → 처리 → 출력" time="약 15분" kind="실습">
+    <ol>
+      <li>위의 코드를 코랩에 쓰고 실행해요. 다른 값을 넣어 여러 번 실행해 봐요.</li>
+      <li>1번 줄의 <code>float( )</code>를 <code>int( )</code>로 바꾸고 10.5를 입력하면 어떻게 될지 예상하고 실행해요. 오류 메시지를 적어요.</li>
+      <li><strong>새 프로그램</strong>: 국어, 영어, 수학 점수를 입력받아 합계와 평균을 출력하는 프로그램을 만들어요. 평균은 소수 첫째 자리까지만 보이게 해요.</li>
+    </ol>
+    <Memo id="d16p1-prog" label="예상과 결과, 내가 만든 코드를 적어요." rows={9} placeholder={`② 예상:        → 오류 이름:
+③ 설계 — 입력:        / 처리:        / 출력:
+   코드:
+
+
+
+
+   넣어 본 값과 결과: `} />
+  </Activity>
+  <Callout title="프로그램을 만들기 전에 세 가지를 적어요">
+    <p><strong>입력</strong>(무엇을 받는가, 자료형은?) → <strong>처리</strong>(무엇을 계산하는가) → <strong>출력</strong>(무엇을 어떤 꼴로 보여 주는가). 이 세 가지를 먼저 적고 코드를 쓰면 훨씬 덜 헤매요.</p>
+  </Callout>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q='x = input() 에 12를 입력했어요. print(x * 2, int(x) * 2, x + "2") 의 결과는?' options={['24 24 14', '1212 24 122', '1212 24 14', '24 1212 122']} answer={1}>
+    x는 문자열 "12"예요. "12" * 2는 "1212", int("12") * 2는 24, "12" + "2"는 "122"예요.
+  </Quiz>
+  <Memo id="d16p1-challenge" label="도전 2. 물건값과 낸 돈을 입력받아 거스름돈을 5000원, 1000원, 500원, 100원짜리로 가장 적은 개수가 되게 나누어 출력하는 프로그램을 만들어 보세요(// 와 % 를 써요). 코드와 실행 결과를 적어요." rows={8} placeholder={`예) 물건값 2300, 낸 돈 10000 → 5000원 1개, 1000원 2개, 500원 1개, 100원 2개
+코드:
+`} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>키보드로 값을 넣는 것을 표준 <Blank answer="입력" label="첫째 빈칸" />, 화면에 결과를 보여 주는 것을 표준 <Blank answer="출력" label="둘째 빈칸" />이라고 해요. 함수 input()이 돌려주는 값의 자료형은 언제나 <Blank answer="문자열|str" label="셋째 빈칸" />이어서, 계산하려면 int()나 <Blank answer="float|float()" label="넷째 빈칸" />로 형 변환을 해야 해요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>메모는 쪽 끝의 단추로 PDF로 저장해 구글 클래스룸의 Ⅲ-02-2 게시물에 올리고, 구글 계정에서 로그아웃해요.</p>
+  </Callout>
+  <p>다음 시간에는 값을 파일에 저장하고 파일에서 읽어 오는 파일 입출력을 배워요.</p>
+</Lesson>

@@ -1,0 +1,91 @@
+---
+// 코드를 한 줄씩 실행해 보며 변수와 출력이 어떻게 바뀌는지 보는 시뮬레이션.
+// 실행 기록은 tools/make_traces.py 가 실제 파이썬으로 실행해 만든 것이다(src/data/traces.json). 브라우저에서 파이썬을 돌리지 않는다.
+// t: traces.json 의 항목 하나 { code: [줄…], steps: [{ line, vars: [[이름, 값, 자료형]…], out, where, end, err }…], inputs, files }
+const { id, t, title = '한 줄씩 실행해 보기' } = Astro.props;
+if (!t) throw new Error(`TraceSim(${id}): 실행 기록이 없어요. tools/snippets.py 에 넣고 make_traces.py 를 돌려요.`);
+---
+<div class="widget trace" data-trace={id} data-steps={JSON.stringify(t.steps)}>
+  <p class="widget__q">{title}</p>
+  {t.inputs.length > 0 && <p class="trace__in">키보드로 넣는 값: {t.inputs.map((v) => <code>{v}</code>)}</p>}
+  {Object.keys(t.files || {}).length > 0 && Object.entries(t.files).map(([name, body]) => (
+    <details class="trace__file"><summary>파일 <code>{name}</code>의 내용</summary><pre>{body}</pre></details>
+  ))}
+  <div class="trace__grid">
+    <ol class="trace__code" aria-label="코드">
+      {t.code.map((line, i) => <li data-line={i + 1}><code>{line || ' '}</code></li>)}
+    </ol>
+    <div class="trace__side">
+      <div class="table-wrap">
+        <table class="trace__vars">
+          <thead><tr><th>변수</th><th>값</th><th>자료형</th></tr></thead>
+          <tbody data-vars></tbody>
+        </table>
+      </div>
+      <p class="trace__label">출력</p>
+      <pre class="trace__out" data-out aria-live="polite"></pre>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <div class="btn-row">
+    <button type="button" class="btn" data-next>다음 줄</button>
+    <button type="button" class="btn btn--ghost" data-prev>이전 줄</button>
+    <button type="button" class="btn btn--ghost" data-end>끝까지</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+</div>
+
+<style is:global>
+  .trace__in code { margin-left: 6px; padding: 1px 7px; background: var(--orange-soft); border-radius: 5px; }
+  .trace__in, .trace__file { font-size: 0.9rem; margin: 0 0 6px; }
+  .trace__file pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 0.85rem; margin: 4px 0 0; white-space: pre-wrap; }
+  .trace__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+  @media (max-width: 760px) { .trace__grid { grid-template-columns: 1fr; } }
+  .trace__code { margin: 0; padding: 8px 0; background: var(--code-bg); border-radius: 10px; overflow-x: auto; list-style: none; counter-reset: ln; }
+  .trace__code li { counter-increment: ln; display: flex; gap: 10px; padding: 1px 12px 1px 0; border-left: 4px solid transparent; }
+  .trace__code li::before { content: counter(ln); width: 2.2em; text-align: right; color: #9a93ad; font-family: var(--mono); font-size: 0.8rem; flex: none; padding-top: 2px; }
+  .trace__code code { font-family: var(--mono); font-size: 0.88rem; color: #f1ecfa; white-space: pre; background: none; padding: 0; }
+  .trace__code li.now { background: rgba(255, 255, 255, 0.16); border-left-color: var(--orange); }
+  .trace__code li.was { background: rgba(255, 255, 255, 0.06); }
+  .trace__vars td { font-family: var(--mono); font-size: 0.86rem; word-break: break-all; }
+  .trace__vars tr.chg td, .trace__vars tr.chg th { background: var(--orange-soft); }
+  .trace__vars td:last-child { color: var(--text-soft); font-size: 0.78rem; white-space: nowrap; }
+  .trace__label { margin: 8px 0 2px; font-size: 0.82rem; font-weight: 700; color: var(--text-soft); }
+  .trace__out { margin: 0; min-height: 3.2em; max-height: 14em; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 0.86rem; white-space: pre-wrap; }
+</style>
+
+<script>
+  function setup(root) {
+    const steps = JSON.parse(root.dataset.steps);
+    const $ = (s) => root.querySelector(s);
+    const lines = [...root.querySelectorAll('[data-line]')], vars = $('[data-vars]'), out = $('[data-out]'), say = $('[data-say]');
+    let at = 0;
+    function draw() {
+      const st = steps[at], prev = at > 0 ? steps[at - 1] : null;
+      lines.forEach((li) => { const n = Number(li.dataset.line); li.className = n === st.line ? 'now' : (prev && n === prev.line ? 'was' : ''); });
+      const before = new Map((prev ? prev.vars : []).map(([k, v]) => [k, v]));
+      const same = !prev || prev.where === st.where;
+      vars.replaceChildren(...st.vars.map(([k, v, ty]) => {
+        const tr = document.createElement('tr'), th = document.createElement('th'), a = document.createElement('td'), b = document.createElement('td');
+        th.textContent = k; a.textContent = v; b.textContent = ty; tr.append(th, a, b);
+        if (prev && same && before.get(k) !== v) tr.className = 'chg';
+        return tr;
+      }));
+      if (!st.vars.length) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 3; td.textContent = '(아직 변수가 없어요)'; tr.append(td); vars.append(tr); }
+      out.textContent = st.out || '';
+      out.scrollTop = out.scrollHeight;
+      const now = lines.find((li) => Number(li.dataset.line) === st.line);
+      if (now && now.scrollIntoView && at > 0) { const box = now.parentElement; if (box.scrollHeight > box.clientHeight) box.scrollTop = Math.max(0, now.offsetTop - box.clientHeight / 2); }
+      say.dataset.state = st.err ? 'no' : st.end ? 'ok' : '';
+      say.textContent = st.end
+        ? (st.err ? `오류가 나서 멈췄어요. ${st.err}` : `끝까지 실행했어요. (${steps.length - 1}단계)`)
+        : `${at + 1} / ${steps.length - 1}단계 · ${st.line}번 줄을 실행하려고 해요.${st.where ? ` (${st.where} 안)` : ''} 색칠된 변수는 방금 바뀐 것이에요.`;
+    }
+    $('[data-next]').addEventListener('click', () => { if (at < steps.length - 1) { at += 1; draw(); } });
+    $('[data-prev]').addEventListener('click', () => { if (at > 0) { at -= 1; draw(); } });
+    $('[data-end]').addEventListener('click', () => { at = steps.length - 1; draw(); });
+    $('[data-reset]').addEventListener('click', () => { at = 0; draw(); });
+    draw();
+  }
+  document.querySelectorAll('[data-trace]').forEach(setup);
+</script>

@@ -1,0 +1,100 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import TraceSim from '../../../components/TraceSim.astro';
+import traces from '../../../data/traces.json';
+
+const goals = [
+  '1차원 데이터와 2차원 데이터의 차이를 설명하고 생활 속의 예를 들 수 있다.',
+  '리스트와 2차원 리스트를 만들고, 인덱스로 값을 꺼내고 바꿀 수 있다.',
+  '표로 된 데이터를 2차원 리스트로 나타내어 프로그램에서 쓸 수 있다.',
+];
+---
+<Lesson day={17} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 변수가 100개 필요하다면</h2>
+  <p>우리 반 30명의 점수를 저장하려면 변수 <code>점수1</code>, <code>점수2</code>, …, <code>점수30</code>을 만들어야 할까요? 세 과목이면 90개예요. 관련 있는 데이터는 한 묶음으로 다루는 편이 좋아요.</p>
+  <Classify q="줄(행)과 칸(열)이 있는 2차원 데이터인지, 한 줄로 늘어선 1차원 데이터인지 나누어 보세요." bins={['1차원', '2차원']} items={[
+    { text: '줄 서 있는 학생들의 번호', answer: 0 },
+    { text: '요일과 교시로 찾는 시간표', answer: 1 },
+    { text: '가로줄과 세로줄이 있는 체스판', answer: 1 },
+    { text: '한 주 동안의 최고 기온 7개', answer: 0 },
+    { text: '영화관의 좌석(줄과 번호)', answer: 1 },
+  ]}>
+    위치를 수 하나로 가리킬 수 있으면 1차원, 수 두 개(행과 열)가 필요하면 2차원이에요. 2차원 이상을 <strong>다차원 데이터</strong>라고 해요.
+  </Classify>
+
+  <h2 id="list">리스트: 여러 값을 한 묶음으로</h2>
+  <p>대괄호 안에 값을 쉼표로 나눠 적으면 <strong>리스트</strong>가 돼요. 문자열처럼 번호(인덱스)가 <strong>0부터</strong> 붙어요.</p>
+  <ul>
+    <li>1차원 리스트: <code>b = [1, 2, 3, 4]</code> → <code>b[0]</code>은 1, <code>b[3]</code>은 4</li>
+    <li>2차원 리스트는 "리스트를 담은 리스트"예요: <code>c = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]]</code> → <code>c[행][열]</code>로 꺼내요. <code>c[0][3]</code>은 4, <code>c[2][1]</code>은 10</li>
+  </ul>
+  <TraceSim id="d17p1-list" t={traces.t17_list} title="한 줄씩 실행해 보기: 리스트와 2차원 리스트" />
+  <Activity title="예상하고, 따라가고, 확인하기" time="약 8분" kind="활동">
+    <ol>
+      <li>5번 줄을 실행하기 전에 <code>표[1][0]</code>과 <code>표[0][2]</code>가 무엇일지 먼저 적어요.</li>
+      <li>6번 줄 <code>표[0][0] = 9</code>를 실행하면 변수 표가 어떻게 바뀌나요?</li>
+      <li><code>len(표)</code>와 <code>len(표[0])</code>은 각각 무엇을 센 것인가요?</li>
+    </ol>
+    <Memo id="d17p1-list" label="예상과 결과를 적어요." rows={4} placeholder={`① 표[1][0] =    , 표[0][2] =
+②
+③ len(표)는        의 수, len(표[0])은        의 수`} />
+  </Activity>
+  <Quiz q="c = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]] 일 때 c[1][2]는?" options={['2', '6', '7', '10']} answer={2}>
+    행 번호 1은 둘째 줄 [5, 6, 7, 8], 열 번호 2는 그 줄의 셋째 값이에요. 앞의 번호가 행, 뒤의 번호가 열이에요.
+  </Quiz>
+  <Quiz q="같은 c에서 c[2]는 무엇일까요?" options={['9', '3', '[9, 10, 11, 12]', '오류가 난다']} answer={2}>
+    대괄호를 한 번만 쓰면 그 행 전체(1차원 리스트)가 나와요. <code>c[2][1]</code>은 "c[2]라는 리스트의 1번째"라는 뜻이에요.
+  </Quiz>
+
+  <h2 id="table">표를 2차원 리스트로</h2>
+  <p>사람은 1부터 세고 리스트는 0부터 세요. 그래서 "2반 3번"을 찾을 때는 1씩 빼서 <code>[1][2]</code>로 꺼내요.</p>
+  <TraceSim id="d17p1-time" t={traces.t17_time} title="한 줄씩 실행해 보기: 시간표에서 과목 찾기" />
+  <Quiz q="위 프로그램에 요일 3, 교시 1을 입력하면 무엇이 출력될까요?" options={['수학', '과학', '정보', '국어']} answer={1}>
+    <code>시간표[2][0]</code>, 셋째 줄의 첫째 값인 "과학"이에요.
+  </Quiz>
+
+  <h2 id="error">범위를 벗어나면</h2>
+  <TraceSim id="d17p1-err" t={traces.t17_err} title="한 줄씩 실행해 보기: 오류가 나는 코드" />
+  <p><code>IndexError: list index out of range</code>는 "리스트에 없는 번호를 가리켰다"는 뜻이에요. 값이 3개인 리스트의 번호는 0, 1, 2예요. 마지막 번호는 <code>len(리스트) - 1</code>이에요.</p>
+
+  <Activity title="코랩에서 직접: 우리 반 자리표" time="약 12분" kind="실습">
+    <ol>
+      <li>위의 시간표 프로그램을 코랩에 쓰고 실행해요.</li>
+      <li>우리 반 자리의 일부(3줄 × 4칸)를 이름 대신 <strong>지어낸 이름이나 번호</strong>로 채운 2차원 리스트 <code>자리</code>를 만들어요.</li>
+      <li>줄과 칸을 입력받아 그 자리의 값을 출력하는 프로그램을 만들어요.</li>
+      <li><strong>더하기</strong>: 입력한 줄이나 칸이 범위를 벗어나면 어떻게 되는지 실행해 보고, 오류 메시지를 적어요.</li>
+    </ol>
+    <Memo id="d17p1-prog" label="내가 만든 코드와 결과를 적어요." rows={8} placeholder={`코드:
+
+
+
+
+넣어 본 값과 결과:
+범위를 벗어났을 때의 오류: `} />
+  </Activity>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q='m = [["가", "나"], ["다", "라"], ["마", "바"]] 일 때 m[2][0] + m[0][1] + m[1][1] 의 결과는?' options={["'마나라'", "'바가다'", "'마가라'", "'다나바'"]} answer={0}>
+    m[2][0]은 "마", m[0][1]은 "나", m[1][1]은 "라"예요. 문자열끼리의 +는 이어 붙이기예요.
+  </Quiz>
+  <Quiz n="도전 2" q="a = [[1, 2], [3, 4]] 에서 a[0][1] = a[1][0] + a[1][1] 을 실행한 뒤 a는?" options={['[[1, 7], [3, 4]]', '[[7, 2], [3, 4]]', '[[1, 2], [7, 4]]', '[[1, 2], [3, 7]]']} answer={0}>
+    오른쪽을 먼저 계산하면 3 + 4 = 7이에요. 그것을 첫째 줄의 둘째 칸에 저장해요.
+  </Quiz>
+  <Memo id="d17p1-challenge" label="도전 3. 3 × 3 틱택토 판을 2차원 리스트로 만들고(빈칸은 '.', 말은 'O'와 'X'), 가운데 칸과 네 귀퉁이의 값을 출력하는 코드를 써 보세요. 가운데에 'O'를 놓는 코드도 적어요." rows={6} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>2차원 이상의 공간으로 이루어진 데이터를 <Blank answer="다차원" label="첫째 빈칸" /> 데이터라고 하고, 파이썬에서는 <Blank answer="리스트" label="둘째 빈칸" />로 나타내요. 2차원 리스트의 값은 c[<Blank answer="행" label="셋째 빈칸" />][열]로 꺼내고, 번호는 <Blank answer="0" label="넷째 빈칸" />부터 시작해요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>메모는 쪽 끝의 단추로 PDF로 저장해 구글 클래스룸의 Ⅲ-02-3 게시물에 올리고, 구글 계정에서 로그아웃해요.</p>
+  </Callout>
+  <p>다음 시간에는 면까지 있는 3차원 데이터를 다루고, 다차원 데이터로 프로그램을 만들어요.</p>
+</Lesson>
