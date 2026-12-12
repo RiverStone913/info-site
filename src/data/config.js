@@ -8,7 +8,8 @@ export const TERM = '2027-1';
 // 비워 두면 기록은 학생 기기에만 남고 교사용 모니터링 화면에는 나타나지 않는다.
 // ★ 이 과목용 구글 시트를 새로 만들어 그 주소를 넣는다(다른 과목의 주소를 쓰면 기록이 섞인다).
 // 설치 방법: info-site/backend/설치 안내.md
-export const TRACK_URL = import.meta.env.PUBLIC_TRACK_URL || 'https://script.google.com/macros/s/AKfycbzOBx_elRgkfk5M_GC4f7jPFLDy15hfI-ZsW3syNZiw9ziyQzkkr5TjtY2DbWc5Y4pv/exec';
+// import.meta.env 는 Astro(Vite)에서만 있다. node 로 바로 불러올 때(backend/build-forms.mjs)는 없으므로 ?. 로 받는다.
+export const TRACK_URL = import.meta.env?.PUBLIC_TRACK_URL || 'https://script.google.com/macros/s/AKfycbzOBx_elRgkfk5M_GC4f7jPFLDy15hfI-ZsW3syNZiw9ziyQzkkr5TjtY2DbWc5Y4pv/exec';
 
 // 학교(+학기). 한 곳뿐이면 접속 화면에서 학교를 묻지 않고 학번만 받는다.
 // backend/Code.gs 의 SCHOOLS 에는 두 학기의 값('세마고 2027-1', '세마고 2027-2')이 모두 들어 있어야 한다.
