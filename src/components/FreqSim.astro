@@ -1,0 +1,82 @@
+---
+// 속성을 골라 빈도 막대그래프를 그리고, 조건으로 걸러 보는 시뮬레이션(교과서 61~63쪽의 분석 흐름을 연습).
+// 데이터는 연습용으로 코드가 만든 가상 300건이다. 실제 교통사고 통계가 아니다(화면에도 적는다).
+// 실제 분석은 교과서의 분석 도구(코답)와 공공 데이터로 한다. 서버 없이 브라우저에서만 돈다.
+const { id = 'freq', title = '시뮬레이션: 속성을 골라 빈도 그래프 그리기', x = '요일' } = Astro.props;
+---
+<div class="widget freq" data-freq={id} data-x={x}>
+  <p class="widget__q">{title}</p>
+  <div class="freq__ctl">
+    <label>가로축에 놓을 속성 <select data-k="x"></select></label>
+    <label>걸러 보기: 속성 <select data-k="fa"></select></label>
+    <label>값 <select data-k="fv"></select></label>
+  </div>
+  <svg class="freq__svg" viewBox="0 0 640 250" role="img" aria-label="빈도 막대그래프" data-svg></svg>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small><strong>연습용 가상 데이터 300건</strong>이에요. 실제 교통사고 통계가 아니에요. 그래프를 읽는 연습에만 써요.</small>
+</div>
+
+<style is:global>
+  .freq__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .freq__ctl label { display: block; font-size: 0.92rem; }
+  .freq__ctl select { width: 100%; margin-top: 4px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .freq__svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .freq__svg rect { fill: var(--teal-2); }
+  .freq__svg text { font-size: 13px; fill: var(--text); font-family: var(--font); }
+  .freq__svg text.n { font-weight: 700; fill: var(--teal); }
+</style>
+
+<script>
+  const ATTR = {
+    '요일': ['월', '화', '수', '목', '금', '토', '일'],
+    '주야': ['주간', '야간'],
+    '사고 유형': ['차 대 차', '차 대 사람', '차량 단독'],
+    '피해자': ['승용차', '보행자', '이륜차', '자전거'],
+  };
+  // 정해진 씨앗으로 늘 같은 300건을 만든다(무작위처럼 보이지만 누구에게나 같은 데이터).
+  function build() {
+    let seed = 20270301; const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+    const pick = (names, weights) => { let r = rnd() * weights.reduce((a, b) => a + b, 0); for (let i = 0; i < names.length; i += 1) { r -= weights[i]; if (r < 0) return names[i]; } return names[names.length - 1]; };
+    const rows = [];
+    for (let i = 0; i < 300; i += 1) {
+      const type = pick(ATTR['사고 유형'], [50, 32, 18]);
+      const day = pick(ATTR['요일'], type === '차 대 사람' ? [16, 15, 16, 15, 18, 11, 9] : [15, 14, 15, 14, 16, 14, 12]);
+      const time = pick(ATTR['주야'], type === '차 대 사람' ? [42, 58] : [56, 44]);
+      const victim = type === '차 대 사람' ? '보행자' : pick(['승용차', '이륜차', '자전거'], type === '차량 단독' ? [60, 32, 8] : [66, 24, 10]);
+      rows.push({ '요일': day, '주야': time, '사고 유형': type, '피해자': victim });
+    }
+    return rows;
+  }
+  const ROWS = build();
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), NS = 'http://www.w3.org/2000/svg';
+    const xSel = $('[data-k="x"]'), faSel = $('[data-k="fa"]'), fvSel = $('[data-k="fv"]'), svg = $('[data-svg]');
+    const opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t || v; return o; };
+    Object.keys(ATTR).forEach((a) => xSel.append(opt(a)));
+    faSel.append(opt('', '거르지 않음')); Object.keys(ATTR).forEach((a) => faSel.append(opt(a)));
+    xSel.value = root.dataset.x in ATTR ? root.dataset.x : '요일';
+    const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, String(v))); if (text != null) e.textContent = text; return e; };
+    function fillValues() { fvSel.replaceChildren(); (ATTR[faSel.value] || []).forEach((v) => fvSel.append(opt(v))); fvSel.disabled = !faSel.value; }
+    function draw() {
+      const xa = xSel.value, fa = faSel.value, fv = fvSel.value;
+      const rows = fa ? ROWS.filter((r) => r[fa] === fv) : ROWS;
+      const names = ATTR[xa], counts = names.map((n) => rows.filter((r) => r[xa] === n).length), max = Math.max(1, ...counts);
+      svg.replaceChildren();
+      const w = 560 / names.length;
+      names.forEach((n, i) => {
+        const h = (counts[i] / max) * 165, x = 40 + i * w + w * 0.18;
+        svg.append(mk('rect', { x, y: 205 - h, width: w * 0.64, height: Math.max(1, h), rx: 4 }));
+        svg.append(mk('text', { x: x + w * 0.32, y: 198 - h, 'text-anchor': 'middle', class: 'n' }, counts[i]));
+        svg.append(mk('text', { x: x + w * 0.32, y: 226, 'text-anchor': 'middle' }, n));
+      });
+      svg.append(mk('text', { x: 320, y: 245, 'text-anchor': 'middle' }, xa));
+      const top = names[counts.indexOf(Math.max(...counts))], low = names[counts.indexOf(Math.min(...counts))];
+      $('[data-say]').textContent = `${fa ? `"${fa}: ${fv}"로 거른 ${rows.length}건` : `전체 ${rows.length}건`}을 ${xa}별로 센 결과예요. 가장 많은 것: ${top}(${Math.max(...counts)}건), 가장 적은 것: ${low}(${Math.min(...counts)}건).`;
+    }
+    xSel.addEventListener('input', draw);
+    faSel.addEventListener('input', () => { fillValues(); draw(); });
+    fvSel.addEventListener('input', draw);
+    fillValues(); draw();
+  }
+  document.querySelectorAll('[data-freq]').forEach(setup);
+</script>

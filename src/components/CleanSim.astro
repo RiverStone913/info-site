@@ -1,0 +1,68 @@
+---
+// 데이터 전처리(이상치와 결측치)를 직접 해 보는 시뮬레이션. 가상의 "하루 걸음 수" 12명분.
+// 이상치와 결측치를 그대로 둘 때와 뺄 때 평균과 그래프가 어떻게 달라지는지 본다. 서버 없이 브라우저에서만 돈다.
+const { id = 'clean', title = '시뮬레이션: 이상치와 결측치를 찾아 처리하기' } = Astro.props;
+const DATA = [
+  ['1번', 7200], ['2번', 8100], ['3번', null], ['4번', 6900], ['5번', 7600], ['6번', 81000],
+  ['7번', 7400], ['8번', 8300], ['9번', 0], ['10번', 7900], ['11번', null], ['12번', 7000],
+];
+---
+<div class="widget clean" data-clean={id} data-rows={JSON.stringify(DATA)}>
+  <p class="widget__q">{title}</p>
+  <p style="font-size:0.92rem;margin:0 0 6px">한 모둠 12명이 스마트 시계로 잰 하루 걸음 수예요(가상 데이터). 이상하다고 생각하는 값을 눌러서 빼 보세요. 다시 누르면 되돌아와요.</p>
+  <div class="clean__cells" data-cells role="group" aria-label="걸음 수 데이터. 누르면 계산에서 빼거나 다시 넣는다."></div>
+  <svg class="clean__svg" viewBox="0 0 600 150" role="img" aria-label="걸음 수 막대그래프" data-svg></svg>
+  <p class="fb" data-say aria-live="polite"></p>
+  <div class="btn-row"><button type="button" class="btn btn--ghost" data-reset>처음으로</button></div>
+</div>
+
+<style is:global>
+  .clean__cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; margin: 8px 0; }
+  .clean__cells button { border: 2px solid var(--line); border-radius: 8px; background: var(--surface); padding: 6px 4px; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+  .clean__cells button small { display: block; color: var(--text-soft); }
+  .clean__cells button[aria-pressed='true'] { background: var(--bg); text-decoration: line-through; opacity: 0.55; border-style: dashed; }
+  .clean__svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .clean__svg rect { fill: var(--teal-2); } .clean__svg rect.off { fill: var(--line); }
+  .clean__svg line { stroke: var(--orange); stroke-width: 2; stroke-dasharray: 6 4; }
+  .clean__svg text { font-size: 11px; fill: var(--text-soft); font-family: var(--font); }
+</style>
+
+<script>
+  function setup(root) {
+    const rows = JSON.parse(root.dataset.rows);
+    const $ = (s) => root.querySelector(s);
+    const cells = $('[data-cells]'), svg = $('[data-svg]'), NS = 'http://www.w3.org/2000/svg';
+    const off = new Set();
+    const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, String(v))); if (text) e.textContent = text; return e; };
+    function draw() {
+      cells.replaceChildren(...rows.map(([name, v], i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', off.has(i) ? 'true' : 'false');
+        const s = document.createElement('small'); s.textContent = name; b.append(s, v == null ? '(비어 있음)' : v.toLocaleString('ko-KR'));
+        b.addEventListener('click', () => { if (off.has(i)) off.delete(i); else off.add(i); draw(); });
+        return b;
+      }));
+      const used = rows.map(([, v], i) => (off.has(i) || v == null ? null : v));
+      const vals = used.filter((v) => v != null);
+      const mean = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 0;
+      const max = Math.max(1, ...vals);
+      svg.replaceChildren();
+      rows.forEach(([name, v], i) => {
+        const x = 20 + i * 48, on = used[i] != null, h = on ? (used[i] / max) * 105 : 0;
+        if (on) svg.append(mk('rect', { x, y: 125 - h, width: 34, height: Math.max(1, h), rx: 3 }));
+        svg.append(mk('text', { x: x + 17, y: 142, 'text-anchor': 'middle' }, name.replace('번', '')));
+      });
+      if (vals.length) { const y = 125 - (mean / max) * 105; svg.append(mk('line', { x1: 14, y1: y, x2: 590, y2: y })); svg.append(mk('text', { x: 588, y: y - 4, 'text-anchor': 'end' }, `평균 ${Math.round(mean).toLocaleString('ko-KR')}`)); }
+      const blanks = rows.filter(([, v], i) => v == null && !off.has(i)).length;
+      const say = $('[data-say]');
+      const left = [];
+      if (!off.has(5)) left.push('81,000(다른 값의 10배쯤)'); if (!off.has(8)) left.push('0(시계를 차지 않았을 수 있음)');
+      say.textContent = `계산에 쓴 값 ${vals.length}개, 평균 ${Math.round(mean).toLocaleString('ko-KR')}걸음.` +
+        (blanks ? ` 비어 있는 값 ${blanks}개는 평균을 낼 때 저절로 빠졌어요(결측치).` : '') +
+        (left.length ? ` 아직 남아 있는 의심스러운 값: ${left.join(', ')}.` : ' 의심스러운 값을 모두 뺐어요. 평균이 대부분의 값(7,000~8,000대)과 비슷해졌어요.');
+      say.dataset.state = left.length ? '' : 'ok';
+    }
+    $('[data-reset]').addEventListener('click', () => { off.clear(); draw(); });
+    draw();
+  }
+  document.querySelectorAll('[data-clean]').forEach(setup);
+</script>

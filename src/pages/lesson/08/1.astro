@@ -1,0 +1,107 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import UnitSim from '../../../components/UnitSim.astro';
+
+const goals = [
+  '빅데이터가 무엇인지 설명하고, 내가 날마다 만드는 데이터를 찾을 수 있다.',
+  '빅데이터의 다섯 가지 특징(5V)을 사례와 연결할 수 있다.',
+  '데이터 용량의 단위를 바꿔 계산하고, 정형 데이터와 비정형 데이터를 구별할 수 있다.',
+];
+---
+<Lesson day={8} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 오늘 내가 만든 데이터</h2>
+  <p>아침에 눈을 떠서 지금까지, 스마트폰을 한 번이라도 만졌다면 이미 데이터를 만들었어요. 검색한 낱말, 본 영상, 누른 "좋아요", 걸은 걸음 수가 모두 어딘가에 기록돼요.</p>
+  <Memo id="d08p1-open" label="오늘 쓴 앱이나 서비스 세 가지와, 그때 만들어졌을 데이터를 적어 보세요." rows={3} placeholder={`예) 버스 앱 → 내가 탄 정류장과 시각
+①
+②
+③ `} />
+
+  <h2 id="what">빅데이터</h2>
+  <p><strong>빅데이터</strong>는 사람이나 기계가 만들어 내는 방대한 양의 디지털 데이터예요. 온라인 쇼핑, 사회 관계망 서비스, 동영상 시청, 사물 인터넷이 늘면서 엄청난 양의 데이터가 실시간으로 만들어지고 쌓여요.</p>
+
+  <h2 id="unit">얼마나 큰 데이터일까</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>단위</th><th>크기</th></tr></thead>
+      <tbody>
+        <tr><th>1바이트(B)</th><td>8비트</td></tr>
+        <tr><th>1킬로바이트(KB)</th><td>1024B</td></tr>
+        <tr><th>1메가바이트(MB)</th><td>1024KB</td></tr>
+        <tr><th>1기가바이트(GB)</th><td>1024MB</td></tr>
+        <tr><th>1테라바이트(TB)</th><td>1024GB</td></tr>
+        <tr><th>1페타바이트(PB)</th><td>1024TB</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <UnitSim id="d08p1" />
+  <Activity title="예상하고, 바꿔 보고, 까닭 찾기" time="약 8분" kind="활동">
+    <ol>
+      <li>사진 한 장이 3MB일 때 1TB를 채우려면 몇 장이 필요할지 먼저 어림해 적고, 시뮬레이션으로 확인해요.</li>
+      <li>1분에 1,000장씩 올라오는 서비스에서 1PB가 쌓이는 데 얼마나 걸리나요? 1분에 1,000,000장이면요?</li>
+      <li>단위가 하나 올라갈 때마다 걸리는 시간은 몇 배가 되나요?</li>
+    </ol>
+    <Memo id="d08p1-sim" label="어림한 값과 확인한 값을 적어요." rows={4} placeholder={`① 어림:        장 → 확인:        장
+② 1,000장일 때:        / 1,000,000장일 때:
+③    배`} />
+  </Activity>
+  <Quiz q="2GB는 몇 MB일까요?" options={['200MB', '1024MB', '2000MB', '2048MB']} answer={3}>
+    1GB = 1024MB이므로 2GB = 2048MB예요. 단위가 하나 올라갈 때마다 1000배가 아니라 1024배(2의 10제곱)예요.
+  </Quiz>
+
+  <h2 id="five">빅데이터의 다섯 가지 특징(5V)</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>특징</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th>규모(Volume)</th><td>만들어지는 데이터의 양이 아주 많아요.</td></tr>
+        <tr><th>다양성(Variety)</th><td>글, 수치, 표, 소리, 이미지, 동영상, 위치처럼 유형이 여러 가지예요.</td></tr>
+        <tr><th>속도(Velocity)</th><td>실시간으로 만들어지고 바뀌어서 빠르게 모으고 고쳐야 해요.</td></tr>
+        <tr><th>정확성(Veracity)</th><td>부정확한 데이터는 분석할 가치가 없어서 정확하고 믿을 만해야 해요.</td></tr>
+        <tr><th>가치(Value)</th><td>더 나은 결정을 내리고 새로운 기회를 만드는 데 도움이 돼요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Classify q="어떤 특징과 가장 가까운지 나누어 보세요." bins={['규모', '다양성', '속도', '정확성', '가치']} items={[
+    { text: '버스 위치가 몇 초마다 새로 들어온다', answer: 2 },
+    { text: '한 서비스에 글, 사진, 영상, 위치가 함께 쌓인다', answer: 1 },
+    { text: '장난으로 쓴 가짜 후기는 분석에서 걸러 내야 한다', answer: 3 },
+    { text: '하루에 쌓이는 데이터가 페타바이트에 이른다', answer: 0 },
+    { text: '판매 기록을 분석해 다음 달에 들여올 물건을 정한다', answer: 4 },
+  ]}>
+    양이 많으면 규모, 종류가 여러 가지면 다양성, 빠르게 생기면 속도, 믿을 만한가는 정확성, 쓸모가 있는가는 가치예요.
+  </Classify>
+
+  <h2 id="shape">정형 데이터와 비정형 데이터</h2>
+  <p>표처럼 행과 열로 나뉜, 정해진 형식이 있는 데이터가 <strong>정형 데이터</strong>예요. 글, 이미지, 음성, 영상처럼 행과 열로 쉽게 나뉘지 않는 데이터가 <strong>비정형 데이터</strong>예요.</p>
+  <Classify q="정형 데이터인지 비정형 데이터인지 나누어 보세요." bins={['정형 데이터', '비정형 데이터']} items={[
+    { text: '학번, 이름, 점수가 적힌 성적표', answer: 0 },
+    { text: '친구에게 보낸 음성 메시지', answer: 1 },
+    { text: '날짜와 걸음 수가 적힌 운동 기록 표', answer: 0 },
+    { text: '급식 사진', answer: 1 },
+    { text: '영화 감상평의 글', answer: 1 },
+  ]}>
+    행과 열로 바로 정리되어 있으면 정형, 그렇지 않으면 비정형이에요. 오늘날 만들어지는 데이터의 대부분은 비정형이에요.
+  </Classify>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q="한 학생의 영화 감상평 1,000개가 있어요. '별점(1~5)의 평균'은 바로 구할 수 있는데 '어떤 낱말을 자주 썼는지'는 바로 구하기 어려워요. 까닭은?" options={['감상평이 너무 길어서', '별점은 정형 데이터이고 감상평의 글은 비정형 데이터라서', '낱말은 데이터가 아니라서']} answer={1}>
+    별점은 숫자로 된 열 하나라 바로 계산할 수 있어요. 글은 낱말로 쪼개고 세는 처리를 먼저 해야 해요. 비정형 데이터는 분석하기 전에 다룰 수 있는 꼴로 바꾸는 일이 필요해요.
+  </Quiz>
+  <Memo id="d08p1-challenge" label="도전 2. '데이터가 많기만 하면 좋은 분석이 된다'는 말이 틀릴 수 있는 까닭을 5V 가운데 두 가지를 들어 설명해 보세요." rows={4} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>사람이나 기계가 만들어 내는 방대한 양의 디지털 데이터를 <Blank answer="빅데이터" label="첫째 빈칸" />라고 해요. 빅데이터의 특징 5V는 규모, 다양성, <Blank answer="속도" label="둘째 빈칸" />, 정확성, 가치예요. 1GB는 <Blank answer="1024" label="셋째 빈칸" />MB이고, 표처럼 행과 열로 나뉜 데이터를 <Blank answer="정형" label="넷째 빈칸" /> 데이터라고 해요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>쪽 끝의 단추로 오늘 쓴 메모를 PDF로 저장해 구글 클래스룸의 Ⅱ-02-1 게시물에 올려요.</p>
+  </Callout>
+  <p>다음 시간에는 빅데이터가 어디에 쓰이는지, 데이터를 분석하는 과정은 어떻게 되는지 알아봐요.</p>
+</Lesson>

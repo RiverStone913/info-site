@@ -1,0 +1,56 @@
+---
+// 데이터 용량의 단위(B → KB → MB → GB → TB → PB, 1024배씩)를 "사진 몇 장"으로 느껴 보는 시뮬레이션.
+// 단위는 교과서 54쪽의 값(1KB = 1024B …)을 쓴다. 서버 없이 브라우저에서만 돈다.
+const { id = 'unit', title = '시뮬레이션: 데이터가 쌓이는 빠르기' } = Astro.props;
+---
+<div class="widget unit" data-unit={id}>
+  <p class="widget__q">{title}</p>
+  <div class="unit__ctl">
+    <label>사진 한 장의 크기: <b data-s-out></b><input type="range" data-k="s" min="1" max="12" value="3" /></label>
+    <label>1분에 올라오는 사진: <b data-r-out></b><input type="range" data-k="r" min="0" max="6" value="3" /></label>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>이만큼 쌓이려면</th><th>사진 수</th><th>걸리는 시간</th></tr></thead>
+      <tbody data-rows></tbody>
+    </table>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small>1KB = 1024B, 1MB = 1024KB, 1GB = 1024MB, 1TB = 1024GB, 1PB = 1024TB로 계산해요.</small>
+</div>
+
+<style is:global>
+  .unit__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .unit__ctl label { display: block; font-size: 0.92rem; }
+  .unit__ctl input { width: 100%; margin-top: 4px; }
+</style>
+
+<script>
+  const RATES = [1, 10, 100, 1000, 10000, 100000, 1000000];
+  const UNITS = [['1GB', 1024], ['1TB', 1024 * 1024], ['1PB', 1024 * 1024 * 1024]];   // MB 단위
+  function span(min) {
+    if (min < 1) return `${Math.max(1, Math.round(min * 60))}초`;
+    if (min < 60) return `${Math.round(min)}분`;
+    if (min < 60 * 24) return `${(min / 60).toFixed(1)}시간`;
+    if (min < 60 * 24 * 365) return `${(min / 60 / 24).toFixed(1)}일`;
+    return `${(min / 60 / 24 / 365).toFixed(1)}년`;
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const sIn = $('[data-k="s"]'), rIn = $('[data-k="r"]');
+    function draw() {
+      const mb = Number(sIn.value), rate = RATES[Number(rIn.value)];
+      $('[data-s-out]').textContent = `${mb}MB`; $('[data-r-out]').textContent = `${rate.toLocaleString('ko-KR')}장`;
+      $('[data-rows]').replaceChildren(...UNITS.map(([name, size]) => {
+        const n = Math.ceil(size / mb), tr = document.createElement('tr');
+        [name, `${n.toLocaleString('ko-KR')}장`, span(n / rate)].forEach((t, i) => { const c = document.createElement(i ? 'td' : 'th'); c.textContent = t; tr.append(c); });
+        return tr;
+      }));
+      const perDay = (mb * rate * 60 * 24) / 1024;
+      $('[data-say]').textContent = `하루에 ${perDay >= 1024 * 1024 ? `${(perDay / 1024 / 1024).toFixed(1)}PB` : perDay >= 1024 ? `${(perDay / 1024).toFixed(1)}TB` : `${perDay.toFixed(1)}GB`}씩 쌓여요.`;
+    }
+    [sIn, rIn].forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-unit]').forEach(setup);
+</script>
