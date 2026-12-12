@@ -453,3 +453,5 @@ kbd { font-family: var(--mono); font-size: 0.85em; background: var(--teal-soft);
 .lab-warn p { margin: 0; }
 
 .formula { background: var(--teal-soft); border-radius: 10px; padding: 10px 16px; text-align: center; }
+/* 코랩에 옮겨 쓸 코드 */
+pre.codebox { margin: 10px 0; padding: 10px 14px; background: var(--code-bg); color: #f1ecfa; border-radius: 10px; font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; white-space: pre; overflow-x: auto; text-align: left; }

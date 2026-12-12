@@ -431,4 +431,79 @@ class 반려동물:
 가.쓰다듬기()
 print(가.친밀도, 나.친밀도)
 ''', expect='초코를 쓰다듬습니다. 친밀도 + 5\n해피를 쓰다듬습니다. 친밀도 + 5\n초코를 쓰다듬습니다. 친밀도 + 5\n10 5'),
+
+    # ---------------- 프로젝트 04 통계 정보 프로그램 ----------------
+    't20_split': dict(code='''
+내용 = "18 21 47\\n"
+조각 = 내용.split()
+print(조각)
+print(len(조각), 조각[0] + 조각[1])
+print(int(조각[0]) + int(조각[1]))
+''', expect="['18', '21', '47']\n3 1821\n39"),
+    't20_read': dict(code='''
+f = open("방문객.txt", "r")
+행 = int(f.readline())
+변량 = [0] * 행
+for i in range(행):
+  내용 = f.readline()
+  조각 = 내용.split()
+  변량[i] = [0] * len(조각)
+  for j in range(len(조각)):
+    변량[i][j] = int(조각[j])
+f.close()
+print(변량)
+''', files={'방문객.txt': '2\n18 21 47\n104 95 38\n'}, expect='[[18, 21, 47], [104, 95, 38]]'),
+    't20_freq': dict(code='''
+변량 = [[18, 21, 47], [104, 95, 38]]
+계급의_크기 = 40
+도수 = [0] * 3
+for i in range(len(변량)):
+  for j in range(len(변량[i])):
+    k = 변량[i][j] // 계급의_크기
+    도수[k] = 도수[k] + 1
+print(도수)
+''', expect='[3, 1, 2]'),
+    't20_var': dict(code='''
+변량 = [[2, 4, 4], [4, 5, 5], [7, 9]]
+총합 = 0
+개수 = 0
+for i in range(len(변량)):
+  for j in range(len(변량[i])):
+    총합 = 총합 + 변량[i][j]
+    개수 = 개수 + 1
+평균 = 총합 / 개수
+제곱합 = 0
+for i in range(len(변량)):
+  for j in range(len(변량[i])):
+    편차 = 변량[i][j] - 평균
+    제곱합 = 제곱합 + 편차 * 편차
+분산 = 제곱합 / 개수
+print(평균, 분산, 분산 ** (1/2))
+''', expect='5.0 4.0 2.0'),
+    't20_median': dict(code='''
+데이터 = [18, 21, 38, 47, 95, 104]
+개수 = len(데이터)
+if 개수 % 2 == 1:
+  중앙값 = 데이터[(개수 - 1) // 2]
+else:
+  x = 데이터[(개수 - 1) // 2] + 데이터[개수 // 2]
+  중앙값 = x / 2
+print(중앙값)
+''', expect='42.5'),
+    't20_class': dict(code='''
+class 통계정보:
+  def __init__(self, 변량):
+    self.변량 = 변량
+    self.개수 = 0
+    self.총합 = 0
+    for i in range(len(변량)):
+      for j in range(len(변량[i])):
+        self.총합 = self.총합 + 변량[i][j]
+        self.개수 = self.개수 + 1
+  def 평균(self):
+    return self.총합 / self.개수
+평일 = 통계정보([[18, 21], [24, 19]])
+주말 = 통계정보([[104, 126], [131, 117]])
+print(평일.평균(), 주말.평균())
+''', expect='20.5 119.5'),
 }

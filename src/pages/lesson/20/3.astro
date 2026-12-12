@@ -1,0 +1,134 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import TraceSim from '../../../components/TraceSim.astro';
+import traces from '../../../data/traces.json';
+
+const goals = [
+  '만든 기능을 클래스의 함수로 묶어, 여러 데이터에 다시 쓸 수 있는 프로그램으로 만들 수 있다.',
+  '데이터를 바꾸어 프로그램을 시험하고 잘못된 곳을 찾아 고칠 수 있다.',
+  '서로의 프로그램을 기준에 따라 평가하고 고칠 점을 나눌 수 있다.',
+];
+const frame = String.raw`class 통계정보:
+  def __init__(self, 파일명):
+    # 파일을 읽어 self.변량(2차원 리스트), self.변량의_개수, self.변량의_총합을 만든다.
+
+  def 평균(self):
+    return self.변량의_총합 / self.변량의_개수
+
+  def 도수분포표(self, 계급의_개수, 계급의_크기):
+    # 도수를 세어 표로 출력한다.
+
+  def 분산(self):
+    # 평균은 self.평균()으로 구해 쓴다.
+
+  def 표준편차(self):
+    return self.분산() ** (1/2)
+
+  def 중앙값(self):
+    # 1차원으로 옮기기 → 정렬 → 가운데 값
+
+과학관 = 통계정보("방문객.txt")
+과학관.도수분포표(5, 40)
+print("평균: %.2f" % 과학관.평균())
+print("중앙값: %.2f" % 과학관.중앙값())
+print("분산: %.2f" % 과학관.분산())
+print("표준편차: %.2f" % 과학관.표준편차())`;
+const more = String.raw`f = open("방문객_연장.txt", "w")
+f.write("6\n")
+f.write("18 21 47 55 60 104 126\n")
+f.write("24 19 38 58 72 131 117\n")
+f.write("20 28 45 49 95 142 158\n")
+f.write("31 26 52 44 86 139 149\n")
+f.write("29 33 50 61 78 136 144\n")
+f.write("35 30 48 57 90 151 162\n")
+f.close()`;
+---
+<Lesson day={20} period={3} goals={goals}>
+  <h2 id="open">생각 열기: 전시가 2주 연장됐어요</h2>
+  <p>특별 전시가 2주 더 열려 데이터가 6주 치가 됐어요. 다른 전시의 파일도 생겼어요. 지금의 프로그램으로 두 파일의 통계를 함께 보려면 코드를 통째로 복사해 변수 이름을 모두 바꿔야 해요. 통계 정보를 <strong>객체</strong>로 만들어 두면 인스턴스만 하나 더 만들면 돼요.</p>
+  <Quiz q="통계 정보를 클래스로 만들 때, 속성(변수)으로 두기에 알맞은 것은?" options={['평균 구하기, 분산 구하기', '변량을 담은 2차원 리스트, 변량의 개수, 변량의 총합', '도수 분포표 출력하기']} answer={1}>
+    가지고 있는 값이 속성, 하는 일이 기능이에요. 평균 구하기, 도수 분포표 출력하기는 함수로 만들어요.
+  </Quiz>
+
+  <h2 id="class">클래스로 묶기</h2>
+  <p>작은 예로 먼저 봐요. <code>__init__()</code>에서 개수와 총합을 구해 두고, <code>평균()</code>이 그 값을 써요.</p>
+  <TraceSim id="d20p3-class" t={traces.t20_class} title="한 줄씩 실행해 보기: 통계정보 클래스(작은 데이터로)" />
+  <Quiz q="위 코드에서 평일.평균()과 주말.평균()이 서로 다른 값을 돌려주는 까닭은?" options={['함수 평균()이 두 개라서', '같은 함수지만 self가 가리키는 인스턴스가 달라, 저마다의 총합과 개수를 써서', '주말의 데이터가 나중에 만들어져서']} answer={1}>
+    클래스에 함수는 하나뿐이에요. 누가 불렀는가(self)에 따라 다른 값으로 계산해요.
+  </Quiz>
+  <Quiz q="클래스 안의 함수 분산()에서 평균을 구해 쓰려면 어떻게 써야 할까요?" options={['평균()', 'self.평균()', '통계정보.평균']} answer={1}>
+    같은 인스턴스의 다른 함수를 부를 때도 <code>self.</code>을 붙여요. 교과서의 프로그램에서 표준편차()가 <code>self.분산()</code>을 부르는 것과 같아요.
+  </Quiz>
+
+  <Activity title="코랩에서 직접: 3단계 만들기" time="약 20분" kind="실습">
+    <p>아래의 뼈대에 지난 시간에 만든 코드를 옮겨 넣어요. 옮길 때 바뀌는 것은 두 가지예요. ① 클래스 안이라 <strong>한 단계씩 더 들여 써요</strong>(줄을 골라 Tab). ② 인스턴스가 기억해야 할 변수 앞에 <strong>self.</strong>을 붙여요(<code>변량</code> → <code>self.변량</code>).</p>
+    <pre class="codebox">{frame}</pre>
+    <ol>
+      <li><strong>기본</strong>: <code>__init__()</code>과 <code>평균()</code>까지 완성해 평균 <code>69.79</code>가 나오게 해요.</li>
+      <li><strong>응용</strong>: 나머지 함수를 모두 완성해요. 지난 시간의 값(도수 9, 9, 4, 6, 0 / 중앙값 53.50 / 분산 2023.81 / 표준편차 44.99)과 같은지 확인해요.</li>
+      <li><strong>주석</strong>: 함수마다 무엇을 하는지 <code>#</code>으로 한 줄씩 설명을 달아요.</li>
+    </ol>
+    <Memo id="d20p3-prog" label="옮기면서 고친 곳과 만난 오류를 적어요." rows={7} placeholder={`self.을 붙인 변수:
+붙이지 않은 변수와 그 까닭:
+만난 오류(이름, 줄, 고친 방법):
+
+`} />
+  </Activity>
+
+  <h2 id="test">시험하기: 데이터를 바꿔도 맞는가</h2>
+  <Activity title="6주 치 데이터로 시험하기" time="약 10분" kind="실습">
+    <ol>
+      <li>아래의 코드로 6주 치 파일을 만들어요.</li>
+      <li><code>연장 = 통계정보("방문객_연장.txt")</code>로 인스턴스를 하나 더 만들어 같은 통계를 출력해요. 클래스의 코드는 한 줄도 고치지 않아요.</li>
+      <li>결과가 평균 <code>72.81</code>, 중앙값 <code>56.00</code>, 분산 <code>2111.11</code>, 표준편차 <code>45.95</code>, 도수 <code>13, 14, 5, 9, 1</code>인지 확인해요.</li>
+      <li><code>연장.도수분포표(8, 25)</code>로 불러 봐요. 계급의 수와 크기를 바꾸면 표가 어떻게 달라지나요? <code>연장.도수분포표(4, 40)</code>으로 부르면 어떻게 되고, 그 까닭은 무엇인가요?</li>
+    </ol>
+    <pre class="codebox">{more}</pre>
+    <Memo id="d20p3-test" label="시험한 결과를 적어요." rows={6} placeholder={`③ 같았는가:        (다르면 어디가, 왜)
+④ (8, 25)로 부르면:
+   (4, 40)으로 부르면:        → 까닭: `} />
+  </Activity>
+  <Quiz q="연장.도수분포표(4, 40)에서 오류가 나는 까닭은?" options={['계급의 크기가 너무 커서', '162 // 40 = 4인데 도수 리스트의 번호는 0~3뿐이라서', '파일을 다시 읽지 않아서']} answer={1}>
+    4주 치에서는 가장 큰 값이 158이라 (4, 40)으로도 됐어요. 데이터가 바뀌자 숨어 있던 문제가 드러났어요. 그래서 여러 데이터로 시험해야 해요.
+  </Quiz>
+
+  <h2 id="share">평가하고 나누기</h2>
+  <Activity title="짝의 프로그램 평가하기" time="약 10분" kind="활동">
+    <p>짝과 자리를 바꿔 서로의 프로그램을 실행해 보고 아래의 기준으로 살펴요.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>기준</th><th>살펴볼 것</th></tr></thead>
+        <tbody>
+          <tr><th>맞게 작동하는가</th><td>4주 치와 6주 치 모두에서 통계값이 제시된 값과 같은가</td></tr>
+          <tr><th>다시 쓸 수 있는가</th><td>파일의 줄 수나 한 줄의 값의 수가 달라도 코드를 고치지 않고 쓸 수 있는가(수를 직접 적은 곳이 없는가)</td></tr>
+          <tr><th>읽기 쉬운가</th><td>변수와 함수의 이름이 뜻을 잘 드러내는가, 주석이 알맞게 달려 있는가</td></tr>
+          <tr><th>더 나아질 곳</th><td>더하면 좋을 기능, 줄일 수 있는 되풀이</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <Memo id="d20p3-review" label="짝의 프로그램에서 잘한 점과 고치면 좋을 점, 내가 받은 의견을 적어요." rows={6} placeholder={`짝의 프로그램 — 잘한 점:
+                고치면 좋을 점:
+내가 받은 의견:
+그래서 고친 것: `} />
+  </Activity>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Memo id="d20p3-challenge" label="도전 1 (교과서 프로젝트 27쪽). 중앙값을 구할 때 쓴 선택 정렬을 버블 정렬로 바꿔 써 보세요. 결과가 같은지 확인해요." rows={7} />
+  <Memo id="d20p3-challenge2" label="도전 2. 통계정보 클래스에 기능을 더해 보세요. ① 최댓값()과 최솟값() ② 범위() = 최댓값 − 최솟값 ③ 평균보다 큰 변량의 개수를 돌려주는 평균_초과(). 더한 코드와 실행 결과를 적어요." rows={8} />
+
+  <h2 id="wrap">프로젝트를 마치며</h2>
+  <Memo id="d20p3-reflect" label="소감. ① 이 프로젝트에서 Ⅲ 영역의 어떤 내용을 썼나요? ② 가장 오래 막혔던 곳과 그것을 푼 방법은? ③ 통계 정보 프로그램을 다른 과목이나 생활의 어떤 데이터에 써 보고 싶나요?" rows={7} />
+  <Fill q="빈칸을 채워 정리해 보세요.">
+    <p>클래스로 묶으면 다른 데이터에도 <Blank answer="인스턴스" label="첫째 빈칸" />만 하나 더 만들어 같은 기능을 쓸 수 있어요. 클래스 안에서 같은 인스턴스의 변수나 함수를 쓸 때는 앞에 <Blank answer="self|self." label="둘째 빈칸" />을 붙여요. 프로그램은 한 가지 데이터로만 확인하지 말고 <Blank answer="여러|다른" label="셋째 빈칸" /> 데이터로 시험해야 해요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>완성한 코랩 노트를 <strong>파일 → 다운로드 → .ipynb 다운로드</strong>로 내려받아 메모 PDF와 함께 구글 클래스룸의 프로젝트 04 게시물에 올리고, 구글 계정에서 로그아웃해요.</p>
+  </Callout>
+  <p>다음 시간은 수행평가 ③ "문제 해결 프로그램 작성하기"예요. Ⅲ-02에서 배운 것을 스스로 쓸 수 있는지 확인해요.</p>
+</Lesson>

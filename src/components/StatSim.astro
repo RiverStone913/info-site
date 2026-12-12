@@ -1,0 +1,114 @@
+---
+// 방문객 수(가상 데이터 4주 × 7일)로 도수 분포표와 평균·중앙값·분산·표준 편차를 보는 시뮬레이션.
+// 계급의 크기를 바꾸면 표가 어떻게 달라지는지, 값 하나를 바꾸면 대푯값이 어떻게 움직이는지 본다.
+const { id = 'stat' } = Astro.props;
+const DATA = [
+  [18, 21, 47, 55, 60, 104, 126],
+  [24, 19, 38, 58, 72, 131, 117],
+  [20, 28, 45, 49, 95, 142, 158],
+  [31, 26, 52, 44, 86, 139, 149],
+];
+const DAYS = ['월', '화', '수', '목', '금', '토', '일'];
+---
+<div class="widget statsim" data-statsim={id} data-data={JSON.stringify(DATA)}>
+  <p class="widget__q">방문객 수를 통계로 정리하기 (가상 데이터, 단위: 명)</p>
+  <div class="table-wrap">
+    <table class="statsim__data">
+      <thead><tr><th></th>{DAYS.map((d) => <th>{d}</th>)}</tr></thead>
+      <tbody>
+        {DATA.map((row, i) => <tr><th>{i + 1}주</th>{row.map((v, j) => <td data-cell={`${i}-${j}`}>{v}</td>)}</tr>)}
+      </tbody>
+    </table>
+  </div>
+  <div class="statsim__ctrl">
+    <label>계급의 크기
+      <select data-k="size">
+        <option value="20">20</option><option value="25">25</option><option value="40" selected>40</option><option value="50">50</option>
+      </select>
+    </label>
+    <label class="statsim__range">4주 일요일의 값 바꾸기: <output data-x-out>149</output>명
+      <input type="range" data-k="x" min="0" max="199" step="1" value="149" />
+    </label>
+    <button type="button" class="btn btn--ghost" data-reset>처음 값으로</button>
+  </div>
+  <div class="statsim__grid">
+    <div class="table-wrap">
+      <table class="statsim__freq">
+        <thead><tr><th>계급(이상~미만)</th><th>도수</th><th>상대도수</th><th>막대</th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+    <dl class="statsim__nums">
+      <div><dt>변량의 개수</dt><dd data-n></dd></div>
+      <div><dt>평균</dt><dd data-mean></dd></div>
+      <div><dt>중앙값</dt><dd data-median></dd></div>
+      <div><dt>분산</dt><dd data-var></dd></div>
+      <div><dt>표준 편차</dt><dd data-sd></dd></div>
+    </dl>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .statsim__data td, .statsim__data th { text-align: center; padding: 4px 6px; font-size: 0.88rem; }
+  .statsim__data td.chg { background: var(--orange-soft); font-weight: 700; }
+  .statsim__ctrl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin: 10px 0; }
+  .statsim__ctrl select { margin-left: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .statsim__range { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .statsim__range input { width: 180px; max-width: 100%; }
+  .statsim__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+  .statsim__grid > * { min-width: 0; }
+  @media (max-width: 760px) { .statsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .statsim__freq td { font-size: 0.88rem; }
+  .statsim__freq td:nth-child(2), .statsim__freq td:nth-child(3) { text-align: right; font-family: var(--mono); }
+  .statsim__bar { display: block; height: 14px; min-width: 2px; background: var(--mint); border-radius: 0 4px 4px 0; }
+  .statsim__freq td:last-child { width: 40%; }
+  .statsim__nums { margin: 0; display: grid; gap: 6px; }
+  .statsim__nums div { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .statsim__nums dt { font-weight: 700; }
+  .statsim__nums dd { margin: 0; font-family: var(--mono); }
+  .statsim__nums div.chg { background: var(--orange-soft); }
+</style>
+
+<script>
+  function setup(root) {
+    const base = JSON.parse(root.dataset.data);
+    const $ = (s) => root.querySelector(s);
+    const size = $('[data-k="size"]'), x = $('[data-k="x"]'), say = $('[data-say]');
+    const LAST = [base.length - 1, base[0].length - 1], ORIG = base[LAST[0]][LAST[1]];
+    const stats = (flat) => {
+      const n = flat.length, mean = flat.reduce((a, b) => a + b, 0) / n;
+      const sorted = [...flat].sort((a, b) => a - b);
+      const median = n % 2 === 1 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
+      const variance = flat.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n;
+      return { n, mean, median, variance, sd: Math.sqrt(variance) };
+    };
+    const first = stats(base.flat());
+    function draw() {
+      const v = Number(x.value), w = Number(size.value), count = 200 / w;
+      $('[data-x-out]').textContent = String(v);
+      const cell = $(`[data-cell="${LAST[0]}-${LAST[1]}"]`); cell.textContent = String(v); cell.classList.toggle('chg', v !== ORIG);
+      const flat = base.flat(); flat[flat.length - 1] = v;
+      const freq = Array(count).fill(0); flat.forEach((d) => { freq[Math.floor(d / w)] += 1; });
+      const top = Math.max(...freq);
+      $('[data-rows]').replaceChildren(...freq.map((f, i) => {
+        const tr = document.createElement('tr');
+        const cells = [`${i * w} ~ ${i * w + w}`, String(f), (f / flat.length).toFixed(2)].map((t) => { const td = document.createElement('td'); td.textContent = t; return td; });
+        const bar = document.createElement('td'), span = document.createElement('span'); span.className = 'statsim__bar'; span.style.width = `${top ? (f / top) * 100 : 0}%`; if (!f) span.style.visibility = 'hidden'; bar.append(span);
+        tr.append(...cells, bar); return tr;
+      }));
+      const s = stats(flat);
+      const put = (key, val, was) => { const dd = $(`[data-${key}]`); dd.textContent = val; dd.parentElement.classList.toggle('chg', was !== undefined && Math.abs(was) > 1e-9); };
+      put('n', String(s.n)); put('mean', s.mean.toFixed(2), s.mean - first.mean); put('median', s.median.toFixed(2), s.median - first.median);
+      put('var', s.variance.toFixed(2), s.variance - first.variance); put('sd', s.sd.toFixed(2), s.sd - first.sd);
+      const most = freq.indexOf(top);
+      say.textContent = v === ORIG
+        ? `계급의 크기가 ${w}이면 계급은 ${count}개예요. 도수가 가장 큰 계급은 ${most * w} 이상 ${most * w + w} 미만(${top}일)이에요.`
+        : `4주 일요일의 값을 ${v}명으로 바꿨더니(처음에는 ${ORIG}명) 평균은 ${(s.mean - first.mean >= 0 ? '+' : '') + (s.mean - first.mean).toFixed(2)}, 중앙값은 ${(s.median - first.median >= 0 ? '+' : '') + (s.median - first.median).toFixed(2)}만큼 달라졌어요.`;
+    }
+    size.addEventListener('change', draw); x.addEventListener('input', draw);
+    $('[data-reset]').addEventListener('click', () => { x.value = String(ORIG); size.value = '40'; draw(); });
+    draw();
+  }
+  document.querySelectorAll('[data-statsim]').forEach(setup);
+</script>
