@@ -1,0 +1,87 @@
+---
+// 그림(그래프)으로 모델링한 문제를 직접 풀어 보는 시뮬레이션: 모든 선(다리)을 한 번씩만 지나기.
+// 쾨니히스베르크의 다리 문제(교과서 76쪽)를 점과 선으로 나타낸 것과, 견주어 볼 그림 두 개를 넣었다.
+// 점을 눌러 이어진 선을 따라 움직인다. 점마다 이어진 선의 수(홀수/짝수)를 함께 보여 준다.
+const { id = 'graphsim', title = '시뮬레이션: 모든 선을 한 번씩만 지나기' } = Astro.props;
+---
+<div class="widget graphsim" data-graphsim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="btn-row" role="group" aria-label="그림 고르기">
+    <button type="button" class="btn btn--ghost" data-preset="bridges">쾨니히스베르크의 다리</button>
+    <button type="button" class="btn btn--ghost" data-preset="house">집 모양</button>
+    <button type="button" class="btn btn--ghost" data-preset="square">네모와 대각선 하나</button>
+  </div>
+  <svg class="graphsim__svg" viewBox="0 0 420 300" role="img" aria-label="점과 선으로 나타낸 그림" data-svg></svg>
+  <p class="fb" data-say aria-live="polite"></p>
+  <div class="btn-row">
+    <button type="button" class="btn btn--ghost" data-reset>다시 하기</button>
+    <label class="graphsim__chk"><input type="checkbox" data-deg /> 점마다 이어진 선의 수 보기</label>
+  </div>
+  <small>점을 눌러 출발하고, 선으로 이어진 다음 점을 눌러 움직여요. 한 번 지난 선은 색이 바뀌고 다시 지날 수 없어요.</small>
+</div>
+
+<style is:global>
+  .graphsim__svg { width: 100%; max-width: 480px; height: auto; display: block; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); margin: 8px 0; }
+  .graphsim__svg path { fill: none; stroke: var(--text-soft); stroke-width: 4; }
+  .graphsim__svg path.used { stroke: var(--orange); stroke-width: 6; }
+  .graphsim__svg circle { fill: var(--teal-soft); stroke: var(--teal-2); stroke-width: 3; cursor: pointer; }
+  .graphsim__svg circle.here { fill: var(--teal-2); }
+  .graphsim__svg circle.can { stroke: var(--orange); stroke-dasharray: 5 3; }
+  .graphsim__svg text { font-size: 15px; font-weight: 700; fill: var(--text); pointer-events: none; font-family: var(--font); }
+  .graphsim__svg text.deg { font-size: 12px; fill: var(--orange-deep); }
+  .graphsim__svg circle.here + text { fill: #fff; }
+  .graphsim__chk { font-size: 0.9rem; align-self: center; }
+</style>
+
+<script>
+  // nodes: [이름, x, y]   edges: [a, b, 휨]  (휨: 같은 두 점을 잇는 선이 여러 개일 때 겹치지 않게 굽히는 정도)
+  const PRESETS = {
+    bridges: { nodes: [['A', 210, 150], ['B', 210, 40], ['C', 210, 260], ['D', 370, 150]], edges: [[0, 1, -28], [0, 1, 28], [0, 2, -28], [0, 2, 28], [0, 3, 0], [1, 3, 0], [2, 3, 0]],
+      note: '강 가운데의 섬 A, 강의 위쪽 B와 아래쪽 C, 또 하나의 섬 D를 점으로, 다리 7개를 선으로 나타냈어요.' },
+    house: { nodes: [['A', 110, 250], ['B', 310, 250], ['C', 310, 130], ['D', 110, 130], ['E', 210, 40]], edges: [[0, 1, 0], [1, 2, 0], [2, 3, 0], [3, 0, 0], [3, 4, 0], [4, 2, 0], [0, 2, 0], [1, 3, 0]],
+      note: '네모 위에 지붕을 얹고 대각선 두 개를 그은 그림이에요.' },
+    square: { nodes: [['A', 110, 240], ['B', 310, 240], ['C', 310, 60], ['D', 110, 60]], edges: [[0, 1, 0], [1, 2, 0], [2, 3, 0], [3, 0, 0], [0, 2, 0]],
+      note: '네모에 대각선 하나를 그은 그림이에요.' },
+  };
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), svg = $('[data-svg]'), say = $('[data-say]'), NS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, String(v))); if (text != null) e.textContent = text; return e; };
+    let P = PRESETS.bridges, used = [], here = -1, start = -1;
+    const deg = (i) => P.edges.filter((e) => e[0] === i || e[1] === i).length;
+    const free = (a, b) => P.edges.findIndex((e, k) => !used[k] && ((e[0] === a && e[1] === b) || (e[0] === b && e[1] === a)));
+    function draw(text) {
+      svg.replaceChildren();
+      P.edges.forEach(([a, b, bend], k) => {
+        const [, x1, y1] = P.nodes[a], [, x2, y2] = P.nodes[b], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy) || 1;
+        const cx = mx + (-dy / len) * bend * 2, cy = my + (dx / len) * bend * 2;
+        svg.append(mk('path', { d: `M${x1},${y1} Q${cx},${cy} ${x2},${y2}`, class: used[k] ? 'used' : '' }));
+      });
+      const showDeg = $('[data-deg]').checked;
+      P.nodes.forEach(([name, x, y], i) => {
+        const c = mk('circle', { cx: x, cy: y, r: 20, tabindex: 0, role: 'button', 'aria-label': `점 ${name}, 이어진 선 ${deg(i)}개`, class: [i === here ? 'here' : '', here >= 0 && free(here, i) >= 0 ? 'can' : ''].join(' ') });
+        const go = () => move(i); c.addEventListener('click', go); c.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+        svg.append(c, mk('text', { x, y: y + 5, 'text-anchor': 'middle' }, name));
+        if (showDeg) svg.append(mk('text', { x: x + 26, y: y - 14, class: 'deg' }, `${deg(i)}개`));
+      });
+      if (text) { say.textContent = text; return; }
+      const left = used.filter((u) => !u).length;
+      say.dataset.state = '';
+      if (here < 0) say.textContent = `${P.note} 점 하나를 눌러 출발해요.`;
+      else if (left === 0) { say.textContent = `성공! 선 ${P.edges.length}개를 모두 한 번씩 지났어요.${here === start ? ' 출발한 점으로 돌아왔어요.' : ' (출발한 점과 다른 점에서 끝났어요.)'}`; say.dataset.state = 'ok'; }
+      else if (!P.nodes.some((_, i) => free(here, i) >= 0)) { say.textContent = `막혔어요. 아직 ${left}개의 선이 남았는데 더 갈 곳이 없어요. 다른 점에서 출발해 보거나 다른 길로 가 봐요.`; say.dataset.state = 'no'; }
+      else say.textContent = `지난 선 ${P.edges.length - left}개, 남은 선 ${left}개. 점선 테두리가 있는 점으로 갈 수 있어요.`;
+    }
+    function move(i) {
+      if (here < 0) { here = start = i; draw(); return; }
+      const k = free(here, i);
+      if (k < 0) return;
+      used[k] = true; here = i; draw();
+    }
+    function load(name) { P = PRESETS[name]; used = P.edges.map(() => false); here = start = -1; draw(); }
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => load(b.dataset.preset)));
+    $('[data-reset]').addEventListener('click', () => { used = P.edges.map(() => false); here = start = -1; draw(); });
+    $('[data-deg]').addEventListener('change', () => draw(say.textContent));
+    load('bridges');
+  }
+  document.querySelectorAll('[data-graphsim]').forEach(setup);
+</script>

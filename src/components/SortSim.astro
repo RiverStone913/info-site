@@ -1,0 +1,126 @@
+---
+// 정렬 알고리즘(버블·선택·병합)을 한 단계씩 따라가며 비교 횟수와 교환 횟수를 세는 시뮬레이션.
+// 규칙은 교과서 79~82쪽과 같다.
+//   버블: 이웃한 둘을 비교해 큰 것을 뒤로. 회차마다 끝을 하나씩 줄인다(중간에 멈추지 않는다).
+//   선택: 정렬되지 않은 부분에서 가장 작은 값을 찾아 그 부분의 맨 앞과 교환(이미 맨 앞이면 교환하지 않는다).
+//   병합: 앞쪽이 하나 더 많게 반으로 나누고, 합치면서 비교한다(교과서의 구슬 5개 예에서 비교 6번).
+// 교과서의 구슬 예(21, 16, 2, 5, 9): 버블 비교 10·교환 7, 선택 비교 10·교환 3, 병합 비교 6.
+const { id = 'sortsim', title = '시뮬레이션: 정렬을 한 단계씩 따라가기', value = '21, 16, 2, 5, 9', algo = 'bubble', algos = ['bubble', 'select', 'merge'] } = Astro.props;
+const NAMES = { bubble: '버블 정렬', select: '선택 정렬', merge: '병합 정렬' };
+---
+<div class="widget sortsim" data-sortsim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="sortsim__ctl">
+    <label>데이터 (쉼표로 나눠 2~8개) <input type="text" data-k="d" value={value} autocomplete="off" spellcheck="false" /></label>
+    <label>알고리즘
+      <select data-k="a">{algos.map((a) => <option value={a} selected={a === algo}>{NAMES[a]}</option>)}</select>
+    </label>
+  </div>
+  <div class="sortsim__row" data-row aria-label="지금의 데이터"></div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <p class="sortsim__cnt">비교 <b data-c>0</b>번 · 교환 <b data-s>0</b>번 · <span data-pos></span></p>
+  <div class="btn-row">
+    <button type="button" class="btn" data-step>한 단계</button>
+    <button type="button" class="btn btn--ghost" data-all>끝까지</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+</div>
+
+<style is:global>
+  .sortsim__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .sortsim__ctl label { display: block; font-size: 0.92rem; }
+  .sortsim__ctl input, .sortsim__ctl select { width: 100%; margin-top: 4px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 1rem; }
+  .sortsim__row { display: flex; gap: 8px; align-items: flex-end; min-height: 150px; padding: 8px 4px; border-bottom: 2px solid var(--line); overflow-x: auto; }
+  .sortsim__row div { flex: 1 1 0; min-width: 34px; max-width: 70px; border-radius: 8px 8px 0 0; background: var(--teal-soft); border: 2px solid var(--line); display: flex; align-items: flex-end; justify-content: center; font-weight: 700; font-variant-numeric: tabular-nums; padding-bottom: 4px; transition: height 0.15s; }
+  .sortsim__row div.cmp { background: var(--orange-soft); border-color: var(--orange); }
+  .sortsim__row div.swp { background: var(--orange); border-color: var(--orange-deep); color: #fff; }
+  .sortsim__row div.done { background: var(--teal-2); border-color: var(--teal); color: #fff; }
+  .sortsim__row div.grp { border-color: var(--teal-2); }
+  .sortsim__cnt { margin: 6px 0; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  // 알고리즘마다 "단계 목록"을 미리 만든다. 단계: { a: 배열, hi: 강조할 자리, kind, done: 정렬 끝난 자리, grp: 묶음 자리, c: 비교, s: 교환, text }
+  function bubble(src) {
+    const a = src.slice(), steps = [], done = new Set(); let c = 0, s = 0; const n = a.length;
+    for (let i = 0; i < n - 1; i += 1) {
+      for (let j = 0; j < n - 1 - i; j += 1) {
+        c += 1; const sw = a[j] > a[j + 1];
+        steps.push({ a: a.slice(), hi: [j, j + 1], kind: 'cmp', done: [...done], c, s, text: `${i + 1}회차: [${a[j]}, ${a[j + 1]}] 비교 → ${sw ? '앞의 값이 더 크니 뒤로 보내요.' : '앞의 값이 더 크지 않으니 그대로 둬요.'}` });
+        if (sw) { [a[j], a[j + 1]] = [a[j + 1], a[j]]; s += 1; steps.push({ a: a.slice(), hi: [j, j + 1], kind: 'swp', done: [...done], c, s, text: '두 데이터의 자리를 바꿨어요.' }); }
+      }
+      done.add(n - 1 - i);
+      steps.push({ a: a.slice(), hi: [], kind: 'pass', done: [...done], c, s, text: `${i + 1}회차 끝. 남은 것 가운데 가장 큰 값(${a[n - 1 - i]})이 제자리를 찾았어요.` });
+    }
+    done.add(0); steps.push({ a: a.slice(), hi: [], kind: 'end', done: [...done], c, s, text: `정렬이 끝났어요. 비교 ${c}번, 교환 ${s}번.` });
+    return steps;
+  }
+  function select(src) {
+    const a = src.slice(), steps = [], done = new Set(); let c = 0, s = 0; const n = a.length;
+    for (let i = 0; i < n - 1; i += 1) {
+      let k = i;
+      for (let j = i + 1; j < n; j += 1) {
+        c += 1; const smaller = a[j] < a[k];
+        steps.push({ a: a.slice(), hi: [k, j], kind: 'cmp', done: [...done], c, s, text: `${i + 1}회차: [지금까지 가장 작은 값 ${a[k]}, 다음 값 ${a[j]}] 비교 → ${smaller ? '다음 값이 더 작아요. 가장 작은 값을 바꿔 기억해요.' : '그대로예요.'}` });
+        if (smaller) k = j;
+      }
+      if (k !== i) { const x = a[k], y = a[i]; [a[i], a[k]] = [a[k], a[i]]; s += 1; steps.push({ a: a.slice(), hi: [i, k], kind: 'swp', done: [...done], c, s, text: `가장 작은 값(${x})과 맨 앞의 값(${y})의 자리를 바꿨어요.` }); }
+      done.add(i);
+      steps.push({ a: a.slice(), hi: [], kind: 'pass', done: [...done], c, s, text: `${i + 1}회차 끝. 값(${a[i]})이 제자리를 찾았어요.${k === i ? ' 이미 맨 앞이라 바꾸지 않았어요.' : ''}` });
+    }
+    done.add(n - 1); steps.push({ a: a.slice(), hi: [], kind: 'end', done: [...done], c, s, text: `정렬이 끝났어요. 비교 ${c}번, 교환 ${s}번.` });
+    return steps;
+  }
+  function merge(src) {
+    const a = src.slice(), steps = []; let c = 0;
+    const range = (lo, hi) => Array.from({ length: hi - lo }, (_, i) => lo + i);
+    function sort(lo, hi) {                       // [lo, hi)
+      if (hi - lo < 2) return;
+      const mid = lo + Math.ceil((hi - lo) / 2);  // 앞쪽이 하나 더 많게 나눈다
+      steps.push({ a: a.slice(), hi: [], kind: 'split', done: [], grp: range(lo, hi), c, s: 0, text: `나누기: [${a.slice(lo, hi).join(', ')}] → [${a.slice(lo, mid).join(', ')}] + [${a.slice(mid, hi).join(', ')}]` });
+      sort(lo, mid); sort(mid, hi);
+      const L = a.slice(lo, mid), R = a.slice(mid, hi); let i = 0, j = 0, k = lo;
+      while (i < L.length && j < R.length) {
+        c += 1; const takeL = L[i] <= R[j];
+        steps.push({ a: a.slice(), hi: [lo + i, mid + j], kind: 'cmp', done: [], grp: range(lo, hi), c, s: 0, text: `합치기: [${L[i]}, ${R[j]}] 비교 → 더 작은 값(${takeL ? L[i] : R[j]})을 먼저 놓아요.` });
+        if (takeL) { i += 1; } else { j += 1; }
+      }
+      const merged = [...L, ...R].sort((x, y) => x - y);
+      merged.forEach((v, q) => { a[lo + q] = v; });
+      steps.push({ a: a.slice(), hi: [], kind: 'pass', done: [], grp: range(lo, hi), c, s: 0, text: `합친 결과: [${merged.join(', ')}]. 한쪽이 먼저 비면 남은 것은 비교 없이 붙여요.` });
+    }
+    sort(0, a.length);
+    steps.push({ a: a.slice(), hi: [], kind: 'end', done: range(0, a.length), c, s: 0, text: `정렬이 끝났어요. 비교 ${c}번.` });
+    return steps;
+  }
+  const ALGO = { bubble, select, merge };
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const dIn = $('[data-k="d"]'), aSel = $('[data-k="a"]'), row = $('[data-row]'), say = $('[data-say]');
+    let steps = [], at = -1, src = [];
+    function draw() {
+      const st = at < 0 ? { a: src, hi: [], done: [], grp: [], c: 0, s: 0, text: src.length ? '"한 단계"를 눌러 시작해요.' : '수를 쉼표로 나눠 2~8개 넣어 주세요. 예: 21, 16, 2, 5, 9' } : steps[at];
+      const max = Math.max(1, ...st.a.map(Math.abs));
+      row.replaceChildren(...st.a.map((v, i) => {
+        const d = document.createElement('div'); d.textContent = v; d.style.height = `${30 + (Math.abs(v) / max) * 100}px`;
+        if (st.done.includes(i)) d.classList.add('done');
+        if ((st.grp || []).includes(i)) d.classList.add('grp');
+        if (st.hi.includes(i)) d.classList.add(st.kind === 'swp' ? 'swp' : 'cmp');
+        return d;
+      }));
+      say.textContent = st.text; $('[data-c]').textContent = st.c; $('[data-s]').textContent = aSel.value === 'merge' ? '—' : st.s;
+      $('[data-pos]').textContent = steps.length ? `${Math.max(0, at + 1)} / ${steps.length}단계` : '';
+    }
+    function reset() {
+      src = dIn.value.split(/[,\s]+/).filter(Boolean).map(Number);
+      if (src.length < 2 || src.length > 8 || src.some((v) => !Number.isFinite(v))) { src = []; steps = []; } else steps = ALGO[aSel.value](src);
+      at = -1; draw();
+    }
+    $('[data-step]').addEventListener('click', () => { if (at < steps.length - 1) { at += 1; draw(); } });
+    $('[data-all]').addEventListener('click', () => { if (steps.length) { at = steps.length - 1; draw(); } });
+    $('[data-reset]').addEventListener('click', reset);
+    dIn.addEventListener('change', reset); aSel.addEventListener('input', reset);
+    reset();
+  }
+  document.querySelectorAll('[data-sortsim]').forEach(setup);
+</script>

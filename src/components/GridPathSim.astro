@@ -1,0 +1,91 @@
+---
+// "유사한 작은 문제로 나누기"를 격자에서 해 보는 시뮬레이션(교과서 75쪽의 쓰레기 수집 로봇과 같은 꼴, 수는 새로 정했다).
+// 로봇은 왼쪽 아래에서 출발해 위쪽이나 오른쪽으로만 움직여 오른쪽 위에 닿는다. 가장 많이 모으는 개수를 구한다.
+// 큰 문제(끝 칸까지의 최대)를 작은 문제(칸마다 "여기까지의 최대")로 나누어 한 칸씩 채워 간다.
+const { id = 'gridpath', title = '시뮬레이션: 작은 문제부터 채워 큰 문제 풀기',
+  grid = [[1, 3, 0, 2, 1], [2, 0, 3, 1, 2], [0, 2, 1, 3, 0], [1, 1, 2, 0, 3]] } = Astro.props;   // 위쪽 줄부터
+---
+<div class="widget gridpath" data-gridpath={id} data-grid={JSON.stringify(grid)}>
+  <p class="widget__q">{title}</p>
+  <div class="gridpath__wrap">
+    <figure><div class="gridpath__g" data-src role="group" aria-label="칸마다 놓인 쓰레기의 수. 누르면 수가 바뀐다."></div><figcaption>칸마다 놓인 쓰레기(눌러서 0~3으로 바꿀 수 있어요)</figcaption></figure>
+    <figure><div class="gridpath__g" data-best aria-label="그 칸까지 오면서 모을 수 있는 최대 개수"></div><figcaption>그 칸까지 모을 수 있는 최대 개수</figcaption></figure>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <div class="btn-row">
+    <button type="button" class="btn" data-step>한 칸 채우기</button>
+    <button type="button" class="btn btn--ghost" data-all>끝까지</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+  <small>출발은 왼쪽 아래(▶), 도착은 오른쪽 위(★)예요. 위쪽이나 오른쪽으로만 움직여요.</small>
+</div>
+
+<style is:global>
+  .gridpath__wrap { display: flex; flex-wrap: wrap; gap: 18px; }
+  .gridpath__wrap figure { margin: 0; }
+  .gridpath__wrap figcaption { font-size: 0.82rem; color: var(--text-soft); margin-top: 4px; max-width: 250px; }
+  .gridpath__g { display: grid; gap: 3px; }
+  .gridpath__g > * { width: 44px; height: 44px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 8px; background: var(--surface); font-weight: 700; font-variant-numeric: tabular-nums; position: relative; padding: 0; font-size: 1rem; }
+  .gridpath__g > *.start::after { content: '▶'; position: absolute; left: 2px; bottom: 0; font-size: 0.6rem; color: var(--orange-deep); }
+  .gridpath__g > *.end::after { content: '★'; position: absolute; right: 2px; top: 0; font-size: 0.6rem; color: var(--orange-deep); }
+  .gridpath__g > *.now { background: var(--orange-soft); border-color: var(--orange); }
+  .gridpath__g > *.from { border-color: var(--teal-2); border-style: dashed; }
+  .gridpath__g > *.path { background: var(--teal-2); border-color: var(--teal); color: #fff; }
+  .gridpath__g > *.empty { color: var(--line); }
+  @media (max-width: 480px) { .gridpath__g > * { width: 36px; height: 36px; } }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const g = JSON.parse(root.dataset.grid), R = g.length, C = g[0].length;
+    const srcBox = $('[data-src]'), bestBox = $('[data-best]'), say = $('[data-say]');
+    [srcBox, bestBox].forEach((b) => { b.style.gridTemplateColumns = `repeat(${C}, auto)`; });
+    // 채우는 차례: 아래 줄부터, 줄 안에서는 왼쪽부터(왼쪽과 아래 칸이 먼저 채워져 있게)
+    const order = []; for (let r = R - 1; r >= 0; r -= 1) for (let c = 0; c < C; c += 1) order.push([r, c]);
+    let best, at;
+    function calc() { best = g.map((row) => row.map(() => null)); at = 0; }
+    function path() {       // 끝 칸에서 거꾸로, 더 큰 쪽을 따라 출발 칸까지
+      const p = new Set(); let r = 0, c = C - 1; p.add(`${r},${c}`);
+      while (!(r === R - 1 && c === 0)) {
+        const left = c > 0 ? best[r][c - 1] : -1, down = r < R - 1 ? best[r + 1][c] : -1;
+        if (left >= down) c -= 1; else r += 1; p.add(`${r},${c}`);
+      }
+      return p;
+    }
+    function draw(text) {
+      const done = at >= order.length, pth = done ? path() : new Set();
+      const cur = at > 0 && !done ? order[at - 1] : null;
+      srcBox.replaceChildren(); bestBox.replaceChildren();
+      for (let r = 0; r < R; r += 1) for (let c = 0; c < C; c += 1) {
+        const cls = [r === R - 1 && c === 0 ? 'start' : '', r === 0 && c === C - 1 ? 'end' : '', pth.has(`${r},${c}`) ? 'path' : ''].filter(Boolean);
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = g[r][c]; b.className = cls.join(' '); b.setAttribute('aria-label', `위에서 ${r + 1}째 줄 ${c + 1}째 칸, 쓰레기 ${g[r][c]}개`);
+        b.addEventListener('click', () => { g[r][c] = (g[r][c] + 1) % 4; calc(); draw('수를 바꿨어요. 처음부터 다시 채워요.'); });
+        srcBox.append(b);
+        const d = document.createElement('div'); const v = best[r][c]; d.textContent = v == null ? '·' : v; d.className = cls.join(' ') + (v == null ? ' empty' : '');
+        if (cur && cur[0] === r && cur[1] === c) d.classList.add('now');
+        if (cur && ((cur[0] === r && cur[1] - 1 === c) || (cur[0] + 1 === r && cur[1] === c))) d.classList.add('from');
+        bestBox.append(d);
+      }
+      say.textContent = text || (done ? `끝 칸까지 모을 수 있는 최대는 ${best[0][C - 1]}개예요. 색칠한 칸이 그 길이에요.` : '"한 칸 채우기"를 눌러 출발 칸부터 채워요.');
+      say.dataset.state = done ? 'ok' : '';
+    }
+    function step() {
+      if (at >= order.length) return false;
+      const [r, c] = order[at], left = c > 0 ? best[r][c - 1] : null, down = r < R - 1 ? best[r + 1][c] : null;
+      const from = Math.max(left ?? -1, down ?? -1);
+      best[r][c] = (from < 0 ? 0 : from) + g[r][c]; at += 1;
+      const why = left == null && down == null ? `출발 칸이라 이 칸의 ${g[r][c]}개뿐이에요.`
+        : left == null ? `아래 칸에서만 올 수 있어요: ${down} + ${g[r][c]} = ${best[r][c]}`
+        : down == null ? `왼쪽 칸에서만 올 수 있어요: ${left} + ${g[r][c]} = ${best[r][c]}`
+        : `왼쪽(${left})과 아래(${down}) 가운데 큰 쪽에서 와요: ${from} + ${g[r][c]} = ${best[r][c]}`;
+      draw(at >= order.length ? undefined : why);
+      return true;
+    }
+    $('[data-step]').addEventListener('click', step);
+    $('[data-all]').addEventListener('click', () => { while (step()) { /* 끝까지 */ } });
+    $('[data-reset]').addEventListener('click', () => { calc(); draw(); });
+    calc(); draw();
+  }
+  document.querySelectorAll('[data-gridpath]').forEach(setup);
+</script>

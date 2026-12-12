@@ -1,0 +1,89 @@
+---
+// 순차 탐색과 이진 탐색을 한 단계씩 따라가며 비교 횟수를 세는 시뮬레이션.
+// 이진 탐색의 가운데 위치는 교과서의 코드와 같이 (처음 위치 + 끝 위치)를 2로 나눈 몫이다. 데이터는 오름차순으로 정렬해 쓴다.
+const { id = 'searchsim', title = '시뮬레이션: 탐색을 한 단계씩 따라가기', value = '4, 9, 15, 22, 28, 33, 41, 47, 52, 60, 66', target = '47', mode = 'seq' } = Astro.props;
+---
+<div class="widget searchsim" data-searchsim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="searchsim__ctl">
+    <label>데이터 (쉼표로 나눠 2~16개. 저절로 오름차순으로 정렬돼요) <input type="text" data-k="d" value={value} autocomplete="off" spellcheck="false" /></label>
+    <label>찾는 값 <input type="text" data-k="t" value={target} inputmode="numeric" autocomplete="off" /></label>
+    <label>알고리즘
+      <select data-k="m"><option value="seq" selected={mode === 'seq'}>순차 탐색</option><option value="bin" selected={mode === 'bin'}>이진 탐색</option></select>
+    </label>
+  </div>
+  <div class="searchsim__row" data-row aria-label="데이터 카드"></div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <p class="searchsim__cnt">비교 <b data-c>0</b>번</p>
+  <div class="btn-row">
+    <button type="button" class="btn" data-step>한 단계</button>
+    <button type="button" class="btn btn--ghost" data-all>끝까지</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+</div>
+
+<style is:global>
+  .searchsim__ctl { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+  @media (max-width: 640px) { .searchsim__ctl { grid-template-columns: 1fr; } }
+  .searchsim__ctl label { display: block; font-size: 0.92rem; }
+  .searchsim__ctl input, .searchsim__ctl select { width: 100%; margin-top: 4px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 1rem; }
+  .searchsim__row { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 0; }
+  .searchsim__row div { width: 46px; text-align: center; border: 2px solid var(--line); border-radius: 8px; padding: 6px 0 4px; background: var(--surface); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .searchsim__row div small { display: block; font-weight: 400; font-size: 0.68rem; color: var(--text-soft); }
+  .searchsim__row div.out { opacity: 0.3; }
+  .searchsim__row div.now { background: var(--orange-soft); border-color: var(--orange); }
+  .searchsim__row div.hit { background: var(--teal-2); border-color: var(--teal); color: #fff; }
+  .searchsim__row div.hit small { color: #fff; }
+</style>
+
+<script>
+  function plan(a, x, mode) {
+    const steps = []; let c = 0;
+    if (mode === 'seq') {
+      for (let i = 0; i < a.length; i += 1) {
+        c += 1; const hit = a[i] === x;
+        steps.push({ lo: i, hi: a.length - 1, at: i, hit, c, text: `${i + 1}번째 카드(${a[i]})와 비교 → ${hit ? '같아요. 찾았어요!' : '달라요. 다음 카드로 가요.'}` });
+        if (hit) return steps;
+      }
+      steps.push({ lo: a.length, hi: a.length - 1, at: -1, hit: false, c, text: `끝까지 비교했지만 없어요. 비교 ${c}번.` });
+      return steps;
+    }
+    let lo = 0, hi = a.length - 1;
+    while (lo <= hi) {
+      const mid = Math.floor((lo + hi) / 2); c += 1;
+      if (a[mid] === x) { steps.push({ lo, hi, at: mid, hit: true, c, text: `범위 ${lo + 1}~${hi + 1}번째의 가운데는 ${mid + 1}번째 카드(${a[mid]}) → 같아요. 찾았어요!` }); return steps; }
+      const right = a[mid] < x;
+      steps.push({ lo, hi, at: mid, hit: false, c, text: `범위 ${lo + 1}~${hi + 1}번째의 가운데는 ${mid + 1}번째 카드(${a[mid]}) → 찾는 값이 더 ${right ? '커요. 오른쪽' : '작아요. 왼쪽'} 절반만 남겨요.` });
+      if (right) lo = mid + 1; else hi = mid - 1;
+    }
+    steps.push({ lo, hi, at: -1, hit: false, c, text: `남은 범위가 없어요. 이 데이터에는 없는 값이에요. 비교 ${c}번.` });
+    return steps;
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const dIn = $('[data-k="d"]'), tIn = $('[data-k="t"]'), mSel = $('[data-k="m"]'), row = $('[data-row]'), say = $('[data-say]');
+    let a = [], steps = [], at = -1;
+    function draw() {
+      const st = at < 0 ? null : steps[at];
+      row.replaceChildren(...a.map((v, i) => {
+        const d = document.createElement('div'); const s = document.createElement('small'); s.textContent = `${i + 1}번째`; d.append(String(v), s);
+        if (st) { if (i < st.lo || i > st.hi) d.classList.add('out'); if (i === st.at) d.classList.add(st.hit ? 'hit' : 'now'); }
+        return d;
+      }));
+      say.textContent = st ? st.text : (a.length ? '"한 단계"를 눌러 시작해요.' : '수를 쉼표로 나눠 2~16개 넣고, 찾는 값을 넣어 주세요.');
+      $('[data-c]').textContent = st ? st.c : 0;
+    }
+    function reset() {
+      const nums = dIn.value.split(/[,\s]+/).filter(Boolean).map(Number), x = Number(tIn.value);
+      if (nums.length < 2 || nums.length > 16 || nums.some((v) => !Number.isFinite(v)) || tIn.value.trim() === '' || !Number.isFinite(x)) { a = []; steps = []; }
+      else { a = nums.slice().sort((p, q) => p - q); steps = plan(a, x, mSel.value); }
+      at = -1; draw();
+    }
+    $('[data-step]').addEventListener('click', () => { if (at < steps.length - 1) { at += 1; draw(); } });
+    $('[data-all]').addEventListener('click', () => { if (steps.length) { at = steps.length - 1; draw(); } });
+    $('[data-reset]').addEventListener('click', reset);
+    [dIn, tIn].forEach((e) => e.addEventListener('change', reset)); mSel.addEventListener('input', reset);
+    reset();
+  }
+  document.querySelectorAll('[data-searchsim]').forEach(setup);
+</script>

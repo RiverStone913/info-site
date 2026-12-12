@@ -1,0 +1,53 @@
+---
+// 데이터의 수 n이 늘어날 때 알고리즘의 비교 횟수가 어떻게 늘어나는지 보는 시뮬레이션.
+// kind="sort": 버블·선택(n(n−1)/2), 병합(가장 많이 비교하는 경우)   kind="search": 순차(n), 이진(가장 많이 비교하는 경우)
+// 모두 "가장 많이 비교하는 경우"의 횟수다. 병합 정렬과 이진 탐색의 값은 식이 아니라 직접 세어 구한다(교과서의 나누는 규칙 그대로).
+const { id = 'growth', kind = 'sort', title = kind === 'sort' ? '시뮬레이션: 데이터가 늘면 비교는 얼마나 늘까(정렬)' : '시뮬레이션: 데이터가 늘면 비교는 얼마나 늘까(탐색)' } = Astro.props;
+---
+<div class="widget growth" data-growth={id} data-kind={kind}>
+  <p class="widget__q">{title}</p>
+  <label>데이터의 수 n: <b data-n-out></b><input type="range" data-k="n" min="0" max="18" value="3" step="1" /></label>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>알고리즘</th><th>가장 많이 비교할 때</th><th>견주기</th></tr></thead>
+      <tbody data-rows></tbody>
+    </table>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .growth label { display: block; font-size: 0.92rem; margin-bottom: 8px; }
+  .growth input[type='range'] { width: 100%; margin-top: 4px; }
+  .growth td:nth-child(2) { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+  .growth .bar { display: block; height: 12px; border-radius: 6px; background: var(--teal-2); min-width: 2px; }
+</style>
+
+<script>
+  const NS = [5, 8, 10, 16, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000];
+  // 병합 정렬에서 가장 많이 비교하는 경우: 길이 a, b인 두 묶음을 합칠 때 많아야 a + b − 1번. 앞쪽이 하나 더 많게 나눈다.
+  const memo = new Map();
+  function mergeWorst(n) { if (n < 2) return 0; if (memo.has(n)) return memo.get(n); const l = Math.ceil(n / 2), v = mergeWorst(l) + mergeWorst(n - l) + n - 1; memo.set(n, v); return v; }
+  // 이진 탐색에서 가장 많이 비교하는 경우: 범위가 반씩 줄어 없어질 때까지
+  function binWorst(n) { let c = 0; while (n > 0) { c += 1; n = Math.floor(n / 2); } return c; }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), kind = root.dataset.kind, nIn = $('[data-k="n"]');
+    function draw() {
+      const n = NS[Number(nIn.value)], f = (v) => v.toLocaleString('ko-KR');
+      $('[data-n-out]').textContent = `${f(n)}개`;
+      const rows = kind === 'sort'
+        ? [['버블 정렬', (n * (n - 1)) / 2], ['선택 정렬', (n * (n - 1)) / 2], ['병합 정렬', mergeWorst(n)]]
+        : [['순차 탐색', n], ['이진 탐색', binWorst(n)]];
+      const max = Math.max(...rows.map((r) => r[1]));
+      $('[data-rows]').replaceChildren(...rows.map(([name, v]) => {
+        const tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td'), tb = document.createElement('td'), bar = document.createElement('span');
+        th.textContent = name; td.textContent = `${f(v)}번`; bar.className = 'bar'; bar.style.width = `${Math.max(0.3, (v / max) * 100)}%`; tb.append(bar); tr.append(th, td, tb); return tr;
+      }));
+      const a = rows[0][1], b = rows[rows.length - 1][1], times = a / b;
+      $('[data-say]').textContent = `${rows[0][0]}은 ${rows[rows.length - 1][0]}보다 약 ${times >= 10 ? f(Math.round(times)) : times.toFixed(1)}배 많이 비교해요.` +
+        (kind === 'sort' ? ' 데이터가 10배가 되면 버블·선택 정렬의 비교는 약 100배가 돼요.' : ' 데이터가 2배가 되어도 이진 탐색의 비교는 1번만 늘어요.');
+    }
+    nIn.addEventListener('input', draw); draw();
+  }
+  document.querySelectorAll('[data-growth]').forEach(setup);
+</script>
