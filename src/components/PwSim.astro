@@ -1,0 +1,72 @@
+---
+// 비밀번호가 얼마나 버티는지 어림해 보는 시뮬레이션. 글자 수와 쓰인 글자의 종류로 경우의 수를 구하고, 모두 해 보는 데 걸리는 시간을 가정해 보여 준다.
+// 입력한 글자는 이 기기 안에서만 계산하고 어디에도 보내거나 저장하지 않는다. 그래도 실제 비밀번호는 넣지 않게 안내한다.
+const { id = 'pw' } = Astro.props;
+---
+<div class="widget pwsim" data-pwsim={id}>
+  <p class="widget__q">비밀번호는 얼마나 버틸까 (어림 계산)</p>
+  <p class="pwsim__warn"><strong>실제로 쓰는 비밀번호는 넣지 마세요.</strong> 지어낸 것으로 해 봐요. 입력한 글자는 이 기기 안에서만 계산해요.</p>
+  <label class="pwsim__in">지어낸 비밀번호 <input type="text" data-in maxlength="40" autocomplete="off" spellcheck="false" value="1234" /></label>
+  <div class="btn-row">
+    {['1234', 'apple2027', 'Apple2027', 'Apple!2027', 'purple-tiger-eats-9-kiwis'].map((v) => <button type="button" class="btn btn--ghost" data-try={v}>{v}</button>)}
+  </div>
+  <dl class="pwsim__nums">
+    <div><dt>글자 수</dt><dd data-len></dd></div>
+    <div><dt>쓰인 글자의 종류</dt><dd data-kinds></dd></div>
+    <div><dt>한 자리에 올 수 있는 글자</dt><dd data-size></dd></div>
+    <div><dt>경우의 수</dt><dd data-combo></dd></div>
+    <div><dt>모두 해 보는 데 걸리는 시간</dt><dd data-time></dd></div>
+  </dl>
+  <p class="fb" data-say aria-live="polite"></p>
+  <p class="pwsim__note">가정: 공격자가 1초에 100억 가지를 해 볼 수 있다고 봤어요. 실제로는 서비스가 틀린 횟수를 제한하기도 하고, 흔한 낱말부터 해 보기 때문에 더 빨리 뚫리기도 해요.</p>
+</div>
+
+<style is:global>
+  .pwsim__warn { margin: 0 0 8px; padding: 8px 12px; background: var(--red-soft); border-radius: 8px; font-size: 0.9rem; }
+  .pwsim__in { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .pwsim__in input { flex: 1; min-width: 0; max-width: 320px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 1rem; }
+  .pwsim__nums { margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 6px; }
+  .pwsim__nums div { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .pwsim__nums dt { font-size: 0.8rem; color: var(--text-soft); }
+  .pwsim__nums dd { margin: 0; font-family: var(--mono); font-weight: 700; }
+  .pwsim__note { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-soft); }
+</style>
+
+<script>
+  const COMMON = ['1234', '12345', '123456', '12345678', '0000', '1111', 'password', 'qwerty', 'abc123', 'iloveyou', 'asdf', '1q2w3e4r'];
+  const RATE = 1e10;
+  function human(sec) {
+    if (sec < 1) return '1초도 안 걸림';
+    if (sec / 31536000 > 1.38e10) return '우주의 나이(약 138억 년)보다 긺';
+    const u = [['초', 60], ['분', 60], ['시간', 24], ['일', 365], ['년', 1e4], ['만 년', 1e4], ['억 년', 1e4], ['조 년', Infinity]];
+    let v = sec;
+    for (const [name, next] of u) { if (v < next) return `약 ${v < 10 ? v.toFixed(1) : Math.round(v).toLocaleString('ko-KR')}${name}`; v /= next; }
+    return '헤아릴 수 없이 긺';
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const input = $('[data-in]'), say = $('[data-say]');
+    function draw() {
+      const s = input.value, n = [...s].length;
+      const kinds = [[/[a-z]/, '영어 소문자', 26], [/[A-Z]/, '영어 대문자', 26], [/[0-9]/, '숫자', 10], [/[^a-zA-Z0-9\s]/, '기호나 그 밖의 글자', 32]].filter(([re]) => re.test(s));
+      const size = kinds.reduce((a, k) => a + k[2], 0);
+      $('[data-len]').textContent = `${n}자`;
+      $('[data-kinds]').textContent = kinds.length ? kinds.map((k) => k[1]).join(', ') : '–';
+      $('[data-size]').textContent = size ? `${size}가지` : '–';
+      if (!n || !size) { $('[data-combo]').textContent = '–'; $('[data-time]').textContent = '–'; say.textContent = '지어낸 비밀번호를 넣어 봐요.'; say.dataset.state = ''; return; }
+      const digits = n * Math.log10(size), combos = Math.pow(size, n);
+      $('[data-combo]').textContent = digits < 15 ? `${Math.round(combos).toLocaleString('ko-KR')}가지 (${size}의 ${n}제곱)` : `약 10의 ${Math.round(digits)}제곱 가지 (${size}의 ${n}제곱)`;
+      const sec = digits > 300 ? Infinity : combos / RATE / 2;   // 평균적으로 절반쯤 해 보면 맞는다
+      const low = s.toLowerCase(), common = COMMON.includes(low) || /^(.)\1+$/.test(s);
+      $('[data-time]').textContent = common ? '바로 (흔한 비밀번호)' : human(sec);
+      if (common) { say.textContent = '사람들이 가장 흔히 쓰는 비밀번호예요. 공격자는 이런 것부터 넣어 봐요. 경우의 수와 상관없이 바로 뚫려요.'; say.dataset.state = 'no'; }
+      else if (sec < 3600) { say.textContent = '한 시간도 버티지 못해요. 글자 수를 늘리고 글자의 종류를 섞어 봐요.'; say.dataset.state = 'no'; }
+      else if (sec < 3.15e9) { say.textContent = '꽤 버티지만 넉넉하지는 않아요. 글자 수를 몇 자 더 늘리면 어떻게 달라지나요?'; say.dataset.state = ''; }
+      else { say.textContent = '다 해 보는 방법으로는 뚫기 어려워요. 그래도 여러 곳에 같은 것을 쓰거나, 가짜 누리집에 넣으면 소용없어요.'; say.dataset.state = 'ok'; }
+    }
+    input.addEventListener('input', draw);
+    root.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.try; draw(); }));
+    draw();
+  }
+  document.querySelectorAll('[data-pwsim]').forEach(setup);
+</script>

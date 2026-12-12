@@ -1,0 +1,81 @@
+---
+// 사회 관계망 서비스에 올리기 전에 게시물을 점검하는 시뮬레이션. 사진에 보이는 것 가운데 가려야 할 것을 골라 가린 뒤 점검한다.
+// 게시물과 사람은 모두 지어낸 것이다.
+const { id = 'share' } = Astro.props;
+const ITEMS = [
+  { k: 'num', t: '합격증의 수험 번호', risk: true, why: '수험 번호와 생년월일이 있으면 남이 내 시험 결과를 조회하거나 나인 척할 수 있어요.' },
+  { k: 'birth', t: '합격증의 생년월일', risk: true, why: '생년월일은 본인 확인과 비밀번호 찾기에 자주 쓰여요.' },
+  { k: 'name', t: '자격증의 이름(정보처리기능사)', risk: false, why: '어떤 시험에 합격했는지는 알리고 싶은 내용이에요.' },
+  { k: 'place', t: '위치 표시(○○동 ○○아파트 105동)', risk: true, why: '사는 곳과 지금 있는 곳이 드러나요. 집이 비는 때도 알 수 있어요.' },
+  { k: 'box', t: '책상 위 택배 상자의 송장', risk: true, why: '송장에는 주소와 전화번호가 적혀 있어요.' },
+  { k: 'friend', t: '뒤에 찍힌 친구의 얼굴', risk: true, why: '친구의 동의 없이 얼굴을 올리면 친구의 정보를 내가 퍼뜨린 것이 돼요.' },
+  { k: 'tag', t: '교복의 학교 이름과 이름표', risk: true, why: '학교와 이름이 함께 보이면 모르는 사람이 찾아올 수 있어요.' },
+  { k: 'flower', t: '축하 꽃다발', risk: false, why: '나를 알아낼 수 있는 정보가 아니에요.' },
+  { k: 'text', t: '"드디어 합격!"이라는 글', risk: false, why: '내 기분을 적은 글이에요.' },
+];
+---
+<div class="widget sharesim" data-sharesim={id} data-items={JSON.stringify(ITEMS)}>
+  <p class="widget__q">올리기 전에 점검하기 (지어낸 게시물이에요)</p>
+  <div class="sharesim__grid">
+    <div class="sharesim__post" aria-label="올리려는 게시물">
+      <p class="sharesim__who"><span class="sharesim__ava" aria-hidden="true"></span> 나 · 전체 공개</p>
+      <div class="sharesim__photo" data-photo></div>
+      <p class="sharesim__cap">드디어 합격! 축하해 주세요 #정보처리기능사 #고1</p>
+    </div>
+    <div>
+      <p class="sharesim__label">사진에 보이는 것 (눌러서 가려요)</p>
+      <div class="sharesim__list" data-list></div>
+      <div class="btn-row">
+        <button type="button" class="btn" data-check>이대로 올려도 될까</button>
+        <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+      </div>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <ul class="sharesim__why" data-why></ul>
+</div>
+
+<style is:global>
+  .sharesim__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .sharesim__grid > * { min-width: 0; }
+  @media (max-width: 760px) { .sharesim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .sharesim__post { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 10px; }
+  .sharesim__who { margin: 0 0 8px; font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+  .sharesim__ava { width: 22px; height: 22px; border-radius: 50%; background: var(--mint); display: inline-block; }
+  .sharesim__photo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; padding: 8px; border-radius: 8px; background: var(--teal-soft); min-height: 150px; }
+  .sharesim__photo span { padding: 6px 8px; border-radius: 6px; background: #fff; font-size: 0.8rem; border: 1px dashed var(--line); }
+  .sharesim__photo span.off { background: var(--text); color: var(--text); border-style: solid; user-select: none; }
+  .sharesim__cap { margin: 8px 0 0; font-size: 0.9rem; }
+  .sharesim__label { margin: 0 0 6px; font-size: 0.86rem; font-weight: 700; color: var(--text-soft); }
+  .sharesim__list { display: grid; gap: 5px; margin-bottom: 10px; }
+  .sharesim__list button { text-align: left; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; font: inherit; font-size: 0.9rem; cursor: pointer; }
+  .sharesim__list button[aria-pressed="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .sharesim__list button[aria-pressed="true"]::after { content: ' — 가림'; opacity: 0.8; }
+  .sharesim__why { margin: 6px 0 0; padding-left: 1.2em; font-size: 0.9rem; }
+  .sharesim__why:empty { display: none; }
+  .sharesim__why li.bad { color: var(--red); }
+</style>
+
+<script>
+  function setup(root) {
+    const items = JSON.parse(root.dataset.items);
+    const $ = (s) => root.querySelector(s);
+    const photo = $('[data-photo]'), list = $('[data-list]'), say = $('[data-say]'), why = $('[data-why]');
+    let hidden;
+    function draw() {
+      photo.replaceChildren(...items.map((it) => { const s = document.createElement('span'); s.textContent = it.t; if (hidden.has(it.k)) s.className = 'off'; return s; }));
+      list.replaceChildren(...items.map((it) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = it.t; b.setAttribute('aria-pressed', String(hidden.has(it.k))); b.addEventListener('click', () => { if (hidden.has(it.k)) hidden.delete(it.k); else hidden.add(it.k); why.replaceChildren(); say.textContent = `${hidden.size}가지를 가렸어요.`; say.dataset.state = ''; draw(); }); return b; }));
+    }
+    function reset() { hidden = new Set(); why.replaceChildren(); say.textContent = '가려야 할 것을 모두 골라 누른 뒤 "이대로 올려도 될까"를 눌러요.'; say.dataset.state = ''; draw(); }
+    $('[data-check]').addEventListener('click', () => {
+      const risky = items.filter((it) => it.risk), left = risky.filter((it) => !hidden.has(it.k)), over = items.filter((it) => !it.risk && hidden.has(it.k));
+      const li = (t, cls) => { const e = document.createElement('li'); e.textContent = t; if (cls) e.className = cls; return e; };
+      why.replaceChildren(...left.map((it) => li(`아직 보여요 — ${it.t}: ${it.why}`, 'bad')), ...over.map((it) => li(`가리지 않아도 돼요 — ${it.t}: ${it.why}`)));
+      if (!left.length) { say.textContent = over.length ? `가려야 할 ${risky.length}가지를 모두 가렸어요. 다만 가리지 않아도 되는 것을 ${over.length}가지 가렸어요.` : `가려야 할 ${risky.length}가지를 모두 가렸어요. 이제 공개 범위(전체 공개)도 다시 생각해 봐요.`; say.dataset.state = 'ok'; }
+      else { say.textContent = `가려야 할 ${risky.length}가지 가운데 ${risky.length - left.length}가지를 가렸어요. 남은 ${left.length}가지를 모으면 모르는 사람이 무엇을 알아낼 수 있을까요?`; say.dataset.state = 'no'; }
+    });
+    $('[data-reset]').addEventListener('click', reset);
+    reset();
+  }
+  document.querySelectorAll('[data-sharesim]').forEach(setup);
+</script>

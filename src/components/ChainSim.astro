@@ -1,0 +1,78 @@
+---
+// 블록체인의 생각을 보는 시뮬레이션: 블록마다 "앞 블록의 지문"을 담아 사슬로 잇고, 같은 사슬을 여러 참여자가 나눠 가진다.
+// 내용을 하나 고치면 그 뒤의 사슬이 끊어지고, 내 사본만 다시 이어도 다른 참여자의 사본과 달라 받아들여지지 않는다.
+// 지문은 설명을 위한 간단한 계산이다(실제 블록체인은 훨씬 강한 해시 함수를 쓴다).
+const { id = 'chain' } = Astro.props;
+const BLOCKS = ['가람 → 나래: 3,000원', '나래 → 다온: 1,000원', '다온 → 가람: 500원', '가람 → 라온: 2,000원'];
+---
+<div class="widget chainsim" data-chainsim={id} data-blocks={JSON.stringify(BLOCKS)}>
+  <p class="widget__q">고친 흔적이 남는 장부: 블록을 사슬로 잇기</p>
+  <div class="chainsim__row" data-row></div>
+  <div class="btn-row">
+    <button type="button" class="btn" data-relink>내 사본의 지문을 다시 계산해 잇기</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음으로</button>
+  </div>
+  <p class="chainsim__label">참여자 5명의 사본 (같은 장부를 저마다 가지고 있어요)</p>
+  <div class="chainsim__peers" data-peers></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .chainsim__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 760px) { .chainsim__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .chainsim__block { border: 2px solid var(--teal); border-radius: 10px; padding: 8px; background: #fff; min-width: 0; }
+  .chainsim__block.bad { border-color: var(--red); background: var(--red-soft); }
+  .chainsim__block h4 { margin: 0 0 4px; font-size: 0.86rem; }
+  .chainsim__block label { display: block; font-size: 0.74rem; color: var(--text-soft); }
+  .chainsim__block input { width: 100%; box-sizing: border-box; padding: 5px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-size: 0.84rem; }
+  .chainsim__block p { margin: 4px 0 0; font-size: 0.74rem; color: var(--text-soft); }
+  .chainsim__block code { display: block; font-family: var(--mono); font-size: 0.82rem; color: var(--text); background: none; padding: 0; }
+  .chainsim__block code.diff { color: var(--red); font-weight: 700; }
+  .chainsim__label { margin: 8px 0 4px; font-size: 0.86rem; font-weight: 700; color: var(--text-soft); }
+  .chainsim__peers { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chainsim__peers span { padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: #fff; font-size: 0.84rem; font-family: var(--mono); }
+  .chainsim__peers span.me { border-color: var(--teal); font-weight: 700; }
+  .chainsim__peers span.odd { border-color: var(--red); background: var(--red-soft); }
+</style>
+
+<script>
+  function fp(text) { let h = 2166136261; for (const ch of text) { h ^= ch.codePointAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 0xffffff).toString(16).padStart(6, '0'); }
+  function setup(root) {
+    const first = JSON.parse(root.dataset.blocks);
+    const $ = (s) => root.querySelector(s);
+    const row = $('[data-row]'), peers = $('[data-peers]'), say = $('[data-say]');
+    const build = (data) => { const out = []; data.forEach((d, i) => { const prev = i ? out[i - 1].mine : '000000'; out.push({ data: d, prev, mine: fp(prev + '|' + d) }); }); return out; };
+    const truth = build(first);
+    let chain;
+    const tell = (t, s = '') => { say.textContent = t; say.dataset.state = s; };
+    function status() {
+      const broken = chain.findIndex((b, i) => b.mine !== fp(b.prev + '|' + b.data) || (i > 0 && b.prev !== chain[i - 1].mine));
+      const same = chain.every((b, i) => b.mine === truth[i].mine);
+      return { broken, same };
+    }
+    function draw() {
+      const st = status();
+      row.replaceChildren(...chain.map((b, i) => {
+        const box = document.createElement('div'); box.className = 'chainsim__block' + (st.broken >= 0 && i >= st.broken ? ' bad' : '');
+        const h = document.createElement('h4'); h.textContent = `블록 ${i + 1}`;
+        const lab = document.createElement('label'); lab.textContent = '내용';
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = b.data; inp.maxLength = 30; inp.setAttribute('aria-label', `블록 ${i + 1}의 내용`);
+        inp.addEventListener('change', () => { b.data = inp.value; b.mine = fp(b.prev + '|' + b.data); draw(); const s2 = status(); tell(s2.same ? '처음 내용과 같아요.' : `블록 ${i + 1}의 내용을 고쳤더니 그 블록의 지문이 바뀌었어요.${i < chain.length - 1 ? ` 블록 ${i + 2}에 적힌 "앞 블록의 지문"과 맞지 않아 사슬이 끊어졌어요.` : ''}`, s2.same ? 'ok' : 'no'); });
+        lab.append(inp);
+        const p1 = document.createElement('p'); p1.textContent = '앞 블록의 지문'; const c1 = document.createElement('code'); c1.textContent = b.prev; if (i > 0 && b.prev !== chain[i - 1].mine) c1.className = 'diff'; p1.append(c1);
+        const p2 = document.createElement('p'); p2.textContent = '이 블록의 지문'; const c2 = document.createElement('code'); c2.textContent = b.mine; if (b.mine !== truth[i].mine) c2.className = 'diff'; p2.append(c2);
+        box.append(h, lab, p1, p2); return box;
+      }));
+      const last = chain[chain.length - 1].mine;
+      peers.replaceChildren(...['나', '참여자 2', '참여자 3', '참여자 4', '참여자 5'].map((name, i) => { const s = document.createElement('span'); const v = i === 0 ? last : truth[truth.length - 1].mine; s.textContent = `${name}: …${v}`; s.className = (i === 0 ? 'me' : '') + (i === 0 && !st.same ? ' odd' : ''); return s; }));
+    }
+    $('[data-relink]').addEventListener('click', () => {
+      for (let i = 0; i < chain.length; i += 1) { chain[i].prev = i ? chain[i - 1].mine : '000000'; chain[i].mine = fp(chain[i].prev + '|' + chain[i].data); }
+      draw(); const st = status();
+      tell(st.same ? '고친 것이 없어 그대로예요.' : '내 사본은 다시 이어졌어요. 하지만 마지막 지문이 다른 참여자 4명의 것과 달라요. 5명 가운데 4명의 기록과 다르니 내 사본은 받아들여지지 않아요.', st.same ? 'ok' : 'no');
+    });
+    $('[data-reset]').addEventListener('click', () => { chain = build(first); draw(); tell('블록의 내용을 하나 골라 고치고 Enter를 눌러 봐요.'); });
+    chain = build(first); draw(); tell('블록의 내용을 하나 골라 고치고 Enter를 눌러 봐요.');
+  }
+  document.querySelectorAll('[data-chainsim]').forEach(setup);
+</script>
