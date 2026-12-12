@@ -1,0 +1,68 @@
+---
+// 한 직업의 일을 잘게 나누어 "기계가 맡을 일 / 사람이 맡을 일 / 함께 할 일"로 가려 보는 시뮬레이션.
+// 정답이 정해져 있지 않다. 나눈 결과를 보고 그 직업이 어떻게 바뀔지, 사람에게 어떤 역량이 필요할지 생각하는 데 쓴다.
+const { id = 'job' } = Astro.props;
+const JOBS = {
+  '간호사': ['환자의 체온·맥박을 밤새 살펴 기록하기', '약을 정해진 시각에 정해진 양만큼 준비하기', '아파서 불안해하는 환자의 말을 들어 주기', '여러 환자 가운데 누구를 먼저 돌볼지 정하기', '검사 결과에서 평소와 다른 값 찾아내기', '보호자에게 집에서 돌보는 법 알려 주기'],
+  '요리사': ['재료의 무게를 재고 정해진 크기로 썰기', '같은 음식을 같은 맛으로 수백 번 만들기', '제철 재료로 새 음식 만들어 내기', '손님의 알레르기와 취향을 물어 음식 바꾸기', '지난달 주문 기록으로 재료를 얼마나 살지 정하기', '주방 사람들의 일을 나누고 이끌기'],
+  '기자': ['경기 결과나 날씨처럼 수가 정해진 소식 쓰기', '수천 쪽의 공개 문서에서 이상한 점 찾기', '무엇을 취재할지 정하기', '현장에 가서 사람을 만나 이야기 듣기', '녹음한 말을 글로 받아 적기', '기사가 사실인지, 누군가에게 해가 되지 않는지 판단하기'],
+  '건축가': ['법규에 맞는지 도면 검사하기', '햇빛과 바람을 계산해 창의 자리 여러 가지로 내놓기', '집에 살 사람의 삶을 듣고 바라는 것 알아내기', '여러 안 가운데 하나를 골라 책임지고 결정하기', '재료의 양과 비용 계산하기', '이웃과 마을에 어울리는 모습 생각하기'],
+  '운동 코치': ['선수의 달린 거리와 심박수 기록하기', '영상에서 자세의 각도 재기', '지친 선수를 다독이고 북돋우기', '기록을 보고 다음 주 훈련 계획 짜기', '경기 중에 작전 바꾸기', '선수마다 다른 성격에 맞춰 말하기'],
+  '교사': ['선택형 문제 채점하기', '학생마다 틀린 문제에 맞는 연습 문제 골라 주기', '수업에서 무엇을 가르칠지 정하기', '고민이 있는 학생과 이야기하기', '학생들의 토론을 이끌기', '출석과 과제 제출을 기록하기'],
+};
+---
+<div class="widget jobsim" data-jobsim={id} data-jobs={JSON.stringify(JOBS)}>
+  <p class="widget__q">일 나누어 보기: 누가 맡으면 좋을까 (정해진 답은 없어요)</p>
+  <label>직업 <select data-k="job">{Object.keys(JOBS).map((j) => <option>{j}</option>)}</select></label>
+  <div class="jobsim__list" data-list></div>
+  <div class="jobsim__bar" data-bar aria-hidden="true"><span data-seg="m"></span><span data-seg="b"></span><span data-seg="h"></span></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .jobsim select { margin-left: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .jobsim__list { display: grid; gap: 6px; margin: 10px 0; }
+  .jobsim__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  @media (max-width: 620px) { .jobsim__row { grid-template-columns: minmax(0, 1fr); } }
+  .jobsim__row p { margin: 0; }
+  .jobsim__pick { display: flex; gap: 4px; }
+  .jobsim__pick button { padding: 4px 9px; border: 1px solid var(--line); border-radius: 999px; background: #fff; font: inherit; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+  .jobsim__pick button[aria-pressed="true"][data-v="m"] { background: var(--mint); color: #fff; border-color: var(--mint); }
+  .jobsim__pick button[aria-pressed="true"][data-v="b"] { background: var(--teal-soft); border-color: var(--mint); font-weight: 700; }
+  .jobsim__pick button[aria-pressed="true"][data-v="h"] { background: var(--orange); color: #fff; border-color: var(--orange); }
+  .jobsim__bar { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--line); }
+  .jobsim__bar span { height: 100%; transition: width 0.2s; }
+  .jobsim__bar [data-seg="m"] { background: var(--mint); }
+  .jobsim__bar [data-seg="b"] { background: #c9b3ea; }
+  .jobsim__bar [data-seg="h"] { background: var(--orange); }
+</style>
+
+<script>
+  const LABEL = { m: '기계가', b: '함께', h: '사람이' };
+  function setup(root) {
+    const jobs = JSON.parse(root.dataset.jobs);
+    const $ = (s) => root.querySelector(s);
+    const sel = $('[data-k="job"]'), list = $('[data-list]'), say = $('[data-say]');
+    let pick = [];
+    function summary() {
+      const n = { m: 0, b: 0, h: 0 }; pick.forEach((v) => { if (v) n[v] += 1; });
+      const done = n.m + n.b + n.h, total = pick.length;
+      ['m', 'b', 'h'].forEach((k) => { root.querySelector(`[data-seg="${k}"]`).style.width = `${(n[k] / total) * 100}%`; });
+      say.textContent = done < total ? `${total}가지 가운데 ${done}가지를 나눴어요.` : `기계가 ${n.m}가지, 함께 ${n.b}가지, 사람이 ${n.h}가지. 사람이 맡는다고 한 일에는 어떤 공통점이 있나요? 이 직업에 새로 생길 일은 무엇일까요?`;
+      say.dataset.state = done === total ? 'ok' : '';
+    }
+    function draw() {
+      const tasks = jobs[sel.value]; pick = tasks.map(() => '');
+      list.replaceChildren(...tasks.map((t, i) => {
+        const row = document.createElement('div'); row.className = 'jobsim__row';
+        const p = document.createElement('p'); p.textContent = t;
+        const box = document.createElement('div'); box.className = 'jobsim__pick'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', t);
+        ['m', 'b', 'h'].forEach((v) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = LABEL[v]; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { pick[i] = v; box.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); summary(); }); box.append(b); });
+        row.append(p, box); return row;
+      }));
+      summary();
+    }
+    sel.addEventListener('change', draw); draw();
+  }
+  document.querySelectorAll('[data-jobsim]').forEach(setup);
+</script>
