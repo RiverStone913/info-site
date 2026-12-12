@@ -1,0 +1,89 @@
+---
+// 전송 매체를 고르고 거리와 벽의 수를 바꿔 가며 연결이 어떻게 되는지 보는 시뮬레이션.
+// 통신 거리는 교과서 12쪽의 값(NFC 10cm 이내, 블루투스 10m 이내, 와이파이 최대 100m)을 쓴다.
+// 벽의 영향과 "불안정" 구간은 경향을 보이려고 단순하게 만든 모형이다(실제 값이 아니다). 화면에도 그렇게 적는다.
+const { id = 'linksim', title = '시뮬레이션: 거리와 벽을 바꿔 가며 연결해 보기' } = Astro.props;
+---
+<div class="widget linksim" data-linksim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="linksim__ctl">
+    <label>전송 매체
+      <select data-k="m">
+        <option value="nfc">NFC (무선)</option>
+        <option value="bt">블루투스 (무선)</option>
+        <option value="wifi" selected>와이파이 (무선)</option>
+        <option value="utp">UTP 케이블 (유선)</option>
+      </select>
+    </label>
+    <label>두 기기 사이의 거리: <b data-d-out></b>
+      <input type="range" data-k="d" min="0" max="100" value="55" step="1" />
+    </label>
+    <label>사이에 있는 벽: <b data-w-out></b>
+      <input type="range" data-k="w" min="0" max="3" value="0" step="1" />
+    </label>
+  </div>
+  <svg class="linksim__svg" viewBox="0 0 600 120" role="img" aria-label="두 기기와 그 사이의 연결 상태">
+    <rect x="20" y="40" width="70" height="46" rx="8" class="dev" /><text x="55" y="68" text-anchor="middle" class="lbl">기기 A</text>
+    <rect x="510" y="40" width="70" height="46" rx="8" class="dev" /><text x="545" y="68" text-anchor="middle" class="lbl">기기 B</text>
+    <line data-line x1="90" y1="63" x2="510" y2="63" class="link" />
+    <g data-walls></g>
+    <text data-mid x="300" y="26" text-anchor="middle" class="lbl"></text>
+  </svg>
+  <div class="linksim__bar" aria-hidden="true"><span data-bar></span></div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small>통신 거리는 교과서의 값(NFC 10cm, 블루투스 10m, 와이파이 100m)이에요. 벽 하나가 신호를 얼마나 약하게 하는지는 경향을 보이려고 단순하게 정한 값이라 실제와 달라요.</small>
+</div>
+
+<style is:global>
+  .linksim__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .linksim__ctl label { display: block; font-size: 0.92rem; }
+  .linksim__ctl select, .linksim__ctl input[type='range'] { width: 100%; margin-top: 4px; }
+  .linksim__ctl select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .linksim__svg { width: 100%; height: auto; }
+  .linksim__svg .dev { fill: var(--teal-soft); stroke: var(--teal-2); stroke-width: 2; }
+  .linksim__svg .lbl { font-size: 14px; fill: var(--text); font-family: var(--font); }
+  .linksim__svg .link { stroke-width: 5; stroke-linecap: round; }
+  .linksim__svg .link[data-st='ok'] { stroke: var(--green); }
+  .linksim__svg .link[data-st='weak'] { stroke: var(--orange); stroke-dasharray: 14 8; }
+  .linksim__svg .link[data-st='no'] { stroke: var(--red); stroke-dasharray: 3 12; }
+  .linksim__svg .wall { fill: #8a8f9a; }
+  .linksim__bar { height: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+  .linksim__bar span { display: block; height: 100%; background: var(--teal-2); transition: width 0.15s; }
+</style>
+
+<script>
+  const MEDIA = {
+    nfc: { name: 'NFC', limit: 0.1, wired: false },
+    bt: { name: '블루투스', limit: 10, wired: false },
+    wifi: { name: '와이파이', limit: 100, wired: false },
+    utp: { name: 'UTP 케이블', limit: 100, wired: true },
+  };
+  // 슬라이더 0~100 → 1cm ~ 200m (고르게 늘어나지 않고 곱으로 늘어난다)
+  const toMeters = (v) => 0.01 * Math.pow(20000, v / 100);
+  const fmt = (m) => (m < 1 ? `${Math.round(m * 100)}cm` : m < 10 ? `${m.toFixed(1)}m` : `${Math.round(m)}m`);
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const mSel = $('[data-k="m"]'), dIn = $('[data-k="d"]'), wIn = $('[data-k="w"]');
+    function draw() {
+      const m = MEDIA[mSel.value], d = toMeters(Number(dIn.value)), w = Number(wIn.value);
+      $('[data-d-out]').textContent = fmt(d); $('[data-w-out]').textContent = `${w}개`;
+      const eff = m.wired ? d : d * (1 + 0.8 * w);       // 무선은 벽 하나마다 거리가 0.8배씩 더 먼 것처럼 약해진다고 본다
+      const ratio = eff / m.limit;
+      const st = ratio >= 1 ? 'no' : (!m.wired && ratio >= 0.6 ? 'weak' : 'ok');
+      $('[data-line]').dataset.st = st;
+      const g = $('[data-walls]'); g.replaceChildren();
+      for (let i = 0; i < w; i += 1) { const r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); r.setAttribute('x', String(230 + i * 60)); r.setAttribute('y', '20'); r.setAttribute('width', '14'); r.setAttribute('height', '86'); r.setAttribute('class', 'wall'); g.append(r); }
+      $('[data-mid]').textContent = `${m.name} · ${fmt(d)}`;
+      $('[data-bar]').style.width = `${Math.max(0, Math.min(100, Math.round((1 - ratio) * 100)))}%`;
+      let text;
+      if (m.wired) text = st === 'ok' ? `연결됨. 케이블로 이어져 있어 벽이 ${w}개 있어도 안정적이에요. 대신 기기를 옮기려면 케이블을 다시 깔아야 해요.` : '케이블이 닿지 않아요. 케이블을 더 길게 깔아야 해요.';
+      else if (st === 'ok') text = `연결됨. ${m.name}의 통신 거리(${fmt(m.limit)}) 안이에요.`;
+      else if (st === 'weak') text = `연결은 되지만 불안정해요. ${w ? '벽이 신호를 약하게 해서' : '통신 거리의 끝에 가까워서'} 속도가 떨어지거나 끊길 수 있어요.`;
+      else text = `끊김. ${w && d < m.limit ? '거리는 통신 거리 안이지만 벽 때문에 신호가 닿지 않아요.' : `${m.name}의 통신 거리(${fmt(m.limit)})를 넘었어요.`}`;
+      const say = $('[data-say]'); say.textContent = text; say.dataset.state = st === 'ok' ? 'ok' : st === 'no' ? 'no' : '';
+    }
+    [mSel, dIn, wIn].forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-linksim]').forEach(setup);
+</script>

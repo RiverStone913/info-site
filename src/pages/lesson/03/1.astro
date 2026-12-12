@@ -1,0 +1,111 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import IpSim from '../../../components/IpSim.astro';
+
+const goals = [
+  'IP 주소가 무엇이고 어떻게 이루어져 있는지 설명할 수 있다.',
+  '서브넷 마스크로 네트워크 영역과 호스트 영역을 가르고, 두 주소가 같은 네트워크인지 판단할 수 있다.',
+  '게이트웨이, 도메인 이름 서비스(DNS) 서버, DHCP의 역할을 구별해 설명할 수 있다.',
+];
+---
+<Lesson day={3} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 숫자로 된 주소</h2>
+  <p>택배가 제대로 도착하려면 주소가 있어야 해요. 인터넷에서도 데이터가 제대로 도착하려면 컴퓨팅 시스템마다 주소가 있어야 해요. 이 고유한 식별 번호가 <strong>IP 주소</strong>예요.</p>
+  <Quiz q="IP 주소 211.102.111.12 처럼 점으로 나눈 수 하나는 0부터 255까지 쓸 수 있어요. 왜 255까지일까요?" options={['사람이 외우기 좋아서', '수 하나를 8비트로 나타내기 때문에', '점이 3개라서']} answer={1}>
+    8비트로 나타낼 수 있는 값은 2의 8제곱, 256가지(0~255)예요. 이런 수가 네 개라서 IP 주소(IPv4)는 모두 32비트예요.
+  </Quiz>
+
+  <h2 id="ip">IP 주소의 종류</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>나누는 기준</th><th>종류</th><th>뜻</th></tr></thead>
+      <tbody>
+        <tr><th rowspan="2">주는 방식</th><td>고정 IP 주소</td><td>기기 하나가 같은 주소를 계속 써요.</td></tr>
+        <tr><td>유동 IP 주소</td><td>인터넷에 접속할 때마다 주소를 잠시 빌려 써요. 대부분의 개인 기기가 이 방식이에요.</td></tr>
+        <tr><th rowspan="2">쓰는 목적</th><td>공인 IP 주소</td><td>인터넷에서 하나뿐인 주소예요. 주로 서버가 써요.</td></tr>
+        <tr><td>사설 IP 주소</td><td>집이나 회사 같은 안쪽 네트워크에서만 쓰는 주소예요. 밖에서 바로 접속할 수 없어요.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>사설 IP 주소로 쓰는 범위는 정해져 있어요: <code>10.0.0.0 ~ 10.255.255.255</code>, <code>172.16.0.0 ~ 172.31.255.255</code>, <code>192.168.0.0 ~ 192.168.255.255</code>.</p>
+  <p>숫자는 외우기 어려워서 사람은 <strong>도메인 이름</strong>(예: <code>www.moe.go.kr</code>)을 써요. <code>go</code>는 정부 기관, <code>kr</code>은 대한민국을 뜻해요.</p>
+
+  <h2 id="mask">서브넷 마스크: 어디까지가 같은 동네일까</h2>
+  <p>IP 주소의 앞부분은 어느 네트워크인지(<strong>네트워크 영역</strong>), 뒷부분은 그 안의 어느 기기인지(<strong>호스트 영역</strong>)를 나타내요. 어디서 나누는지 알려 주는 것이 <strong>서브넷 마스크</strong>예요. <code>255.255.255.0</code>이면 앞의 24비트가 네트워크 영역, 뒤의 8비트가 호스트 영역이에요.</p>
+  <p>네트워크 영역이 같으면 같은 네트워크(안쪽), 다르면 다른 네트워크(바깥쪽)예요.</p>
+  <IpSim id="d03p1" />
+  <Activity title="예상하고, 바꿔 보고, 까닭 찾기" time="약 12분" kind="활동">
+    <ol>
+      <li>A는 <code>192.168.0.10</code>, B는 <code>192.168.1.10</code>으로 두고 마스크를 <code>255.255.255.0</code>과 <code>255.255.0.0</code>으로 바꿔 봐요. 같은 네트워크인지가 어떻게 달라지나요?</li>
+      <li>A에 <code>172.15.0.1</code>, <code>172.16.0.1</code>, <code>172.31.255.255</code>, <code>172.32.0.1</code>을 차례로 넣어 봐요. 어디부터 어디까지가 사설 IP 주소인가요?</li>
+      <li>마스크가 <code>255.255.255.0</code>일 때 호스트 영역으로 나타낼 수 있는 값은 몇 가지인가요? <code>255.255.0.0</code>일 때는요?</li>
+    </ol>
+    <Memo id="d03p1-sim" label="바꿔 본 것과 알게 된 것을 적어요." rows={5} placeholder={`① 255.255.255.0일 때:           / 255.255.0.0일 때:
+   까닭:
+② 사설 IP인 것:
+③ 255.255.255.0:      가지 / 255.255.0.0:      가지`} />
+  </Activity>
+  <Quiz q="마스크가 255.255.255.0일 때, 192.168.0.10과 같은 네트워크에 있는 주소는?" options={['192.168.1.10', '192.168.0.200', '192.169.0.10', '10.168.0.10']} answer={1}>
+    앞의 세 수(24비트)가 192.168.0으로 같아야 해요. 마지막 수만 다른 192.168.0.200이 같은 네트워크예요.
+  </Quiz>
+
+  <h2 id="setting">네트워크 환경 설정의 네 가지</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>설정</th><th>하는 일</th></tr></thead>
+      <tbody>
+        <tr><th>IP 주소</th><td>이 기기의 주소</td></tr>
+        <tr><th>서브넷 마스크</th><td>네트워크 영역과 호스트 영역을 가르는 기준</td></tr>
+        <tr><th>게이트웨이</th><td>다른 네트워크로 나갈 때 거치는 관문 장비의 주소</td></tr>
+        <tr><th>도메인 이름 서비스(DNS) 서버</th><td>문자로 된 도메인 이름을 IP 주소로 바꿔 주는 서버</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>이 값들을 일일이 넣지 않아도 되는 것은 <strong>DHCP</strong> 덕분이에요. 공유기가 쓰지 않는 주소를 골라 기기에 자동으로 나눠 줘요. 그래서 설정 화면에서 "자동으로 IP 주소 받기"를 고르면 돼요.</p>
+  <Classify q="누가 하는 일인지 나누어 보세요." bins={['게이트웨이', 'DNS 서버', 'DHCP']} items={[
+    { text: 'www.moe.go.kr을 숫자로 된 주소로 바꿔 준다', answer: 1 },
+    { text: '와이파이에 접속한 스마트폰에 주소를 자동으로 나눠 준다', answer: 2 },
+    { text: '안쪽 네트워크의 데이터가 인터넷으로 나갈 때 거친다', answer: 0 },
+    { text: '주소창에 숫자 주소를 치면 접속되는데 이름을 치면 안 될 때 살펴본다', answer: 1 },
+  ]}>
+    이름을 숫자로 바꾸면 DNS, 주소를 나눠 주면 DHCP, 밖으로 나가는 문이면 게이트웨이예요. 교과서 19쪽 정리의 DHCP와 도메인 이름 서비스 서버 설명은 서로 바뀌어 있으니 주의해요.
+  </Classify>
+
+  <Activity title="내 PC의 네트워크 설정 읽기" time="약 8분" kind="실습">
+    <ol>
+      <li>시작 단추 옆 검색 칸에 <code>cmd</code>를 치고 <strong>명령 프롬프트</strong>를 열어요.</li>
+      <li><code>ipconfig</code>라고 치고 Enter를 눌러요. "IPv4 주소", "서브넷 마스크", "기본 게이트웨이"를 찾아요.</li>
+      <li>옆 친구의 값과 견주어 봐요. 무엇이 같고 무엇이 다른가요?</li>
+    </ol>
+    <Memo id="d03p1-ipconfig" label="찾은 값과 알게 된 것을 적어요. (주소의 마지막 수는 적지 않아도 돼요.)" rows={5} placeholder={`IPv4 주소의 앞 세 수:
+서브넷 마스크:
+기본 게이트웨이:
+이 주소는 사설 IP인가요?
+친구와 같은 것 / 다른 것: `} />
+  </Activity>
+  <Callout type="warn" title="명령 프롬프트에서는 보기만 해요">
+    <p><code>ipconfig</code>는 설정을 보여 주기만 해요. 설정을 바꾸는 명령은 치지 않아요. 컴퓨터실 PC의 네트워크 설정을 바꾸면 다음 수업에 쓸 수 없게 돼요.</p>
+  </Callout>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q="컴퓨터실 PC 두 대의 주소가 모두 192.168.0.x 예요. 그런데 인터넷 검색으로 '내 IP 주소'를 확인하면 두 PC가 똑같은 다른 주소로 나와요. 까닭으로 알맞은 것은?" options={['두 PC가 고장 나서', '안쪽에서는 사설 IP 주소를 쓰고, 인터넷으로 나갈 때는 공유기(게이트웨이)의 주소 하나로 나가기 때문에', 'DNS 서버가 주소를 바꿔서']} answer={1}>
+    사설 IP 주소는 밖에서 보이지 않아요. 여러 기기가 공인 IP 주소 하나를 함께 쓰는 셈이라, 개수에 한계가 있는 IP 주소를 아껴 쓸 수 있고 밖에서 안쪽 기기로 바로 들어오기도 어려워요.
+  </Quiz>
+  <Memo id="d03p1-challenge" label="도전 2. IPv4 주소는 32비트라서 약 43억 개예요. 전 세계의 스마트폰과 PC, 사물 인터넷 기기를 생각하면 모자라요. 그런데도 인터넷이 돌아가는 까닭을 오늘 배운 낱말(사설 IP, 유동 IP, DHCP 등)을 써서 설명해 보세요." rows={4} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>네트워크에 연결된 컴퓨팅 시스템의 고유한 식별 번호를 <Blank answer="IP|아이피|IP 주소" label="첫째 빈칸" /> 주소라고 해요. IPv4 주소는 <Blank answer="32" label="둘째 빈칸" />비트이고, 서브넷 <Blank answer="마스크" label="셋째 빈칸" />로 네트워크 영역과 호스트 영역을 갈라요. 도메인 이름을 IP 주소로 바꿔 주는 것은 <Blank answer="DNS|도메인 이름 서비스|도메인 이름 서비스 서버" label="넷째 빈칸" /> 서버예요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>쪽 끝의 단추로 오늘 쓴 메모를 PDF로 저장해 구글 클래스룸의 Ⅰ-01-2 게시물에 올려요. 명령 프롬프트 창은 닫아요.</p>
+  </Callout>
+  <p>다음 시간에는 사물이 인터넷에 이어지는 사물 인터넷이 어떻게 이루어져 있는지 알아봐요.</p>
+</Lesson>

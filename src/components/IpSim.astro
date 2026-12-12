@@ -1,0 +1,93 @@
+---
+// IP 주소(IPv4)를 2진수 32비트로 펼쳐 보고, 서브넷 마스크로 네트워크 영역과 호스트 영역을 가른다.
+// 두 주소가 같은 네트워크인지, 사설 IP 주소인지도 판정한다. 서버 없이 브라우저에서만 돈다.
+// 사설 IP 주소 대역은 교과서 15쪽의 값이다.
+const { id = 'ipsim', title = '시뮬레이션: IP 주소를 비트로 펼쳐 보기', a = '192.168.0.10', b = '192.168.0.25', mask = '24' } = Astro.props;
+---
+<div class="widget ipsim" data-ipsim={id}>
+  <p class="widget__q">{title}</p>
+  <div class="ipsim__ctl">
+    <label>IP 주소 A <input type="text" data-k="a" value={a} inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+    <label>IP 주소 B <input type="text" data-k="b" value={b} inputmode="decimal" autocomplete="off" spellcheck="false" /></label>
+    <label>서브넷 마스크
+      <select data-k="m">
+        <option value="8" selected={mask === '8'}>255.0.0.0</option>
+        <option value="16" selected={mask === '16'}>255.255.0.0</option>
+        <option value="24" selected={mask === '24'}>255.255.255.0</option>
+      </select>
+    </label>
+  </div>
+  <div class="table-wrap">
+    <table class="ipsim__table">
+      <thead><tr><th></th><th>십진수</th><th>2진수 32비트 (<span class="ipsim__net">네트워크 영역</span> · <span class="ipsim__host">호스트 영역</span>)</th><th>종류</th></tr></thead>
+      <tbody>
+        <tr><th>A</th><td data-a-dec></td><td data-a-bin class="ipsim__bin"></td><td data-a-kind></td></tr>
+        <tr><th>B</th><td data-b-dec></td><td data-b-bin class="ipsim__bin"></td><td data-b-kind></td></tr>
+        <tr><th>마스크</th><td data-m-dec></td><td data-m-bin class="ipsim__bin"></td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small>주소는 0~255 사이의 수 네 개를 점으로 이어 써요. 마스크의 1인 자리가 네트워크 영역, 0인 자리가 호스트 영역이에요.</small>
+</div>
+
+<style is:global>
+  .ipsim__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .ipsim__ctl label { display: block; font-size: 0.92rem; }
+  .ipsim__ctl input, .ipsim__ctl select { width: 100%; margin-top: 4px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 1rem; }
+  .ipsim__ctl input[data-bad='1'] { border-color: var(--red); }
+  .ipsim__bin { font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; }
+  .ipsim__bin span { padding: 2px 1px; }
+  .ipsim__net, .ipsim__bin .n { background: var(--teal-soft); color: var(--teal); font-weight: 700; }
+  .ipsim__host, .ipsim__bin .h { background: var(--orange-soft); color: var(--orange-deep); font-weight: 700; }
+  .ipsim__net, .ipsim__host { padding: 1px 6px; border-radius: 4px; }
+</style>
+
+<script>
+  function parse(text) {
+    const p = text.trim().split('.');
+    if (p.length !== 4) return null;
+    const n = p.map((x) => (/^\d{1,3}$/.test(x) ? Number(x) : -1));
+    return n.every((v) => v >= 0 && v <= 255) ? n : null;
+  }
+  const bits = (o) => o.map((v) => v.toString(2).padStart(8, '0')).join('');
+  // 사설 IP 주소 대역: 10.0.0.0~10.255.255.255, 172.16.0.0~172.31.255.255, 192.168.0.0~192.168.255.255
+  const isPrivate = (o) => o[0] === 10 || (o[0] === 172 && o[1] >= 16 && o[1] <= 31) || (o[0] === 192 && o[1] === 168);
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const aIn = $('[data-k="a"]'), bIn = $('[data-k="b"]'), mSel = $('[data-k="m"]');
+    function paint(cell, b, len) {
+      cell.replaceChildren();
+      for (let i = 0; i < 4; i += 1) {
+        const from = i * 8, cut = Math.max(0, Math.min(8, len - from));
+        const n = document.createElement('span'); n.className = 'n'; n.textContent = b.slice(from, from + cut);
+        const h = document.createElement('span'); h.className = 'h'; h.textContent = b.slice(from + cut, from + 8);
+        if (cut) cell.append(n); if (cut < 8) cell.append(h);
+        if (i < 3) cell.append('.');
+      }
+    }
+    function draw() {
+      const len = Number(mSel.value);
+      const mask = [0, 1, 2, 3].map((i) => (len >= (i + 1) * 8 ? 255 : 0));
+      $('[data-m-dec]').textContent = mask.join('.'); paint($('[data-m-bin]'), bits(mask), len);
+      const A = parse(aIn.value), B = parse(bIn.value);
+      aIn.dataset.bad = A ? '' : '1'; bIn.dataset.bad = B ? '' : '1';
+      [['a', A], ['b', B]].forEach(([k, o]) => {
+        $(`[data-${k}-dec]`).textContent = o ? o.join('.') : '올바르지 않은 주소';
+        if (o) paint($(`[data-${k}-bin]`), bits(o), len); else $(`[data-${k}-bin]`).textContent = '';
+        $(`[data-${k}-kind]`).textContent = o ? (isPrivate(o) ? '사설 IP' : '공인 IP') : '';
+      });
+      const say = $('[data-say]');
+      if (!A || !B) { say.textContent = '주소는 0~255 사이의 수 네 개를 점(.)으로 이어 써요. 예: 192.168.0.10'; say.dataset.state = 'no'; return; }
+      const same = bits(A).slice(0, len) === bits(B).slice(0, len);
+      const net = (o) => o.map((v, i) => (mask[i] ? v : 0)).join('.');
+      say.textContent = same
+        ? `같은 네트워크예요. 네트워크 영역(앞 ${len}비트)이 같아요: ${net(A)}. 호스트 영역은 ${32 - len}비트라서 2의 ${32 - len}제곱 = ${Math.pow(2, 32 - len).toLocaleString('ko-KR')}가지 값을 나타낼 수 있어요.`
+        : `다른 네트워크예요. 네트워크 영역(앞 ${len}비트)이 달라요: A는 ${net(A)}, B는 ${net(B)}. 서로 통신하려면 게이트웨이를 거쳐야 해요.`;
+      say.dataset.state = same ? 'ok' : '';
+    }
+    [aIn, bIn, mSel].forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-ipsim]').forEach(setup);
+</script>

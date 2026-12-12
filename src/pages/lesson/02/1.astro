@@ -1,0 +1,120 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import LinkSim from '../../../components/LinkSim.astro';
+
+const goals = [
+  '네트워크의 개념과 구성 요소(컴퓨팅 시스템, 전송 매체, 네트워크 장비)를 설명할 수 있다.',
+  '유선 네트워크와 무선 네트워크의 특성을 견주어 설명할 수 있다.',
+  '상황에 맞는 연결 방식을 고르고 그 까닭을 말할 수 있다.',
+];
+---
+<Lesson day={2} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 이 화면은 어떻게 여기까지 왔을까</h2>
+  <p>지금 보고 있는 이 쪽은 멀리 있는 컴퓨터(서버)에 저장되어 있어요. 내 PC가 "이 쪽을 보여 줘"라고 요청했고, 서버가 보낸 데이터가 여러 장치를 거쳐 여기까지 왔어요.</p>
+  <Memo id="d02p1-open" label="내 PC와 서버 사이에 무엇이 있을지 생각나는 대로 적어 보세요." rows={2} />
+
+  <h2 id="network">네트워크와 구성 요소</h2>
+  <p><strong>네트워크</strong>는 컴퓨팅 시스템끼리 데이터를 주고받고 함께 쓰려고 서로 이어 놓은 통신망이에요. 네트워크는 세 가지로 이루어져요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구성 요소</th><th>하는 일</th><th>예</th></tr></thead>
+      <tbody>
+        <tr><th>컴퓨팅 시스템</th><td>데이터를 만들고 받아들이는 통신의 주체</td><td>PC, 스마트폰, 서버</td></tr>
+        <tr><th>전송 매체</th><td>데이터가 움직이는 통로</td><td>UTP 케이블, 광섬유 케이블, 와이파이, 블루투스</td></tr>
+        <tr><th>네트워크 장비</th><td>데이터가 끝까지 잘 가도록 돕는 중계 장치</td><td>공유기, 라우터, 게이트웨이</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>집에서 인터넷을 쓸 때 데이터는 <strong>내 기기 → 공유기 → 라우터 → (서버 쪽의) 게이트웨이 → 서버</strong>의 차례로 가요. 라우터는 여러 네트워크 사이에서 가장 알맞은 길을 정해 주는 장비이고, 게이트웨이는 다른 네트워크로 나가는 관문이에요. 집에서는 공유기가 게이트웨이 노릇을 해요.</p>
+  <Classify q="네트워크의 구성 요소로 나누어 보세요." bins={['컴퓨팅 시스템', '전송 매체', '네트워크 장비']} items={[
+    { text: '학교 누리집이 저장된 서버', answer: 0 },
+    { text: '벽 속을 지나는 UTP 케이블', answer: 1 },
+    { text: '교실 천장의 무선 공유기', answer: 2 },
+    { text: '내 스마트폰', answer: 0 },
+    { text: '와이파이 전파', answer: 1 },
+    { text: '가장 알맞은 길을 정하는 라우터', answer: 2 },
+  ]}>
+    데이터를 만들거나 받으면 컴퓨팅 시스템, 데이터가 지나는 길이면 전송 매체, 길을 이어 주고 정해 주면 네트워크 장비예요.
+  </Classify>
+
+  <h2 id="kinds">유선과 무선</h2>
+  <p>전송 매체가 케이블이면 <strong>유선 네트워크</strong>, 전자기파이면 <strong>무선 네트워크</strong>예요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구분</th><th>전송 매체</th><th>특징</th></tr></thead>
+      <tbody>
+        <tr><th rowspan="2">유선</th><td>광섬유 케이블</td><td>빠르고 손실이 적어 지역과 지역을 잇는 큰 네트워크에 써요.</td></tr>
+        <tr><td>UTP 케이블</td><td>광섬유보다 느리지만 값이 싸서 집과 학교에서 가장 널리 써요.</td></tr>
+        <tr><th rowspan="4">무선</th><td>NFC</td><td>10cm 이내. 교통 카드, 스마트폰 결제</td></tr>
+        <tr><td>블루투스</td><td>10m 이내. 스마트폰과 이어폰 같은 주변 장치</td></tr>
+        <tr><td>와이파이</td><td>최대 100m. 전송 속도가 빨라 가장 널리 써요.</td></tr>
+        <tr><td>이동통신망, 위성 통신</td><td>먼 거리. 4G(LTE)·5G, 바다 위의 배</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="sim">직접 바꿔 보기</h2>
+  <LinkSim id="d02p1" />
+  <Activity title="예상하고, 바꿔 보고, 까닭 찾기" time="약 10분" kind="활동">
+    <ol>
+      <li>와이파이로 거리를 40m쯤에 두고 벽을 0개에서 3개까지 늘려 봐요. 몇 개부터 불안정해지고, 몇 개부터 끊기나요?</li>
+      <li>같은 거리와 벽에서 전송 매체를 UTP 케이블로 바꿔 봐요. 무엇이 달라지나요? 대신 무엇이 불편해질까요?</li>
+      <li>교통 카드는 왜 와이파이가 아니라 NFC를 쓸까요? NFC의 거리를 바꿔 보며 생각해 봐요.</li>
+    </ol>
+    <Memo id="d02p1-sim" label="바꿔 본 것과 알게 된 것을 적어요." rows={5} placeholder={`① 불안정해지는 벽의 수:    개, 끊기는 벽의 수:    개
+② 유선으로 바꾸면:
+   불편해지는 점:
+③ 교통 카드가 NFC를 쓰는 까닭: `} />
+  </Activity>
+  <Quiz q="교통 카드가 통신 거리가 짧은 NFC를 쓰는 까닭으로 가장 알맞은 것은?" options={['전송 속도가 가장 빨라서', '가까이 댄 카드만 결제되어야 하기 때문에', '케이블로 연결되어 안정적이어서']} answer={1}>
+    통신 거리가 길면 지나가던 사람의 카드까지 결제될 수 있어요. 통신 거리가 짧다는 것은 약점이 아니라, 쓰임에 따라서는 꼭 필요한 성질이에요.
+  </Quiz>
+
+  <h2 id="compare">유선과 무선, 무엇이 다를까</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>구분</th><th>유선 네트워크</th><th>무선 네트워크</th></tr></thead>
+      <tbody>
+        <tr><th>이동성</th><td>케이블을 늘려야 해서 떨어져요</td><td>같은 공간 안에서 자유롭게 움직여요</td></tr>
+        <tr><th>확장</th><td>기기를 더하려면 케이블을 더 깔아야 해요</td><td>기기를 더하기 쉬워요</td></tr>
+        <tr><th>안정성</th><td>전파 간섭이 거의 없어 안정적이에요</td><td>간섭과 장애물 때문에 느려지거나 끊길 수 있어요</td></tr>
+        <tr><th>보안</th><td>케이블로 이어진 기기만 접속해요</td><td>근처의 기기에 드러나 허가받지 않은 접속이 생길 수 있어요</td></tr>
+        <tr><th>설치 비용</th><td>케이블 공사 때문에 처음에 많이 들어요</td><td>비교적 적게 들어요</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <Classify q="유선과 무선 가운데 어느 쪽의 특성인지 나누어 보세요." bins={['유선', '무선']} items={[
+    { text: '건물 벽이 있으면 신호가 약해질 수 있다', answer: 1 },
+    { text: '기기를 옮기려면 케이블을 다시 깔아야 한다', answer: 0 },
+    { text: '근처의 다른 기기가 접속을 시도할 수 있다', answer: 1 },
+    { text: '전파 간섭이 거의 없어 속도가 일정하다', answer: 0 },
+    { text: '새 기기를 더하기 쉽다', answer: 1 },
+  ]}>
+    유선은 "안정적이지만 묶여 있고", 무선은 "자유롭지만 흔들릴 수 있어요". 그래서 쓰는 곳에 맞게 골라요.
+  </Classify>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q="온라인 시험을 보는 컴퓨터실 PC 30대를 연결하려고 해요. 가장 알맞은 방식과 까닭은?" options={['와이파이: 설치가 쉬워서', 'UTP 케이블: 30대가 한꺼번에 써도 간섭 없이 안정적이어서', '블루투스: 전력을 적게 써서', 'NFC: 보안이 좋아서']} answer={1}>
+    PC는 자리를 옮기지 않으므로 이동성은 필요하지 않고, 시험 중에 끊기지 않는 안정성이 가장 중요해요. 여러 대가 같은 무선을 쓰면 간섭으로 느려질 수 있어요.
+  </Quiz>
+  <Memo id="d02p1-challenge" label="도전 2. 학교 축제 때 운동장 한가운데에 결제 부스를 차리려고 해요. 어떤 연결 방식을 쓸지 정하고, 이동성·안정성·보안·설치 비용 가운데 두 가지 이상을 근거로 까닭을 적어 보세요." rows={4} placeholder={`고른 방식:
+까닭 1:
+까닭 2:
+걱정되는 점과 대비: `} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>네트워크는 컴퓨팅 시스템, 전송 <Blank answer="매체" label="첫째 빈칸" />, 네트워크 장비로 이루어져요. 케이블로 직접 이은 <Blank answer="유선" label="둘째 빈칸" /> 네트워크는 안정성이 높지만 이동성이 떨어지고, 전자기파를 쓰는 <Blank answer="무선" label="셋째 빈칸" /> 네트워크는 이동과 추가가 자유롭지만 벽 같은 <Blank answer="장애물" label="넷째 빈칸" />이 있으면 신호가 약해질 수 있어요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>쪽 끝의 단추로 오늘 쓴 메모를 PDF로 저장해 구글 클래스룸의 Ⅰ-01-1 게시물에 올려요.</p>
+  </Callout>
+  <p>다음 시간에는 네트워크 위의 주소인 IP 주소를 비트로 펼쳐 보고, 내 PC의 네트워크 설정을 읽어 봐요.</p>
+</Lesson>

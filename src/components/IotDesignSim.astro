@@ -1,0 +1,75 @@
+---
+// 문제 상황을 고르고 센서·액추에이터·통신 방식을 골라 사물 인터넷 시스템을 설계해 보는 도우미.
+// 고른 것으로 "입력 → 전달 → 판단 → 출력" 문장을 만들어 주고, 빠진 요소와 따져 볼 점을 알려 준다. 정답을 채점하지 않는다.
+const { id = 'iotdesign', title = '설계 도우미: 장치를 골라 시스템 꾸미기' } = Astro.props;
+const SENSORS = ['심박 센서', '가속도 센서', '온도 센서', '습도 센서', '무게(압력) 센서', '가스(공기질) 센서', '조도 센서', '초음파 센서', '카메라'];
+const ACTS = ['버저(소리)', 'LED(빛)', '화면(디스플레이)', '모터(창문·펌프)', '스마트폰 알림'];
+const NETS = ['블루투스', '와이파이', '이동통신망'];
+---
+<div class="widget iotdesign" data-iotdesign={id}>
+  <p class="widget__q">{title}</p>
+  <label>문제 상황
+    <select data-k="case">
+      <option value="elder">혼자 사는 어르신의 응급 상황을 빨리 알리기 (교과서 30쪽)</option>
+      <option value="meal">급식 잔반을 줄이기</option>
+      <option value="air">교실 공기가 나빠지면 환기하기</option>
+      <option value="free">내가 정한 문제</option>
+    </select>
+  </label>
+  <fieldset><legend>센서 (무엇을 잴까)</legend>{SENSORS.map((s) => <label><input type="checkbox" data-g="s" value={s} /> {s}</label>)}</fieldset>
+  <fieldset><legend>통신 (어떻게 보낼까)</legend>{NETS.map((s) => <label><input type="checkbox" data-g="n" value={s} /> {s}</label>)}</fieldset>
+  <fieldset><legend>액추에이터와 알림 (무엇을 움직일까)</legend>{ACTS.map((s) => <label><input type="checkbox" data-g="a" value={s} /> {s}</label>)}</fieldset>
+  <div class="iotdesign__out">
+    <p data-sentence></p>
+    <ul data-notes></ul>
+  </div>
+</div>
+
+<style is:global>
+  .iotdesign select { width: 100%; margin: 4px 0 10px; padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .iotdesign fieldset { border: 1px solid var(--line); border-radius: 10px; margin: 0 0 10px; padding: 8px 12px 10px; }
+  .iotdesign legend { font-weight: 700; color: var(--teal-2); padding: 0 6px; font-size: 0.92rem; }
+  .iotdesign fieldset label { display: inline-block; margin: 3px 14px 3px 0; font-size: 0.93rem; }
+  .iotdesign__out { background: var(--teal-soft); border-radius: 10px; padding: 12px 14px; }
+  .iotdesign__out p { margin: 0 0 6px; font-weight: 600; }
+  .iotdesign__out ul { margin: 0; padding-left: 1.2em; font-size: 0.92rem; }
+</style>
+
+<script>
+  const CASES = {
+    elder: { goal: '응급 상황을 관련 기관에 알린다', far: true, hint: ['심박 센서', '가속도 센서'] },
+    meal: { goal: '잔반의 양을 알려 줄이게 한다', far: false, hint: ['무게(압력) 센서'] },
+    air: { goal: '공기가 나빠지면 환기한다', far: false, hint: ['가스(공기질) 센서', '온도 센서'] },
+    free: { goal: '문제를 해결한다', far: false, hint: [] },
+  };
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const picked = (g) => [...root.querySelectorAll(`[data-g="${g}"]:checked`)].map((e) => e.value);
+    function draw() {
+      const c = CASES[$('[data-k="case"]').value];
+      const s = picked('s'), n = picked('n'), a = picked('a');
+      // 받침에 맞춰 '로/으로'를 붙인다(받침이 없거나 ㄹ이면 '로'). 닫는 괄호 같은 기호는 건너뛰고 마지막 한글을 본다.
+      const ro = (word) => {
+        const ch = [...word].reverse().find((x) => x >= '가' && x <= '힣');
+        if (!ch) return `${word}(으)로`;
+        const jong = (ch.charCodeAt(0) - 0xac00) % 28;
+        return word + (jong === 0 || jong === 8 ? '로' : '으로');
+      };
+      const part = (list, none) => (list.length ? ro(list.join(', ')) : none);
+      $('[data-sentence]').textContent = `${part(s, '(센서를 고르지 않음)')} 재고 → ${part(n, '(통신을 고르지 않음)')} 보내 → 플랫폼이 기준과 견주어 판단하고 → ${part(a, '(출력을 고르지 않음)')} ${c.goal}.`;
+      const notes = [];
+      if (!s.length) notes.push('센서가 없으면 주변의 변화를 알 수 없어요. 무엇을 재야 문제를 알아챌 수 있을까요?');
+      if (!n.length) notes.push('통신이 없으면 데이터가 디바이스 안에만 있어요. 인터넷에 연결되어야 사물 인터넷이에요.');
+      if (!a.length) notes.push('판단한 결과를 사람이나 사물에 전할 출력이 없어요.');
+      if (c.far && n.length && !n.includes('와이파이') && !n.includes('이동통신망')) notes.push('블루투스는 10m 안에서만 통신해요. 멀리 있는 기관에 알리려면 인터넷에 닿는 통신이 더 필요해요.');
+      if (c.hint.length && s.length && !c.hint.some((h) => s.includes(h))) notes.push(`이 문제에서 꼭 알아야 하는 값을 잴 수 있나요? (예: ${c.hint.join(', ')})`);
+      if (s.includes('카메라')) notes.push('카메라는 사람의 모습을 찍어요. 사생활과 개인 정보를 어떻게 지킬지 함께 정해야 해요.');
+      if (s.length > 4) notes.push('센서가 많을수록 좋은 것은 아니에요. 비용과 전력, 고장 날 곳이 함께 늘어요. 꼭 필요한 것만 남겨 봐요.');
+      if (s.length && n.length && a.length && !notes.length) notes.push('기본 요소를 갖췄어요. 이제 "어떤 값이 얼마일 때 무엇을 할지" 판단 기준을 아래 메모에 정해요.');
+      $('[data-notes]').replaceChildren(...notes.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    }
+    root.addEventListener('change', draw);
+    draw();
+  }
+  document.querySelectorAll('[data-iotdesign]').forEach(setup);
+</script>
