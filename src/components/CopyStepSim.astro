@@ -1,0 +1,70 @@
+---
+// 방법 2로 압축한 것을 한 글자씩 되돌려 보는 시뮬레이션. "2칸 앞인데 4자리"가 어떻게 되는지 눈으로 따라간다.
+// 압축한 글은 문자와 (상대적 위치, 길이)를 섞어 쓴다. 예: AB(2,4)C(3,5)
+const { id = 'copystep', title = '시뮬레이션: 한 글자씩 되돌려 보기', value = 'AB(2,4)C(3,5)', presets = ['AB(2,4)C(3,5)', 'WB(2,14)', 'A(1,7)', 'ABC(3,9)'] } = Astro.props;
+---
+<div class="widget copystep" data-copystep={id}>
+  <p class="widget__q">{title}</p>
+  <label for={`${id}-in`}>압축된 데이터</label>
+  <input id={`${id}-in`} class="copystep__in" type="text" maxlength="40" value={value} autocomplete="off" spellcheck="false" data-in />
+  <div class="btn-row" role="group" aria-label="예시">
+    {presets.map((p) => <button type="button" class="btn btn--ghost" data-preset={p}>{p}</button>)}
+  </div>
+  <div class="copystep__tokens" data-tokens aria-label="압축된 데이터를 나눈 조각"></div>
+  <div class="copystep__out" data-out aria-label="되돌린 결과"></div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <div class="btn-row">
+    <button type="button" class="btn" data-step>한 글자 더</button>
+    <button type="button" class="btn btn--ghost" data-all>끝까지</button>
+    <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+  </div>
+</div>
+
+<style is:global>
+  .copystep__in { width: 100%; font-family: var(--mono); font-size: 1.05rem; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; }
+  .copystep__tokens, .copystep__out { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; min-height: 40px; font-family: var(--mono); }
+  .copystep__tokens span { padding: 4px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); }
+  .copystep__tokens span.is-now { background: var(--orange-soft); border-color: var(--orange); font-weight: 700; }
+  .copystep__tokens span.is-done { opacity: 0.5; }
+  .copystep__out span { width: 32px; height: 36px; display: grid; place-items: center; border-radius: 6px; background: var(--teal-soft); font-weight: 700; }
+  .copystep__out span.is-src { outline: 3px solid var(--orange); }
+  .copystep__out span.is-new { background: var(--teal-2); color: #fff; }
+</style>
+
+<script>
+  function parse(text) {
+    const tokens = []; const re = /\((\d+),(\d+)\)|(\S)/gu; let m;
+    while ((m = re.exec(text))) tokens.push(m[3] ? { ch: m[3], text: m[3] } : { dist: Number(m[1]), len: Number(m[2]), text: m[0] });
+    return tokens;
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const input = $('[data-in]'), tokBox = $('[data-tokens]'), outBox = $('[data-out]'), say = $('[data-say]');
+    let tokens = [], ti = 0, k = 0, out = [], bad = '';
+    function reset() { tokens = parse(input.value); ti = 0; k = 0; out = []; bad = ''; draw(-1, -1, tokens.length ? '"한 글자 더"를 눌러 봐요.' : '압축된 데이터를 넣어 주세요.'); }
+    function draw(src, fresh, text) {
+      tokBox.replaceChildren(...tokens.map((t, i) => { const s = document.createElement('span'); s.textContent = t.text; if (i < ti) s.className = 'is-done'; if (i === ti) s.className = 'is-now'; return s; }));
+      outBox.replaceChildren(...out.map((c, i) => { const s = document.createElement('span'); s.textContent = c; if (i === src) s.classList.add('is-src'); if (i === fresh) s.classList.add('is-new'); return s; }));
+      say.textContent = text; if (bad) say.dataset.state = 'no'; else delete say.dataset.state;
+    }
+    function step() {
+      if (bad || ti >= tokens.length) return false;
+      const t = tokens[ti];
+      if (t.ch) { out.push(t.ch); ti += 1; draw(-1, out.length - 1, `"${t.ch}"는 처음 나온 글자라 그대로 써요.`); return true; }
+      const from = out.length - t.dist;
+      if (from < 0 || t.dist < 1 || t.len < 1 || out.length + (t.len - k) > 60) { bad = '1'; draw(-1, -1, `${t.text}를 되돌릴 수 없어요. ${t.dist}칸 앞에 글자가 없거나 너무 길어요.`); return false; }
+      out.push(out[from]); k += 1;
+      const text = `${t.text}의 ${k}번째 글자: ${t.dist}칸 앞(주황 테두리)의 "${out[from]}"를 가져와요.` + (k > t.dist ? ' 방금 가져온 글자를 다시 읽고 있어요.' : '');
+      if (k >= t.len) { ti += 1; k = 0; }
+      draw(from, out.length - 1, ti >= tokens.length ? `${text} 끝! 되돌린 데이터는 ${out.length}개예요.` : text);
+      return true;
+    }
+    $('[data-step]').addEventListener('click', step);
+    $('[data-all]').addEventListener('click', () => { let guard = 0; while (step() && guard < 200) guard += 1; });
+    $('[data-reset]').addEventListener('click', reset);
+    input.addEventListener('input', reset);
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.preset; reset(); }));
+    reset();
+  }
+  document.querySelectorAll('[data-copystep]').forEach(setup);
+</script>

@@ -21,6 +21,7 @@ const seat = [
   { title: '코랩(colab.research.google.com)에서 새 노트를 만들 수 있다', desc: '새 노트의 첫 칸에 print("안녕") 을 쓰고 실행 단추를 눌러 봐요.' },
   { title: '만든 노트가 내 구글 드라이브에 저장되는 것을 확인했다', desc: '드라이브의 Colab Notebooks 폴더에 있어요.' },
 ];
+import When from '../../../components/When.astro';
 ---
 <Lesson day={1} period={1} goals={goals}>
   <h2 id="what">한 학기 동안 배우는 것</h2>
@@ -38,15 +39,15 @@ const seat = [
   </Callout>
 
   <h2 id="assess">평가</h2>
-  <p>정기시험 {exam.pct}%와 수행평가 60%예요. 정기시험은 학기에 한 번, {exam.when}에 봐요.</p>
+  <p>정기시험 {exam.pct}%와 수행평가 60%예요. 정기시험은 학기에 한 번, <When no="exam" />에 봐요.</p>
   <div class="table-wrap">
     <table>
       <thead><tr><th>구분</th><th>평가 이름</th><th>유형</th><th>반영</th><th>시기</th></tr></thead>
       <tbody>
         {Object.values(assessments).map((a) => (
-          <tr><th>수행 {a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.pct}%</td><td>{a.when}</td></tr>
+          <tr><th>수행 {a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.pct}%</td><td><When no={Object.keys(assessments).find((k) => assessments[k] === a)} /></td></tr>
         ))}
-        <tr><th>정기</th><td>{exam.name}</td><td>{exam.type}</td><td>{exam.pct}%</td><td>{exam.when}</td></tr>
+        <tr><th>정기</th><td>{exam.name}</td><td>{exam.type}</td><td>{exam.pct}%</td><td><When no="exam" /></td></tr>
       </tbody>
     </table>
   </div>

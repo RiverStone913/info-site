@@ -14,6 +14,7 @@ const next = getDay(d.n + 1);
 const a = d.assess ? assessments[d.assess] : null;
 const span = d.hours > 1 ? `${d.from}~${d.to}번째 시간` : `${d.from}번째 시간`;
 const week = Math.ceil(d.from / course.perWeek);
+import When from '../../../components/When.astro';
 ---
 <Base title={`${d.code} ${d.title}`} description={d.topics.join(', ')} day={d.n} crumbs={[{ label: d.code }]}>
   <span class="eyebrow">{d.code} · {week}주차쯤 ({span})</span>
@@ -67,7 +68,7 @@ const week = Math.ceil(d.from / course.perWeek);
   {a && (
     <>
       <h2 id="assess">평가</h2>
-      <p><strong>수행평가 {a.no} {a.name}</strong> ({a.type}, {a.when}). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
+      <p><strong>수행평가 {a.no} {a.name}</strong> ({a.type}, <When no={d.assess} />). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
     </>
   )}
 

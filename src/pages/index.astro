@@ -4,6 +4,7 @@ import { course, days, months, assessments, exam, TOTAL_HOURS } from '../data/co
 import { u, dayUrl, periodUrl } from '../lib/url.js';
 
 const first = days.find((d) => d.ready);
+import When from '../components/When.astro';
 ---
 <Base description={`${course.term} ${course.school} 「${course.title}」 수업 자료. 네트워크와 데이터, 알고리즘과 프로그래밍, 인공지능, 디지털 문화를 배운다.`}>
   <section class="hero">
@@ -50,9 +51,9 @@ const first = days.find((d) => d.ready);
       <thead><tr><th>구분</th><th>평가 이름</th><th>유형</th><th>반영</th><th>시기</th></tr></thead>
       <tbody>
         {Object.values(assessments).map((a) => (
-          <tr><th>수행 {a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.pct}%</td><td>{a.when}</td></tr>
+          <tr><th>수행 {a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.pct}%</td><td><When no={Object.keys(assessments).find((k) => assessments[k] === a)} /></td></tr>
         ))}
-        <tr><th>정기</th><td>{exam.name}</td><td>{exam.type}</td><td>{exam.pct}%</td><td>{exam.when}</td></tr>
+        <tr><th>정기</th><td>{exam.name}</td><td>{exam.type}</td><td>{exam.pct}%</td><td><When no="exam" /></td></tr>
       </tbody>
     </table>
   </div>

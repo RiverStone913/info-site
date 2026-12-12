@@ -9,6 +9,7 @@ export const ERR = {
   'bad-key': '열쇠가 맞지 않아요.',
   'key-not-set': '기록 서버의 스크립트에 교사용 열쇠(TEACHER_KEY)가 아직 정해지지 않았어요.',
   'unknown-action': '기록 서버의 스크립트가 예전 판이에요. backend/설치 안내.md 의 "활동 기록 설문지"대로 새 판으로 바꿔 주세요.',
+  'bad-term': '학기 값이 올바르지 않아요. src/data/config.js 의 TERM 을 확인해 주세요.',
   'bad-url': '구글 설문지 주소가 아니에요. https://docs.google.com/forms/ 또는 https://forms.gle/ 로 시작해야 해요.',
 };
 

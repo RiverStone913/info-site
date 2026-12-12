@@ -8,6 +8,8 @@ import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Reveal from '../../../components/Reveal.astro';
 import CompressSim from '../../../components/CompressSim.astro';
+import PixelRleSim from '../../../components/PixelRleSim.astro';
+import CopyStepSim from '../../../components/CopyStepSim.astro';
 
 const goals = [
   '데이터를 압축하는 까닭을 저장 공간과 전송 시간으로 설명할 수 있다.',
@@ -46,6 +48,23 @@ const goals = [
     X를 4번, Y를 1번, X를 3번 차례로 써요. 하나도 빠지거나 바뀌지 않고 원본이 그대로 나와요. 그래서 무손실 압축이에요.
   </Quiz>
 
+  <h3>그림으로 해 보기</h3>
+  <p>흑백 그림은 칸마다 흰색(□)이나 검은색(■)이에요. 한 줄씩 방법 1로 적어 볼게요. 아래 그림의 칸을 눌러 색을 바꾸면 오른쪽의 압축 결과가 바로 바뀌어요.</p>
+  <PixelRleSim id="d06p1-pix" />
+  <Activity title="어떤 그림이 잘 줄어들까" time="약 7분" kind="활동">
+    <ol>
+      <li>예제 그림 네 개를 차례로 눌러 압축률을 견주어 봐요. 가장 잘 줄어드는 그림과 오히려 늘어나는 그림은 무엇인가요?</li>
+      <li>"가로 줄무늬"와 "세로 줄무늬"는 검은 칸의 수가 같아요. 그런데 압축률은 왜 다를까요?</li>
+      <li>64칸을 써서 <strong>압축률이 정확히 2</strong>가 되는 그림을 만들어 봐요.</li>
+    </ol>
+    <Memo id="d06p1-pix" label="찾은 것을 적어요." rows={4} placeholder={`① 가장 잘 줄어드는 그림:      (압축률    ) / 늘어나는 그림:      (압축률    )
+② 까닭: 
+③ 내가 만든 그림의 특징: `} />
+  </Activity>
+  <Quiz q="같은 그림을 '세로로 한 줄씩' 읽어서 압축한다면, 세로 줄무늬 그림의 압축률은 어떻게 될까요?" options={['지금처럼 0.5다', '가로 줄무늬와 같은 4가 된다', '1이 된다']} answer={1}>
+    세로로 읽으면 한 줄이 모두 같은 색이라 (■,8)이나 (□,8) 하나로 적을 수 있어요. 같은 데이터라도 <strong>어느 방향으로 읽느냐</strong>에 따라 이어지는 길이가 달라지고 압축률도 달라져요.
+  </Quiz>
+
   <h2 id="ratio">얼마나 줄었나: 압축률</h2>
   <p class="formula"><strong>압축률 = 원본 데이터의 크기 ÷ 압축된 데이터의 크기</strong></p>
   <p>위의 예는 12 ÷ 8 = 1.5예요. 압축률이 클수록 많이 줄어든 거예요.</p>
@@ -55,7 +74,7 @@ const goals = [
 
   <h2 id="sim">직접 바꿔 보기</h2>
   <CompressSim id="d06p1" />
-  <Activity title="예상하고, 넣어 보고, 까닭 찾기" time="약 10분" kind="활동">
+  <Activity title="예상하고, 넣어 보고, 까닭 찾기" time="약 8분" kind="활동">
     <p>넣기 전에 먼저 예상을 적고, 넣어서 확인해요.</p>
     <ol>
       <li><code>WWWWWWWWBBBBWWWW</code> 와 <code>WBWBWBWBWBWBWBWB</code> 는 둘 다 16개예요. 방법 1로 압축하면 각각 몇 개가 될까요?</li>
@@ -81,8 +100,13 @@ const goals = [
   </ol>
   <p>원본 12개가 문자 3개와 괄호 2개, 모두 7개가 됐어요. 압축률은 12 ÷ 7 ≒ 1.71이에요.</p>
   <Callout title="2칸 앞인데 4자리를 가져온다고요?">
-    <p>가져오는 동안 방금 쓴 글자도 이어서 읽기 때문이에요. AB 뒤에 2칸 앞의 A를 쓰면 ABA, 다시 2칸 앞은 B라서 ABAB, 이렇게 한 글자씩 이어 가요. 위의 시뮬레이션에 <code>WBWBWBWBWBWBWBWB</code>를 넣고 방법 2의 결과를 봐요.</p>
+    <p>가져오는 동안 방금 쓴 글자도 이어서 읽기 때문이에요. AB 뒤에 2칸 앞의 A를 쓰면 ABA, 다시 2칸 앞은 B라서 ABAB, 이렇게 한 글자씩 이어 가요. 아래에서 "한 글자 더"를 눌러 가며 직접 따라가 봐요.</p>
   </Callout>
+  <CopyStepSim id="d06p1-copy" />
+  <p>예시의 <code>WB(2,14)</code>와 <code>A(1,7)</code>도 끝까지 되돌려 보고, 원본이 몇 개인지 세어 봐요. 내가 만든 압축 데이터를 넣어도 돼요.</p>
+  <Quiz q="A(1,7)을 되돌리면?" options={['A가 7개', 'A가 8개', 'A1A1A1A', '되돌릴 수 없다']} answer={1}>
+    처음의 A 하나에, 1칸 앞의 글자를 7번 가져온 A 일곱 개가 붙어 모두 8개예요. 방금 쓴 A를 계속 다시 읽는 거예요.
+  </Quiz>
   <Quiz q="ABCABCABCABC(12개)를 방법 2로 압축하면 데이터는 몇 개가 될까요?" options={['4개', '5개', '6개', '8개']} answer={1}>
     ABC는 그대로 쓰고, 나머지 9자리는 3칸 앞에서부터와 같으므로 ABC(3,9)예요. 문자 3개와 괄호 1개(2개)로 5개, 압축률은 12 ÷ 5 = 2.4예요.
   </Quiz>

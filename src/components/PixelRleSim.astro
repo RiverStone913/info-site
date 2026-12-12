@@ -1,0 +1,85 @@
+---
+// 8×8 흑백 그림을 직접 칠하고, 줄마다 방법 1 (반복 데이터, 반복 횟수)로 압축한 결과와 압축률을 본다.
+// 서버 없이 브라우저에서만 돈다. 세는 규칙은 교과서 41쪽과 같다(괄호 하나 = 데이터 2개, 줄마다 따로 압축).
+// 예제 그림은 코드로 만든 것이다(교과서 그림을 쓰지 않는다).
+const { id = 'pixrle', title = '시뮬레이션: 그림을 칠하고 줄마다 압축해 보기', size = 8 } = Astro.props;
+---
+<div class="widget pixrle" data-pixrle={id} data-size={size}>
+  <p class="widget__q">{title}</p>
+  <div class="btn-row pixrle__presets" role="group" aria-label="예제 그림">
+    <button type="button" class="btn btn--ghost" data-preset="heart">하트</button>
+    <button type="button" class="btn btn--ghost" data-preset="stripe">가로 줄무늬</button>
+    <button type="button" class="btn btn--ghost" data-preset="vstripe">세로 줄무늬</button>
+    <button type="button" class="btn btn--ghost" data-preset="check">체크무늬</button>
+    <button type="button" class="btn btn--ghost" data-preset="clear">모두 지우기</button>
+  </div>
+  <div class="pixrle__wrap">
+    <div class="pixrle__grid" data-grid role="group" aria-label={`${size}×${size} 그림. 칸을 누르면 색이 바뀐다.`}></div>
+    <ol class="pixrle__rows" data-rows aria-label="줄마다 압축한 결과"></ol>
+  </div>
+  <p class="pixrle__sum" data-sum aria-live="polite"></p>
+  <small>칸을 누르면 흰색(□)과 검은색(■)이 바뀌어요. 키보드로는 Tab으로 칸을 옮기고 Space로 바꿔요.</small>
+</div>
+
+<style is:global>
+  .pixrle__wrap { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; margin: 10px 0; }
+  .pixrle__grid { display: grid; gap: 2px; background: var(--line); padding: 2px; border-radius: 8px; flex: 0 0 auto; }
+  .pixrle__grid button { width: 30px; height: 30px; border: 0; border-radius: 3px; background: #fff; padding: 0; }
+  .pixrle__grid button[aria-pressed='true'] { background: var(--teal); }
+  .pixrle__rows { list-style: none; margin: 0; padding: 0; font-family: var(--mono); font-size: 0.86rem; flex: 1 1 280px; }
+  .pixrle__rows li { height: 32px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .pixrle__rows .cnt { margin-left: auto; font-weight: 700; }
+  .pixrle__rows .cnt[data-good='1'] { color: var(--green); }
+  .pixrle__rows .cnt[data-good='0'] { color: var(--red); }
+  .pixrle__sum { font-weight: 700; }
+  @media (max-width: 480px) { .pixrle__grid button { width: 26px; height: 26px; } .pixrle__rows li { height: 28px; font-size: 0.74rem; } }
+</style>
+
+<script>
+  const PRESETS = {
+    heart: ['01100110', '11111111', '11111111', '11111111', '01111110', '00111100', '00011000', '00000000'],
+    stripe: ['11111111', '00000000', '11111111', '00000000', '11111111', '00000000', '11111111', '00000000'],
+    vstripe: Array(8).fill('10101010'),
+    check: ['10101010', '01010101', '10101010', '01010101', '10101010', '01010101', '10101010', '01010101'],
+    clear: Array(8).fill('00000000'),
+  };
+  function setup(root) {
+    const n = Number(root.dataset.size) || 8;
+    const grid = root.querySelector('[data-grid]'), rows = root.querySelector('[data-rows]'), sum = root.querySelector('[data-sum]');
+    grid.style.gridTemplateColumns = `repeat(${n}, auto)`;
+    const cells = [];
+    for (let i = 0; i < n * n; i += 1) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', `${Math.floor(i / n) + 1}줄 ${(i % n) + 1}칸`);
+      b.addEventListener('click', () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); draw(); });
+      grid.append(b); cells.push(b);
+    }
+    function draw() {
+      rows.replaceChildren();
+      let total = 0;
+      for (let r = 0; r < n; r += 1) {
+        const runs = [];
+        for (let c = 0; c < n; c += 1) {
+          const v = cells[r * n + c].getAttribute('aria-pressed') === 'true' ? '■' : '□';
+          const last = runs[runs.length - 1];
+          if (last && last[0] === v) last[1] += 1; else runs.push([v, 1]);
+        }
+        const cnt = runs.length * 2; total += cnt;
+        const li = document.createElement('li');
+        const t = document.createElement('span'); t.textContent = runs.map(([v, k]) => `(${v},${k})`).join('');
+        const c2 = document.createElement('span'); c2.className = 'cnt'; c2.textContent = `${cnt}개`;
+        if (cnt < n) c2.dataset.good = '1'; else if (cnt > n) c2.dataset.good = '0';
+        li.append(t, c2); rows.append(li);
+      }
+      const rate = Math.round(((n * n) / total) * 100) / 100;
+      sum.textContent = `원본 ${n * n}개 → 압축 ${total}개, 압축률 ${n * n} ÷ ${total} = ${rate}` + (rate < 1 ? ' (오히려 늘었어요)' : rate === 1 ? ' (그대로예요)' : '');
+    }
+    function load(name) {
+      (PRESETS[name] || PRESETS.clear).forEach((line, r) => [...line].forEach((ch, c) => { if (r < n && c < n) cells[r * n + c].setAttribute('aria-pressed', ch === '1' ? 'true' : 'false'); }));
+      draw();
+    }
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => load(b.dataset.preset)));
+    load('heart');
+  }
+  document.querySelectorAll('[data-pixrle]').forEach(setup);
+</script>

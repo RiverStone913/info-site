@@ -153,8 +153,9 @@ function assessSet_(body) {
 }
 
 // ---------- 수업 일정 ----------
-// 스크립트 속성 'schedule'에 { '2027-04-28': { on: false, note: '…' }, … } 를 저장한다.
-// 저장한 적이 없으면 null 을 돌려주고, 사이트는 자기 기본값(src/lib/schedule.js)을 쓴다.
+// 스크립트 속성 'schedule'에 학기별 일정을 저장한다: { '2027-1': { start, weeks, notes, exam }, '2027-2': { … } }
+//   start: 1주차 월요일('2027-03-01'), weeks: 주마다 수업 시수, notes: 주마다 메모, exam: 정기시험 시기(글)
+// 저장한 적이 없으면 null 을 돌려주고, 사이트는 기본값(매주 3시간)을 쓴다. 모양은 사이트의 src/lib/schedule.js 와 같다.
 function scheduleState_() {
   const raw = PropertiesService.getScriptProperties().getProperty('schedule');
   if (!raw) return null;
@@ -164,20 +165,24 @@ function scheduleState_() {
 function scheduleSet_(body) {
   const bad = keyError_(body);
   if (bad) return { ok: false, error: bad };
+  const term = String(body.term || '');
+  if (!/^\d{4}-[12]$/.test(term)) return { ok: false, error: 'bad-term' };
   const props = PropertiesService.getScriptProperties();
-  if (body.schedule === null) { // 기본값으로 되돌리기
-    props.deleteProperty('schedule');
-    return { ok: true, schedule: null };
+  const all = scheduleState_() || {};
+  if (body.schedule === null) { // 그 학기를 기본값으로 되돌리기
+    delete all[term];
+  } else {
+    const src = body.schedule && typeof body.schedule === 'object' ? body.schedule : {};
+    const txt = function (v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').slice(0, n); };
+    all[term] = {
+      start: /^\d{4}-\d{2}-\d{2}$/.test(src.start || '') ? src.start : '',
+      weeks: (Array.isArray(src.weeks) ? src.weeks : []).slice(0, 30).map(function (v) { return Math.max(0, Math.min(9, Math.round(Number(v)) || 0)); }),
+      notes: (Array.isArray(src.notes) ? src.notes : []).slice(0, 30).map(function (v) { return txt(v, 40); }),
+      exam: txt(src.exam, 20),
+    };
   }
-  const src = body.schedule && typeof body.schedule === 'object' ? body.schedule : {};
-  const clean = {};
-  Object.keys(src).slice(0, 60).forEach(function (date) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
-    const v = src[date] || {};
-    clean[date] = { on: v.on !== false, note: String(v.note == null ? '' : v.note).replace(/[\u0000-\u001f]/g, ' ').slice(0, 60) };
-  });
-  props.setProperty('schedule', JSON.stringify(clean));
-  return { ok: true, schedule: clean };
+  if (Object.keys(all).length) props.setProperty('schedule', JSON.stringify(all)); else props.deleteProperty('schedule');
+  return { ok: true, schedule: Object.keys(all).length ? all : null };
 }
 
 // ---------- 구글 설문지 연결 ----------
