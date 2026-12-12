@@ -1,0 +1,86 @@
+---
+// 학기 전에 교사가 확인하고 준비할 것. 확인한 결과는 이 쪽의 메모에 적어 둔다(이 기기에만 저장).
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import Memo from '../../components/Memo.astro';
+import Checklist from '../../components/Checklist.astro';
+import { days, course } from '../../data/course.js';
+import { TERM } from '../../data/config.js';
+import { noteDays } from '../../data/teacherNotes.js';
+import { u, pad } from '../../lib/url.js';
+
+// 소단원(차례 번호)마다 클래스룸 게시물에 함께 올려 둘 파일. 출판사 자료는 사이트에 싣지 않고 클래스룸으로만 나눈다.
+const attach = {
+  6: ['(선택) 출판사 활동지: 무손실 압축 방법 1·2 적용해 보기'],
+};
+const posts = days.filter((d) => !d.exam && d.n > 1 && d.code !== '마무리');
+
+const account = [
+  { title: '학생 구글 계정으로 구글 클래스룸에 들어갈 수 있다', desc: '학교 계정인지 개인 계정인지, 1학년 전체가 계정을 받았는지 확인해요.' },
+  { title: '학생 계정으로 코랩(colab.research.google.com)이 열리고 코드가 실행된다', desc: '학교 계정에서 코랩이 막혀 있으면 관리자 콘솔에서 서비스를 켜야 해요. Ⅲ-02(프로그래밍) 전까지 꼭 확인해요.' },
+  { title: '학생 계정으로 구글 스프레드시트를 쓸 수 있다', desc: 'Ⅱ-02(빅데이터 분석)에서 써요.' },
+  { title: '컴퓨터실 PC에서 티처블 머신(teachablemachine.withgoogle.com)이 열린다', desc: 'Ⅳ-02에서 써요. 웹캠이 없는 PC는 이미지 파일을 올려서 학습시켜요.' },
+  { title: '컴퓨터실 PC에서 이 사이트와 공공데이터포털(data.go.kr)이 열린다', desc: '유해 사이트 차단 장치에 막히는 주소가 없는지 봐요.' },
+  { title: '브라우저에서 "PDF로 저장"으로 인쇄할 수 있다', desc: '수업 쪽 끝의 "기록 PDF로 저장"에 써요.' },
+];
+const server = [
+  { title: '이 과목용 구글 시트를 새로 만들고 backend/Code.gs 를 붙였다', desc: '다른 과목의 시트를 쓰면 기록이 섞여요. 방법은 backend/설치 안내.md 에 있어요.' },
+  { title: 'Code.gs 의 TEACHER_KEY 를 바꿨다', desc: '모니터링 화면에서 넣는 열쇠예요.' },
+  { title: '웹 앱 주소를 src/data/config.js 의 TRACK_URL 에 넣고 다시 배포했다', desc: '비어 있으면 기록이 학생 PC에만 남아요.' },
+  { title: 'config.js 의 TERM 이 지금 학기와 같다', desc: '2학기가 시작되면 2027-2 로 바꿔 다시 배포해요. 기록의 "학교" 열에 학기가 함께 적혀요.' },
+];
+---
+<Base title="학기 전 준비" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '학기 전 준비' }]}>
+  <span class="eyebrow">교사용 · {course.term}</span>
+  <h1>학기 전 준비</h1>
+  <p class="lead">학기가 시작되기 전에 한 번 확인할 것을 모았어요. 1학기 반과 2학기 반이 같은 사이트를 쓰므로, 2학기 시작 전에도 한 번 더 봐요.</p>
+
+  <Callout type="warn" title="이 PC에서 확인하지 못한 것이에요">
+    <p>아래 항목은 사이트를 만들 때 확인할 수 없었던 것이에요. 학교 컴퓨터실과 학생 계정으로 직접 해 봐야 알 수 있어요.</p>
+  </Callout>
+
+  <h2 id="account">1. 학생 계정과 실습 도구</h2>
+  <Checklist id="teacher-prep-account" items={account} />
+  <Memo id="teacher-prep-account-note" label="확인한 결과(안 되는 것, 막힌 주소, 계정 문제)를 적어요." rows={4} />
+
+  <h2 id="server">2. 기록 서버와 학기 설정</h2>
+  <p>지금 설정된 학기는 <strong>{TERM}</strong>이에요.</p>
+  <Checklist id="teacher-prep-server" items={server} />
+  <ul>
+    <li>구글 시트는 하나만 써요. 1학기와 2학기의 기록은 "학교" 열의 값(<code>세마고 2027-1</code>, <code>세마고 2027-2</code>)으로 갈라 보면 돼요.</li>
+    <li>"명단" 시트에 이름을 넣을 때도 학교 칸에 학기를 붙여 적어요.</li>
+  </ul>
+
+  <h2 id="posts">3. 구글 클래스룸 게시물</h2>
+  <p>소단원마다 <strong>기록(PDF)과 파일을 낼 과제 게시물</strong>을 하나씩 만들어요. 게시물의 이름은 수업 쪽이 부르는 대로 소단원 번호로 해요(예: "Ⅱ-01-1"). 1학기 반과 2학기 반은 클래스룸 수업을 따로 만들어요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>게시물 이름</th><th>소단원</th><th>차시</th><th>첨부할 파일</th><th>교사 안내</th></tr></thead>
+      <tbody>
+        {posts.map((d) => (
+          <tr>
+            <th>{d.code}</th>
+            <td>{d.title}</td>
+            <td>{d.hours}</td>
+            <td>{(attach[d.n] || []).length ? attach[d.n].map((f) => <div>{f}</div>) : '—'}</td>
+            <td>{noteDays.includes(d.n) ? <a href={u(`teacher/${pad(d.n)}/`)}>열기</a> : '—'}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="materials">4. 출판사 자료</h2>
+  <ul>
+    <li>출판사의 수업 PPT, 도입 애니메이션, 이미지, 활동지는 이 사이트에 싣지 않았어요. 누구나 볼 수 있는 사이트라 저작권 문제가 생길 수 있기 때문이에요.</li>
+    <li>수업에서 쓸 때는 교사 PC에서 띄우거나 구글 클래스룸으로 나눠요.</li>
+    <li>교과서의 소스 파일(코랩 노트)은 Ⅲ-02에서 학생이 직접 입력하며 배우는 것을 기본으로 하고, 필요할 때만 클래스룸으로 나눠요.</li>
+  </ul>
+
+  <h2 id="assess">5. 평가</h2>
+  <ul>
+    <li>수행평가와 정기시험의 문항, 채점 기준은 이 사이트에 없어요. 작업 폴더의 <code>평가계획</code> 폴더에만 있어요.</li>
+    <li>수행평가 ③(실기)은 코랩으로 봐요. 평가 전에 코랩의 AI 지원 기능을 끄는 방법을 학생 화면에서 확인해 둬요.</li>
+  </ul>
+  <Memo id="teacher-prep-etc" label="그 밖에 적어 둘 것" rows={3} />
+</Base>

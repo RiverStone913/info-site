@@ -1,0 +1,102 @@
+---
+// 무손실 압축 두 가지 방법을 글자를 바꿔 가며 견주어 보는 시뮬레이션. 서버 없이 브라우저에서만 돈다.
+// 세는 규칙은 교과서(41~42쪽)와 같다: 문자나 숫자 하나가 데이터 1개, 괄호 하나는 2개.
+//   방법 1: 연속으로 반복되는 값을 (반복 데이터, 반복 횟수)로
+//   방법 2: 앞에 나온 것과 같은 패턴을 (상대적 위치, 길이)로. 3자리 이상 같을 때만 바꾼다(2자리는 바꿔도 줄지 않는다).
+const {
+  id = 'compsim',
+  title = '시뮬레이션: 글자를 바꿔 가며 압축해 보기',
+  value = 'AAABBAACCCCC',
+  presets = ['AAABBAACCCCC', 'ABABABCABCAB', 'AAAAAAAAAAAAAAAA', 'ABCDEFGHIJKL', '꼬물꼬물꼬물꼬물꼬물꼬물올챙이가'],
+} = Astro.props;
+---
+<div class="widget compsim" data-compsim={id}>
+  <p class="widget__q">{title}</p>
+  <label for={`${id}-in`}>압축할 데이터 (40자까지, 띄어쓰기 없이)</label>
+  <input id={`${id}-in`} class="compsim__in" type="text" maxlength="40" value={value} autocomplete="off" spellcheck="false" data-in />
+  <div class="compsim__presets" role="group" aria-label="예시 데이터">
+    {presets.map((p) => <button type="button" class="btn btn--ghost" data-preset={p}>{p.length > 14 ? p.slice(0, 13) + '…' : p}</button>)}
+  </div>
+  <div class="table-wrap">
+    <table class="compsim__table">
+      <thead><tr><th>방법</th><th>압축한 결과</th><th>데이터 개수</th><th>압축률</th></tr></thead>
+      <tbody>
+        <tr><th>원본</th><td class="compsim__out" data-o0></td><td data-n0></td><td>1</td></tr>
+        <tr><th>방법 1<small>(데이터, 횟수)</small></th><td class="compsim__out" data-o1></td><td data-n1></td><td data-r1></td></tr>
+        <tr><th>방법 2<small>(위치, 길이)</small></th><td class="compsim__out" data-o2></td><td data-n2></td><td data-r2></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fb" data-note aria-live="polite"></p>
+  <small>압축률 = 원본 데이터의 개수 ÷ 압축된 데이터의 개수. 1보다 크면 줄어든 것이고, 1보다 작으면 오히려 늘어난 거예요. 입력한 글자는 이 기기 밖으로 나가지 않아요.</small>
+</div>
+
+<style>
+  .compsim__in { width: 100%; font-family: var(--mono); font-size: 1.05rem; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; letter-spacing: 0.08em; }
+  .compsim__in:focus { border-color: var(--teal-2); outline: none; }
+  .compsim__presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+  .compsim__presets .btn { font-family: var(--mono); font-size: 0.8rem; padding: 4px 10px; }
+  .compsim__table th small { display: block; font-weight: 500; color: var(--text-soft); }
+  .compsim__out { font-family: var(--mono); word-break: break-all; }
+  .compsim__table td[data-good="1"] { color: var(--green); font-weight: 700; }
+  .compsim__table td[data-good="0"] { color: var(--red); font-weight: 700; }
+</style>
+
+<script>
+  // 방법 1: 연속으로 반복되는 값을 (값, 횟수)로
+  function method1(s) {
+    const runs = [];
+    for (const ch of s) {
+      const last = runs[runs.length - 1];
+      if (last && last[0] === ch) last[1] += 1; else runs.push([ch, 1]);
+    }
+    return { text: runs.map(([c, n]) => `(${c},${n})`).join(''), count: runs.length * 2 };
+  }
+  // 방법 2: 앞에 나온 것과 같은 패턴을 (상대적 위치, 길이)로. 가장 긴 것을 고르고, 3자리 이상일 때만 바꾼다.
+  function method2(s) {
+    const a = [...s]; let i = 0, text = '', count = 0;
+    while (i < a.length) {
+      let best = 0, dist = 0;
+      for (let d = 1; d <= i; d += 1) {
+        let len = 0;
+        while (i + len < a.length && a[i + len - d] === a[i + len]) len += 1;   // 겹쳐서 이어지는 것도 허용(교과서 예와 같다)
+        if (len > best) { best = len; dist = d; }
+      }
+      if (best >= 3) { text += `(${dist},${best})`; count += 2; i += best; }
+      else { text += a[i]; count += 1; i += 1; }
+    }
+    return { text, count };
+  }
+  const rate = (n, m) => (m ? Math.round((n / m) * 100) / 100 : 0);
+  function setup(root) {
+    const $ = (sel) => root.querySelector(sel);
+    const input = $('[data-in]');
+    function draw() {
+      const s = input.value.replace(/\s/g, '');
+      const n = [...s].length;
+      $('[data-o0]').textContent = s || '(비어 있음)'; $('[data-n0]').textContent = `${n}개`;
+      const m1 = method1(s), m2 = method2(s);
+      [[1, m1], [2, m2]].forEach(([k, m]) => {
+        $(`[data-o${k}]`).textContent = n ? m.text : '';
+        $(`[data-n${k}]`).textContent = n ? `${m.count}개` : '';
+        const r = rate(n, m.count), cell = $(`[data-r${k}]`);
+        cell.textContent = n ? String(r) : '';
+        if (n && r > 1) cell.dataset.good = '1'; else if (n && r < 1) cell.dataset.good = '0'; else delete cell.dataset.good;
+      });
+      let note = '';
+      if (n) {
+        const r1 = rate(n, m1.count), r2 = rate(n, m2.count);
+        if (r1 < 1 && r2 < 1.01) note = '두 방법 모두 줄이지 못했어요. 이 데이터에는 반복이 거의 없어요.';
+        else if (r1 < 1) note = '방법 1은 오히려 늘어났어요. 같은 글자가 이어지지 않으면 글자 하나마다 2개씩 쓰게 돼요.';
+        else if (r1 > r2) note = '같은 글자가 길게 이어져서 방법 1이 더 많이 줄였어요.';
+        else if (r2 > r1) note = '글자 묶음(패턴)이 되풀이되어서 방법 2가 더 많이 줄였어요.';
+        else note = '두 방법의 압축률이 같아요.';
+      }
+      $('[data-note]').textContent = note;
+    }
+    input.addEventListener('input', draw);
+    root.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.preset; draw(); }));
+    draw();
+  }
+  document.querySelectorAll('[data-compsim]').forEach(setup);
+</script>

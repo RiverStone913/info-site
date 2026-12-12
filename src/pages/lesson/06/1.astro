@@ -1,0 +1,113 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import Reveal from '../../../components/Reveal.astro';
+import CompressSim from '../../../components/CompressSim.astro';
+
+const goals = [
+  '데이터를 압축하는 까닭을 저장 공간과 전송 시간으로 설명할 수 있다.',
+  '무손실 압축의 두 가지 방법을 데이터에 적용하고 압축률을 구할 수 있다.',
+  '데이터의 특성에 따라 압축 효율이 달라지는 까닭을 근거를 들어 설명할 수 있다.',
+];
+---
+<Lesson day={6} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 사진 한 장의 크기</h2>
+  <p>가로 4,000칸, 세로 3,000칸짜리 사진이 있어요. 칸(픽셀) 하나의 색을 저장하는 데 3바이트가 들어요.</p>
+  <Quiz q="이 사진을 그대로 저장하면 크기는 얼마쯤일까요?" options={['약 36KB', '약 3.6MB', '약 36MB', '약 360MB']} answer={2}>
+    4,000 × 3,000 × 3 = 36,000,000바이트, 약 36MB예요. 그런데 스마트폰으로 찍은 사진은 보통 3~5MB예요. 열 배쯤 줄어든 거예요. 오늘은 그 줄이는 방법을 배워요.
+  </Quiz>
+  <p><strong>데이터 압축</strong>은 문자, 이미지, 소리 같은 디지털 데이터의 크기를 줄이는 일이에요. 크기가 줄면 저장 공간을 덜 쓰고, 주고받는 시간도 짧아져요.</p>
+  <Memo id="d06p1-open" label="같은 사진 100장을 친구에게 보낸다면, 압축했을 때와 하지 않았을 때 무엇이 달라질지 적어 보세요." rows={2} />
+
+  <h2 id="lossless">줄여도 그대로: 무손실 압축</h2>
+  <p>압축은 크게 두 가지예요.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th></th><th>무손실 압축</th><th>손실 압축</th></tr></thead>
+      <tbody>
+        <tr><th>원본으로 되돌리기</th><td>똑같이 되돌릴 수 있어요</td><td>똑같이 되돌릴 수 없어요</td></tr>
+        <tr><th>줄이는 방법</th><td>반복되는 것을 짧게 적어요</td><td>덜 중요한 부분을 버려요</td></tr>
+        <tr><th>주로 쓰는 곳</th><td>글, 숫자처럼 하나라도 바뀌면 안 되는 데이터</td><td>사진, 소리, 영상</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>오늘은 무손실 압축을 다뤄요. 손실 압축과 파일 형식은 다음 시간에 해요.</p>
+
+  <h2 id="m1">방법 1: 몇 번 반복되는지 적기</h2>
+  <p>같은 값이 이어지면 <strong>(반복 데이터, 반복 횟수)</strong>로 적어요.</p>
+  <p class="formula"><code>AAABBAACCCCC</code> → <code>(A,3)(B,2)(A,2)(C,5)</code></p>
+  <p>데이터의 개수를 세어 볼게요. 문자나 숫자 하나를 1개로 세면 괄호 하나는 2개예요. 원본은 12개, 압축한 것은 괄호 4개라서 8개예요.</p>
+  <Quiz q="(X,4)(Y,1)(X,3)을 원본으로 되돌리면?" options={['XXXXYXXX', 'XYXXXXXX', 'XXXXYYXXX', 'X4Y1X3']} answer={0}>
+    X를 4번, Y를 1번, X를 3번 차례로 써요. 하나도 빠지거나 바뀌지 않고 원본이 그대로 나와요. 그래서 무손실 압축이에요.
+  </Quiz>
+
+  <h2 id="ratio">얼마나 줄었나: 압축률</h2>
+  <p class="formula"><strong>압축률 = 원본 데이터의 크기 ÷ 압축된 데이터의 크기</strong></p>
+  <p>위의 예는 12 ÷ 8 = 1.5예요. 압축률이 클수록 많이 줄어든 거예요.</p>
+  <Quiz q="압축률이 0.5라면 무슨 뜻일까요?" options={['크기가 절반으로 줄었다', '크기가 그대로다', '크기가 2배로 늘었다']} answer={2}>
+    원본 ÷ 압축된 것 = 0.5이면, 압축된 것이 원본의 2배예요. 압축을 했는데 오히려 커진 거예요. 이런 일이 실제로 일어나요. 바로 아래에서 확인해 봐요.
+  </Quiz>
+
+  <h2 id="sim">직접 바꿔 보기</h2>
+  <CompressSim id="d06p1" />
+  <Activity title="예상하고, 넣어 보고, 까닭 찾기" time="약 10분" kind="활동">
+    <p>넣기 전에 먼저 예상을 적고, 넣어서 확인해요.</p>
+    <ol>
+      <li><code>WWWWWWWWBBBBWWWW</code> 와 <code>WBWBWBWBWBWBWBWB</code> 는 둘 다 16개예요. 방법 1로 압축하면 각각 몇 개가 될까요?</li>
+      <li>둘째 데이터를 방법 1이 줄이지 못한 까닭은 무엇일까요?</li>
+      <li>내 이름이나 좋아하는 낱말을 넣어 봐요. 줄어드나요?</li>
+    </ol>
+    <Memo id="d06p1-predict" label="예상과 결과, 까닭을 적어요." rows={5} placeholder={`① 예상:    개,    개 → 결과:    개,    개
+② 줄이지 못한 까닭:
+③ 넣어 본 낱말과 결과: `} />
+  </Activity>
+  <Fill q="활동에서 확인한 값을 채워 보세요.">
+    <p><code>WWWWWWWWBBBBWWWW</code> 를 방법 1로 압축하면 괄호가 3개라서 데이터는 <Blank answer="6" label="첫째 빈칸" />개, 압축률은 16 ÷ 6 ≒ <Blank answer="2.67|2.7" label="둘째 빈칸" />이에요. <code>WBWBWBWBWBWBWBWB</code> 는 괄호가 16개라서 데이터는 <Blank answer="32" label="셋째 빈칸" />개, 압축률은 <Blank answer="0.5|1/2" label="넷째 빈칸" />이에요.</p>
+  </Fill>
+
+  <h2 id="m2">방법 2: 앞에 나온 것을 가리키기</h2>
+  <p><code>WBWBWB…</code>처럼 같은 글자가 이어지지는 않지만 <strong>묶음(패턴)</strong>이 되풀이되는 데이터가 있어요. 이럴 때는 앞에 나온 것을 가리켜요. <strong>(상대적 위치, 길이)</strong>로 적어요.</p>
+  <p class="formula"><code>ABABABCABCAB</code> → <code>AB(2,4)C(3,5)</code></p>
+  <ol>
+    <li>A, B는 처음 나오니 그대로 써요.</li>
+    <li>그다음 <code>ABAB</code>는 <strong>2칸 앞</strong>에서부터 <strong>4자리</strong>와 같아요. (2,4)</li>
+    <li>C는 처음 나오니 그대로 써요.</li>
+    <li>그다음 <code>ABCAB</code>는 <strong>3칸 앞</strong>에서부터 <strong>5자리</strong>와 같아요. (3,5)</li>
+  </ol>
+  <p>원본 12개가 문자 3개와 괄호 2개, 모두 7개가 됐어요. 압축률은 12 ÷ 7 ≒ 1.71이에요.</p>
+  <Callout title="2칸 앞인데 4자리를 가져온다고요?">
+    <p>가져오는 동안 방금 쓴 글자도 이어서 읽기 때문이에요. AB 뒤에 2칸 앞의 A를 쓰면 ABA, 다시 2칸 앞은 B라서 ABAB, 이렇게 한 글자씩 이어 가요. 위의 시뮬레이션에 <code>WBWBWBWBWBWBWBWB</code>를 넣고 방법 2의 결과를 봐요.</p>
+  </Callout>
+  <Quiz q="ABCABCABCABC(12개)를 방법 2로 압축하면 데이터는 몇 개가 될까요?" options={['4개', '5개', '6개', '8개']} answer={1}>
+    ABC는 그대로 쓰고, 나머지 9자리는 3칸 앞에서부터와 같으므로 ABC(3,9)예요. 문자 3개와 괄호 1개(2개)로 5개, 압축률은 12 ÷ 5 = 2.4예요.
+  </Quiz>
+
+  <h2 id="challenge">도전 문제</h2>
+  <p>기본을 마쳤다면 풀어 봐요. 시뮬레이션으로 확인해도 좋지만, 먼저 까닭을 생각해요.</p>
+  <Quiz n="도전 1" q="방법 1의 압축률이 1보다 커지려면, 같은 값이 이어지는 길이의 평균이 얼마보다 커야 할까요?" options={['1', '2', '3', '4']} answer={1}>
+    이어지는 덩어리 하나마다 데이터 2개를 써요. 덩어리의 평균 길이가 2이면 원본과 크기가 같고(압축률 1), 2보다 길어야 줄어들어요. WBWB…처럼 평균 길이가 1이면 2배로 늘어나요.
+  </Quiz>
+  <Quiz n="도전 2" q="글자 16개로 된 데이터를 방법 1로 압축할 때, 나올 수 있는 가장 큰 압축률은?" options={['2', '4', '8', '16']} answer={2}>
+    16개가 모두 같은 글자이면 (A,16), 데이터 2개예요. 16 ÷ 2 = 8이 가장 커요.
+  </Quiz>
+  <Memo id="d06p1-challenge" label="도전 3. 글자 12개로, 방법 1로는 늘어나지만 방법 2로는 줄어드는 데이터를 직접 만들어 보세요. 그렇게 되는 까닭도 적어요." rows={3} placeholder={`내가 만든 데이터:
+방법 1:    개, 방법 2:    개
+까닭: `} />
+  <Reveal label="도전 3의 예 보기">
+    <p><code>ABCDABCDABCD</code>가 한 예예요. 이웃한 글자가 모두 달라 방법 1은 24개로 늘어나고, ABCD라는 묶음이 되풀이되어 방법 2는 ABCD(4,8), 6개로 줄어요.</p>
+  </Reveal>
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>원본을 똑같이 되돌릴 수 있는 압축을 <Blank answer="무손실" label="첫째 빈칸" /> 압축이라고 해요. 압축률은 <Blank answer="원본" label="둘째 빈칸" /> 데이터의 크기를 압축된 데이터의 크기로 나눈 값이에요. 같은 값이 길게 이어지는 데이터에는 (반복 데이터, 반복 <Blank answer="횟수" label="셋째 빈칸" />)로 적는 방법이, 묶음이 되풀이되는 데이터에는 (상대적 위치, <Blank answer="길이" label="넷째 빈칸" />)로 적는 방법이 잘 맞아요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>쪽 끝의 단추로 오늘 쓴 메모를 PDF로 저장해 구글 클래스룸의 Ⅱ-01-1 게시물에 올려요. 학교 PC는 다시 켜면 메모가 지워져요.</p>
+  </Callout>
+  <p>다음 시간에는 일부를 버려서 더 많이 줄이는 손실 압축과, 사진·소리 파일 형식을 견주어 봐요.</p>
+</Lesson>
