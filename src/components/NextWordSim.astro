@@ -1,0 +1,104 @@
+---
+// "앞 단어를 보고 다음 단어를 고르는" 아주 작은 언어 모델. 학습 문장을 바꾸면 모델이 달라진다.
+// 생성형 인공지능의 원리를 보여 주기 위한 것이며, 실제 거대 언어 모델은 훨씬 긴 앞부분을 보고 훨씬 많은 데이터로 학습한다.
+const { id = 'nextword' } = Astro.props;
+const corpus = `나는 오늘 급식을 먹었다
+나는 오늘 축구를 했다
+나는 어제 급식을 먹었다
+친구는 오늘 급식을 먹었다
+친구는 어제 책을 읽었다
+나는 어제 책을 읽었다
+나는 오늘 책을 샀다
+친구는 오늘 축구를 했다`;
+---
+<div class="widget nwsim" data-nwsim={id}>
+  <p class="widget__q">다음 단어 고르기: 아주 작은 언어 모델</p>
+  <label class="nwsim__label" for={`${id}-corpus`}>학습 문장 (한 줄에 한 문장. 고치거나 더할 수 있어요)</label>
+  <textarea id={`${id}-corpus`} data-corpus rows="8" spellcheck="false">{corpus}</textarea>
+  <div class="btn-row">
+    <button type="button" class="btn" data-learn>이 문장들로 학습하기</button>
+    <button type="button" class="btn btn--ghost" data-default>처음 문장으로</button>
+  </div>
+  <p class="fb" data-info aria-live="polite"></p>
+  <div class="nwsim__grid">
+    <div>
+      <p class="nwsim__label">만들고 있는 문장</p>
+      <p class="nwsim__sent" data-sent></p>
+      <div class="btn-row">
+        <label>첫 단어 <select data-start></select></label>
+        <button type="button" class="btn" data-top>가장 자주 나온 단어 잇기</button>
+        <button type="button" class="btn btn--ghost" data-rand>확률대로 잇기</button>
+        <button type="button" class="btn btn--ghost" data-clear>다시</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="nwsim__tab">
+        <thead><tr><th data-head>다음 단어 후보</th><th>나온 횟수</th><th>확률</th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .nwsim textarea { width: 100%; box-sizing: border-box; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 0.92rem; line-height: 1.6; background: #fff; resize: vertical; }
+  .nwsim__label { display: block; margin: 6px 0 4px; font-size: 0.84rem; font-weight: 700; color: var(--text-soft); }
+  .nwsim__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; margin-top: 6px; }
+  .nwsim__grid > * { min-width: 0; }
+  @media (max-width: 760px) { .nwsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .nwsim__sent { min-height: 2.6em; margin: 0 0 8px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 1.05rem; }
+  .nwsim__sent span { display: inline-block; margin-right: 6px; padding: 0 4px; border-radius: 4px; }
+  .nwsim__sent span.new { background: var(--orange-soft); }
+  .nwsim select { margin-left: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .nwsim__tab td:nth-child(2), .nwsim__tab td:nth-child(3) { text-align: right; font-family: var(--mono); }
+</style>
+
+<script>
+  const END = '(끝)';
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const area = $('[data-corpus]'), first = area.value, info = $('[data-info]'), say = $('[data-say]'), sent = $('[data-sent]'), start = $('[data-start]'), rows = $('[data-rows]'), head = $('[data-head]');
+    let model = new Map(), words = [], added = -1;
+    function learn() {
+      model = new Map(); const starts = new Map(); let ns = 0, pairs = 0;
+      area.value.split('\n').map((l) => l.trim().split(/\s+/).filter(Boolean)).filter((l) => l.length).forEach((l) => {
+        ns += 1; starts.set(l[0], (starts.get(l[0]) || 0) + 1);
+        l.forEach((w, i) => { const nx = i + 1 < l.length ? l[i + 1] : END; if (!model.has(w)) model.set(w, new Map()); const m = model.get(w); m.set(nx, (m.get(nx) || 0) + 1); pairs += 1; });
+      });
+      start.replaceChildren(...[...starts.keys()].map((w) => { const o = document.createElement('option'); o.textContent = w; return o; }));
+      info.textContent = ns ? `문장 ${ns}개에서 "앞 단어 → 다음 단어" ${pairs}쌍을 세었어요. 단어의 뜻은 모르고 차례만 세었어요.` : '학습할 문장이 없어요.';
+      info.dataset.state = ns ? 'ok' : 'no';
+      clear();
+    }
+    function cand() { const last = words[words.length - 1]; const m = model.get(last); return m ? [...m.entries()].sort((a, b) => b[1] - a[1]) : []; }
+    function draw() {
+      sent.replaceChildren(...words.map((w, i) => { const s = document.createElement('span'); s.textContent = w; if (i === added) s.className = 'new'; return s; }));
+      const c = cand(), sum = c.reduce((a, x) => a + x[1], 0), last = words[words.length - 1];
+      head.textContent = last ? `"${last}" 다음에 온 단어` : '다음 단어 후보';
+      rows.replaceChildren(...c.map(([w, n]) => { const tr = document.createElement('tr'); [w, String(n), `${Math.round((n / sum) * 100)}%`].forEach((t) => { const td = document.createElement('td'); td.textContent = t; tr.append(td); }); return tr; }));
+      if (!c.length && last) { const tr = document.createElement('tr'), td = document.createElement('td'); td.colSpan = 3; td.textContent = last === END ? '문장이 끝났어요.' : '학습한 문장에 없는 단어예요.'; tr.append(td); rows.append(tr); }
+    }
+    function clear() { words = start.value ? [start.value] : []; added = -1; say.textContent = words.length ? '첫 단어를 고르고 단어를 하나씩 이어 봐요.' : ''; say.dataset.state = ''; draw(); }
+    function add(pick) {
+      const c = cand(); if (words[words.length - 1] === END) { say.textContent = '문장이 끝났어요. "다시"를 눌러 새 문장을 만들어요.'; say.dataset.state = 'no'; return; }
+      if (!c.length || words.length > 14) { say.textContent = words.length > 14 ? '여기서는 15단어까지만 이어요.' : '더 이을 단어가 없어요. "다시"를 눌러요.'; say.dataset.state = 'no'; return; }
+      const sum = c.reduce((a, x) => a + x[1], 0);
+      let w = c[0][0];
+      if (pick === 'rand') { let r = Math.random() * sum; for (const [x, n] of c) { r -= n; if (r < 0) { w = x; break; } } }
+      const n = c.find((x) => x[0] === w)[1];
+      if (w === END) { say.textContent = `문장을 끝냈어요(이 단어로 끝난 문장이 ${n}번 있었어요). 만든 문장이 학습 문장에 그대로 있는지 견줘 봐요.`; say.dataset.state = 'ok'; words.push(END); added = -1; draw(); return; }
+      words.push(w); added = words.length - 1;
+      say.textContent = `"${words[words.length - 2]}" → "${w}": 학습 문장에서 ${sum}번 가운데 ${n}번 나온 차례예요.`; say.dataset.state = '';
+      draw();
+    }
+    $('[data-learn]').addEventListener('click', learn);
+    $('[data-default]').addEventListener('click', () => { area.value = first; learn(); });
+    $('[data-top]').addEventListener('click', () => add('top'));
+    $('[data-rand]').addEventListener('click', () => add('rand'));
+    $('[data-clear]').addEventListener('click', clear);
+    start.addEventListener('change', clear);
+    learn();
+  }
+  document.querySelectorAll('[data-nwsim]').forEach(setup);
+</script>
