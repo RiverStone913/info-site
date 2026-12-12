@@ -10,13 +10,13 @@ import { u } from '../../lib/url.js';
 const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', name: d.assess ? assessments[d.assess].name : '' }));
 ---
 <Base title="교사용 · 일정 고치기" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '일정 고치기' }]} wide={true}>
-  <span class="eyebrow">교사용 · {course.term} ({TERM})</span>
+  <span class="eyebrow">교사용 · <span data-termlabel>{course.term}</span> (<span data-termcode>{TERM}</span>)</span>
   <h1>일정 고치기</h1>
   <p class="lead">학사 일정이 나오면 1주차의 월요일과 주마다 실제 수업 시수를 넣어요. 저장하면 학생이 보는 <a href={u('guide/schedule/')}>진도 계획</a>과 평가 시기가 이 일정으로 다시 계산돼요.</p>
 
   <Callout type="teacher" title="알아 둘 것">
     <ul>
-      <li>일정은 <strong>학기마다 따로</strong> 저장돼요. 지금은 <strong>{TERM}</strong>의 일정을 고쳐요. 2학기에는 <code>config.js</code>의 <code>TERM</code>을 바꿔 다시 배포한 뒤 이 쪽에서 2학기 일정을 넣어요.</li>
+      <li>일정은 <strong>학기마다 따로</strong> 저장돼요. 지금은 <strong data-termcode>{TERM}</strong>의 일정을 고쳐요. 학기는 날짜로 저절로 정해져요(3~7월은 1학기, 8월~이듬해 1월은 2학기). 다른 학기의 일정을 미리 넣으려면 <a data-term-link="1" href="?term=2027-1">1학기 일정</a> 또는 <a data-term-link="2" href="?term=2027-2">2학기 일정</a>을 눌러요.</li>
       <li>반마다 요일이 달라 시수가 다르면 <strong>가장 느린 반</strong>에 맞춰 넣는 것이 안전해요.</li>
       <li>"○월 ○주"는 그 주의 목요일이 든 달과 그 달의 몇째 주인지로 세요.</li>
       <li>평가계획서(한글 문서)는 저절로 바뀌지 않아요. 아래 "평가계획서에 옮길 값"을 보고 문서를 다시 만들어요.</li>
@@ -70,6 +70,10 @@ const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to:
 <script>
   import { post, forgetSiteData, teacherKey, ERR } from '../../scripts/sitedata.js';
   import { loadSchedule, localSchedule, LOCAL_KEY } from '../../scripts/sched.js';
+  import { TERM } from '../../data/config.js';
+
+  // 다른 학기로 가는 링크(지금 학년도의 1·2학기)
+  document.querySelectorAll('[data-term-link]').forEach((a) => { const t = `${TERM.slice(0, 4)}-${a.dataset.termLink}`; a.href = `?term=${t}`; if (t === TERM) a.style.fontWeight = '700'; });
   import { plan, clean, mondayOf, monthWeek, whenOfHour } from '../../lib/schedule.js';
 
   const box = document.querySelector('[data-sched-admin]');
@@ -77,7 +81,7 @@ const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to:
     const $ = (s) => box.querySelector(s);
     const items = JSON.parse(box.dataset.items);
     const total = Number(box.dataset.total), perWeek = Number(box.dataset.perweek), max = Number(box.dataset.max);
-    const term = box.dataset.term, server = box.dataset.server === '1';
+    const term = TERM, server = box.dataset.server === '1';   // 학기는 쪽을 열 때의 날짜(또는 ?term=)로 정해진다
     const startIn = $('[data-sa-start]'), examIn = $('[data-sa-exam]'), keyIn = $('[data-sa-key]'), body = $('[data-sa-body]'), msg = $('[data-sa-msg]');
     const say = (t, bad) => { msg.textContent = t; msg.dataset.state = bad ? 'no' : 'ok'; };
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

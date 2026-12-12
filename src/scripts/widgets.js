@@ -228,7 +228,7 @@ if (login) {
   cancel.addEventListener('click', () => login.close());
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const school = form.elements.school.value;
+    const school = SCHOOLS.length === 1 ? SCHOOLS[0] : form.elements.school.value;   // 한 곳뿐이면 지금 학기의 값(숨은 칸의 값은 빌드할 때의 것)
     const sid = sidInput.value.trim();
     if (!school) { err.textContent = '학교를 골라 주세요.'; err.hidden = false; return; }
     if (!SID_PATTERN.test(sid)) { err.textContent = '학번은 숫자 5자리로 적어 주세요. 예: 10315'; err.hidden = false; sidInput.focus(); return; }

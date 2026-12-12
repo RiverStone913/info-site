@@ -6,14 +6,14 @@
 //
 // 교과서 연간 계획은 64차시다. 한 학기 48차시에 맞추어 줄였다(2026-12-12 사용자 결정):
 //   Ⅰ·Ⅴ는 소단원당 1차시, Ⅳ-01은 소단원당 1차시, Ⅲ은 그대로, 프로젝트 도전 과제는 04만(02는 수행 ①의 재료).
-import { TERM } from './config.js';
+import { TERM, termLabel } from './config.js';
 
 const SEM = TERM.endsWith('-2') ? 2 : 1;
 
 export const course = {
   title: '정보',
   sub: '웹 교과서',
-  term: `2027학년도 ${SEM}학기`,
+  term: termLabel(TERM),
   school: '세마고',
   textbook: '『고등학교 정보』(2022 개정, 와이비엠)',
   perWeek: 3, // 주당 시수. 학사일정에 따라 줄거나 늘 수 있다.
@@ -22,6 +22,8 @@ export const course = {
 // 평가(2026-12-12 사용자 확정): 정기시험 40%(학기에 한 번) + 수행평가 60%(세 영역 각 20%, 논술 2 + 실기 1).
 // when 은 기본 시기다. 교사용 "일정 고치기"에서 일정을 저장하면 화면에서는 그 일정으로 계산한 시기로 바뀐다(components/When.astro).
 // 영역 이름·시기는 평가계획서(_작업도구/평가계획/plan_data.py)와 같아야 한다. 문항과 채점 기준은 사이트에 넣지 않는다.
+// 평가 시기의 기본 글 [1학기, 2학기]. 빌드할 때의 학기 것이 들어가고, 쪽을 열 때 지금 학기의 것으로 바뀐다(When 부품, sched.js).
+export const WHENS = { exam: ['7월 1주', '12월 2주'], 1: ['4월 1주', '9월 3주'], 2: ['4월 3주', '10월 2주'], 3: ['5월 5주', '11월 3주'] };
 const W = (a, b) => (SEM === 1 ? a : b);
 export const exam = { name: '2차 정기시험', type: '선택형', pct: 40, when: W('7월 1주', '12월 2주') };
 export const assessments = {

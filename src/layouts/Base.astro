@@ -102,7 +102,7 @@ const fullTitle = title ? `${title} · ${course.title}` : `${course.title} ${cou
 
     <div class="shell">
       <nav class="side" id="side" aria-label="수업 목록">
-        <div class="side__head">{course.term} · {TOTAL_HOURS}차시</div>
+        <div class="side__head"><span data-termlabel>{course.term}</span> · {TOTAL_HOURS}차시</div>
         <ul>
           <li class:list={['side__day', { 'is-open': section === 'guide' || section === 'schedule' }]}>
             <a href={u('guide/')} aria-current={section === 'guide' ? 'page' : undefined}>
@@ -144,7 +144,7 @@ const fullTitle = title ? `${title} · ${course.title}` : `${course.title} ${cou
           <slot />
         </div>
         <footer class="footer">
-          {course.term} 「{course.title}」 수업 자료 · {course.school}<br />
+          <span data-termlabel>{course.term}</span> 「{course.title}」 수업 자료 · {course.school}<br />
           학교 수업 목적으로 만든 자료입니다. 그림과 도식은 모두 직접 제작했습니다.
         </footer>
       </main>

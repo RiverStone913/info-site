@@ -7,7 +7,7 @@ import { u } from '../../lib/url.js';
 import When from '../../components/When.astro';
 ---
 <Base title="수업 안내" description={`${course.term} 「${course.title}」 수업이 어떻게 진행되는지, 무엇을 어디에 내는지 안내해요.`} section="guide" crumbs={[{ label: '수업 안내' }]}>
-  <span class="eyebrow">{course.term} · {course.school}</span>
+  <span class="eyebrow"><span data-termlabel>{course.term}</span> · {course.school}</span>
   <h1>수업 안내</h1>
   <p class="lead">수업이 어떻게 진행되는지, 무엇을 어디에 내는지 한곳에 모았어요. 처음 온 날과 오랜만에 온 날에 읽어 보세요.</p>
 

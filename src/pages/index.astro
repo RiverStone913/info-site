@@ -8,7 +8,7 @@ import When from '../components/When.astro';
 ---
 <Base description={`${course.term} ${course.school} 「${course.title}」 수업 자료. 네트워크와 데이터, 알고리즘과 프로그래밍, 인공지능, 디지털 문화를 배운다.`}>
   <section class="hero">
-    <span class="eyebrow">{course.term} · {course.school}</span>
+    <span class="eyebrow"><span data-termlabel>{course.term}</span> · {course.school}</span>
     <h1>{course.title}</h1>
     <p>컴퓨터로 문제를 푸는 방법을 배우는 수업이에요. 데이터를 줄이고 지키고 읽어 내는 법, 정렬하고 찾는 알고리즘, 파이썬 프로그래밍, 인공지능까지 한 주에 세 시간씩, 한 학기 동안 함께해요.</p>
     {first && <a class="btn" href={periodUrl(first.n, 1)}>{first.code === '시작' ? '첫 시간부터 시작하기' : `${first.code}부터 시작하기`}</a>}

@@ -32,11 +32,11 @@ const server = [
   { title: '이 과목용 구글 시트를 새로 만들고 backend/Code.gs 를 붙였다', desc: '다른 과목의 시트를 쓰면 기록이 섞여요. 방법은 backend/설치 안내.md 에 있어요.' },
   { title: 'Code.gs 의 TEACHER_KEY 를 바꿨다', desc: '모니터링 화면에서 넣는 열쇠예요.' },
   { title: '웹 앱 주소를 src/data/config.js 의 TRACK_URL 에 넣고 다시 배포했다', desc: '비어 있으면 기록이 학생 PC에만 남아요.' },
-  { title: 'config.js 의 TERM 이 지금 학기와 같다', desc: '2학기가 시작되면 2027-2 로 바꿔 다시 배포해요. 기록의 "학교" 열에 학기가 함께 적혀요.' },
+  { title: '아래에 보이는 학기가 지금 학기와 같다', desc: '학기는 날짜로 저절로 정해져요(3~7월은 1학기, 8월~이듬해 1월은 2학기). 기록의 "학교" 열에 "세마고 2027-1"처럼 학기가 함께 적혀요.' },
 ];
 ---
 <Base title="학기 전 준비" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '학기 전 준비' }]}>
-  <span class="eyebrow">교사용 · {course.term}</span>
+  <span class="eyebrow">교사용 · <span data-termlabel>{course.term}</span></span>
   <h1>학기 전 준비</h1>
   <p class="lead">학기가 시작되기 전에 한 번 확인할 것을 모았어요. 1학기 반과 2학기 반이 같은 사이트를 쓰므로, 2학기 시작 전에도 한 번 더 봐요.</p>
 
@@ -49,7 +49,7 @@ const server = [
   <Memo id="teacher-prep-account-note" label="확인한 결과(안 되는 것, 막힌 주소, 계정 문제)를 적어요." rows={4} />
 
   <h2 id="server">2. 기록 서버와 학기 설정</h2>
-  <p>지금 설정된 학기는 <strong>{TERM}</strong>이에요.</p>
+  <p>지금 학기는 <strong data-termcode>{TERM}</strong>이에요(날짜로 저절로 정해져요).</p>
   <Checklist id="teacher-prep-server" items={server} />
   <ul>
     <li>구글 시트는 하나만 써요. 1학기와 2학기의 기록은 "학교" 열의 값(<code>세마고 2027-1</code>, <code>세마고 2027-2</code>)으로 갈라 보면 돼요.</li>
