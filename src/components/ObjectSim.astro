@@ -1,0 +1,106 @@
+---
+// 클래스(설계도) 하나로 인스턴스를 여러 개 만들고, 인스턴스마다 함수를 불러 속성이 따로 바뀌는 것을 보는 시뮬레이션.
+// 누른 단추는 아래에 파이썬 코드 한 줄로 적힌다.
+const { id = 'obj' } = Astro.props;
+const code = `class 자전거:
+  def __init__(self, 색상):
+    self.색상 = 색상
+    self.속력 = 0
+  def 가속하기(self, 가속):
+    self.속력 = self.속력 + 가속
+  def 브레이크(self):
+    self.속력 = 0
+  def 달리기(self):
+    print(self.색상 + " 자전거가 " + str(self.속력) + "km/h로 달립니다.")`;
+---
+<div class="widget objsim" data-objsim={id}>
+  <p class="widget__q">설계도 하나로 자전거 여러 대 만들기</p>
+  <div class="objsim__grid">
+    <div>
+      <p class="objsim__label">클래스(설계도)</p>
+      <pre class="objsim__code">{code}</pre>
+      <div class="objsim__make">
+        <label>색상
+          <select data-color>
+            <option>빨간색</option><option>파란색</option><option>초록색</option><option>보라색</option>
+          </select>
+        </label>
+        <button type="button" class="btn" data-make>인스턴스 만들기</button>
+        <button type="button" class="btn btn--ghost" data-reset>모두 지우기</button>
+      </div>
+    </div>
+    <div>
+      <p class="objsim__label">인스턴스(실제 자전거)</p>
+      <div class="objsim__list" data-list></div>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <div class="objsim__grid">
+    <div>
+      <p class="objsim__label">내가 누른 것을 코드로 쓰면</p>
+      <pre class="objsim__log" data-log></pre>
+    </div>
+    <div>
+      <p class="objsim__label">출력</p>
+      <pre class="objsim__log" data-out aria-live="polite"></pre>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .objsim__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  @media (max-width: 760px) { .objsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .objsim__grid > div { min-width: 0; }
+  .objsim__label { margin: 6px 0 4px; font-size: 0.82rem; font-weight: 700; color: var(--text-soft); }
+  .objsim__code { margin: 0; padding: 10px 12px; background: var(--code-bg); color: #f1ecfa; border-radius: 10px; font-family: var(--mono); font-size: 0.82rem; overflow-x: auto; white-space: pre; }
+  .objsim__make { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .objsim__make select { margin-left: 6px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .objsim__list { display: grid; gap: 8px; min-height: 5em; }
+  .objsim__empty { color: var(--text-soft); font-size: 0.9rem; margin: 0; }
+  .objsim__card { border: 1px solid var(--line); border-left: 6px solid var(--c, var(--line)); border-radius: 10px; padding: 8px 10px; background: #fff; }
+  .objsim__card.chg { background: var(--orange-soft); }
+  .objsim__name { margin: 0 0 2px; font-family: var(--mono); font-weight: 700; }
+  .objsim__attrs { margin: 0 0 6px; font-family: var(--mono); font-size: 0.86rem; }
+  .objsim__card .btn { padding: 4px 10px; font-size: 0.82rem; }
+  .objsim__card .btn-row { margin: 0; gap: 6px; }
+  .objsim__log { margin: 0; min-height: 4.2em; max-height: 18em; overflow: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 0.84rem; white-space: pre-wrap; }
+</style>
+
+<script>
+  const COLORS = { 빨간색: '#d6336c', 파란색: '#2f6fde', 초록색: '#2f9e5b', 보라색: '#7533c0' };
+  const MAX = 4;
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const list = $('[data-list]'), log = $('[data-log]'), out = $('[data-out]'), say = $('[data-say]');
+    let objs = [], lines = [], outs = [], made = 0;
+    function draw(changed) {
+      list.replaceChildren();
+      if (!objs.length) { const p = document.createElement('p'); p.className = 'objsim__empty'; p.textContent = '아직 인스턴스가 없어요. 색상을 고르고 "인스턴스 만들기"를 눌러요.'; list.append(p); }
+      objs.forEach((o) => {
+        const card = document.createElement('div'); card.className = 'objsim__card' + (o === changed ? ' chg' : ''); card.style.setProperty('--c', COLORS[o.색상]); card.dataset.obj = o.name;
+        const name = document.createElement('p'); name.className = 'objsim__name'; name.textContent = o.name;
+        const attrs = document.createElement('p'); attrs.className = 'objsim__attrs'; attrs.dataset.attrs = ''; attrs.textContent = `색상 = "${o.색상}", 속력 = ${o.속력}`;
+        const row = document.createElement('div'); row.className = 'btn-row';
+        const mk = (label, key, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn--ghost'; b.textContent = label; b.dataset.act = key; b.addEventListener('click', () => fn(o)); return b; };
+        row.append(
+          mk('가속하기(5)', 'up', (x) => { x.속력 += 5; lines.push(`${x.name}.가속하기(5)`); tell(`${x.name}의 속력만 5 늘었어요. 다른 인스턴스는 그대로예요.`); draw(x); }),
+          mk('브레이크()', 'stop', (x) => { x.속력 = 0; lines.push(`${x.name}.브레이크()`); tell(`${x.name}의 속력이 0이 됐어요.`); draw(x); }),
+          mk('달리기()', 'run', (x) => { lines.push(`${x.name}.달리기()`); outs.push(`${x.색상} 자전거가 ${x.속력}km/h로 달립니다.`); tell(`${x.name}.달리기()를 부르면 self가 ${x.name}을 가리켜요. 그래서 ${x.name}의 색상과 속력이 출력돼요.`); draw(x); }),
+        );
+        card.append(name, attrs, row); list.append(card);
+      });
+      log.textContent = lines.join('\n'); log.scrollTop = log.scrollHeight;
+      out.textContent = outs.join('\n'); out.scrollTop = out.scrollHeight;
+    }
+    function tell(t, state = '') { say.textContent = t; say.dataset.state = state; }
+    $('[data-make]').addEventListener('click', () => {
+      if (objs.length >= MAX) { tell(`여기서는 ${MAX}대까지만 만들어요. 실제 프로그램에서는 얼마든지 만들 수 있어요.`, 'no'); return; }
+      made += 1; const o = { name: `자전거${made}`, 색상: $('[data-color]').value, 속력: 0 };
+      objs.push(o); lines.push(`${o.name} = 자전거("${o.색상}")`);
+      tell(`${o.name}을 만들었어요. 만들 때 __init__()이 실행되어 색상은 "${o.색상}", 속력은 0이 됐어요.`, 'ok'); draw(o);
+    });
+    $('[data-reset]').addEventListener('click', () => { objs = []; lines = []; outs = []; made = 0; tell('모두 지웠어요.'); draw(); });
+    tell('클래스는 설계도예요. 아직 자전거는 한 대도 없어요.'); draw();
+  }
+  document.querySelectorAll('[data-objsim]').forEach(setup);
+</script>

@@ -1,0 +1,110 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Order from '../../../components/Order.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import TraceSim from '../../../components/TraceSim.astro';
+import traces from '../../../data/traces.json';
+
+const goals = [
+  '__init__()으로 인스턴스를 만들 때 속성의 처음 값을 정할 수 있다.',
+  '인스턴스마다 속성의 값이 따로 바뀌는 프로그램의 실행 결과를 예상할 수 있다.',
+  '문제 상황에서 객체의 변수와 함수를 설계하고 클래스로 프로그램을 만들 수 있다.',
+];
+---
+<Lesson day={19} period={2} goals={goals}>
+  <h2 id="open">생각 열기: 모두 빨간 자전거</h2>
+  <p>지난 시간의 자전거 클래스로 만든 자전거는 모두 빨간색에 속력이 10이었어요. 파란 자전거를 만들려면 만든 다음에 값을 하나씩 바꿔야 했어요. <strong>만들 때</strong> 색상과 속력을 정해 줄 수 있으면 좋겠죠.</p>
+
+  <h2 id="init">__init__(): 만들 때 실행되는 함수</h2>
+  <p><code>__init__()</code>은 인스턴스를 만들 때 <strong>저절로</strong> 실행되는 함수예요(init의 앞뒤에 밑줄이 두 개씩). 안에서 <code>self.변수 = 값</code>으로 속성을 정해요. 클래스 이름 뒤의 괄호에 넣은 값이 <code>self</code> 다음의 매개 변수로 차례대로 들어가요.</p>
+  <TraceSim id="d19p2-init" t={traces.t19_init} title="한 줄씩 실행해 보기: 만들 때 색상과 속력 정하기" />
+  <Order q='자전거2 = 자전거("파란색", 15) 를 실행할 때 일어나는 일을 차례대로 놓아 보세요.' items={[
+    '새 인스턴스가 만들어진다',
+    '__init__()이 저절로 호출되고, self는 새 인스턴스를, 색상은 "파란색"을, 속력은 15를 받는다',
+    'self.색상과 self.속력에 값이 저장된다',
+    '완성된 인스턴스가 변수 자전거2에 저장된다',
+  ]}>
+    따라가기에서 8번 줄을 실행할 때 3 → 4번 줄로 들어갔다가 돌아오는 것을 봐요.
+  </Order>
+  <Quiz q="11번 줄 자전거2.속력 = 20 처럼 클래스 밖에서도 속성을 바꿀 수 있어요. 그 뒤 자전거1.속력은?" options={['20', '15', '10', '오류가 난다']} answer={2}>
+    <code>인스턴스.변수</code>로 그 인스턴스의 속성을 읽고 바꿀 수 있어요. 자전거2만 바뀌고 자전거1은 10 그대로예요.
+  </Quiz>
+  <Quiz q='__init__(self, 색상, 속력)으로 정의한 클래스에서 자전거3 = 자전거("초록색") 처럼 값을 하나만 넣으면?' options={['속력이 0으로 정해진다', '속력이 없다는 TypeError가 난다', '색상과 속력이 모두 "초록색"이 된다']} answer={1}>
+    받기로 한 값의 수가 맞지 않으면 <code>TypeError: … missing 1 required positional argument: '속력'</code>이 나요. 오류 메시지에 빠진 매개 변수의 이름이 나와요.
+  </Quiz>
+
+  <h2 id="cust">인스턴스마다 따로 쌓이는 값</h2>
+  <p>가게의 고객마다 적립금을 관리하는 프로그램이에요. 물건값의 5%가 적립돼요.</p>
+  <TraceSim id="d19p2-cust" t={traces.t19_cust} title="한 줄씩 실행해 보기: 고객 클래스" />
+  <Activity title="예상하고, 따라가고, 고치기" time="약 10분" kind="활동">
+    <ol>
+      <li>"끝까지"를 누르기 전에 마지막 두 줄의 출력을 예상해 적어요.</li>
+      <li>변수 표에서 고객1과 고객2의 적립금이 언제, 얼마씩 바뀌는지 따라가요. 적립금이 1000.0처럼 소수로 나오는 까닭은 무엇인가요?</li>
+      <li>코랩에 쓰고, <strong>적립금 쓰기</strong> 기능 <code>사용(self, 금액)</code>을 더해요. 적립금이 모자라면 "적립금이 부족합니다."를 출력하고 줄이지 않아요.</li>
+    </ol>
+    <Memo id="d19p2-cust" label="예상과 결과, 더한 코드를 적어요." rows={8} placeholder={`① 예상:
+② 까닭:
+③ 더한 함수:
+
+
+
+   시험한 값과 결과: `} />
+  </Activity>
+  <Quiz q='class 계수기: 에 __init__(self, 시작)이 self.값 = 시작 을, 세기(self, 양)이 self.값 = self.값 + 양 을 해요. a = 계수기(10), b = 계수기(3), a.세기(4), b.세기(a.값), a.세기(b.값) 을 차례로 실행한 뒤 print(a.값, b.값)의 출력은?' options={['14 17', '31 17', '31 7', '17 17']} answer={1}>
+    a는 10 + 4 = 14, b는 3 + 14 = 17, 다시 a는 14 + 17 = 31이에요. 인스턴스마다 값을 따로 적어 가며 따라가요.
+  </Quiz>
+
+  <h2 id="prog">프로그램 만들기: 반려동물 키우기</h2>
+  <p>반려동물을 키우는 게임을 만들어요. 필요한 것은 이래요.</p>
+  <ul>
+    <li>반려동물을 한 마리 이상 키울 수 있고, 저마다 이름이 있어요.</li>
+    <li><strong>쓰다듬기</strong>: 친밀도 5 증가 / <strong>산책시키기</strong>: 친밀도 10 증가, 배고픔 10 증가 / <strong>음식 주기</strong>: 친밀도 5 증가, 준 음식량만큼 배고픔 감소</li>
+  </ul>
+  <p>먼저 쓰다듬기만 있는 프로그램을 따라가 봐요.</p>
+  <TraceSim id="d19p2-pets" t={traces.t19_pets} title="한 줄씩 실행해 보기: 반려동물 클래스(쓰다듬기)" />
+  <Activity title="코랩에서 직접: 설계하고 만들기" time="약 20분" kind="실습">
+    <ol>
+      <li><strong>설계</strong>: 반려동물 객체의 변수(속성)와 함수(기능)를 표로 적어요. 함수마다 받는 값과 바뀌는 변수를 적어요.</li>
+      <li><strong>기본</strong>: 위의 코드에 속성 <code>배고픔</code>과 기능 <code>산책시키기</code>, <code>음식_주기(self, 음식량)</code>을 더해요.</li>
+      <li><strong>응용</strong>: 지금 상태를 알려 주는 <code>상태_출력</code>을 더해요. 배고픔이 30 이상이면 "배가 고파요"도 함께 출력해요. 배고픔이 0보다 작아지지 않게 해요.</li>
+      <li><strong>도전</strong>: 반려동물 세 마리를 리스트에 넣고, 반복으로 모두 산책시킨 뒤 친밀도가 가장 높은 동물의 이름을 출력해요.</li>
+    </ol>
+    <Memo id="d19p2-prog" label="설계와 코드, 결과를 적어요." rows={14} placeholder={`① 변수:
+   함수(받는 값 → 바뀌는 변수):
+
+
+② ③ 코드:
+
+
+
+
+
+
+실행 결과:
+④ 코드: `} />
+  </Activity>
+  <Callout title="시험해 볼 것">
+    <p>프로그램이 실행된다고 끝이 아니에요. ① 두 마리를 만들어 한 마리만 산책시켰을 때 다른 한 마리의 값이 그대로인가? ② 음식을 배고픔보다 많이 줬을 때 어떻게 되는가? ③ 함수를 부른 차례를 바꿔도 값이 맞는가? 를 확인해요.</p>
+  </Callout>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q='반려동물 클래스(쓰다듬기는 친밀도 + 5)로 동물들 = [반려동물("콩"), 반려동물("별"), 반려동물("솔")] 을 만들고, for i in range(3): 안에서 for j in range(i + 1): 로 동물들[i].쓰다듬기() 를 불렀어요. 세 마리의 친밀도를 차례로 쓰면?' options={['5 5 5', '5 10 15', '15 10 5', '15 15 15']} answer={1}>
+    i가 0, 1, 2일 때 안쪽 반복이 1번, 2번, 3번 돌아요. 콩은 한 번, 별은 두 번, 솔은 세 번 쓰다듬어요.
+  </Quiz>
+  <Memo id="d19p2-challenge" label="도전 2 (교과서 119쪽 한 걸음 더). 반려동물을 씻기는 것과 훈련시키는 것을 생각해, 필요한 변수와 함수를 정해 클래스에 더해 보세요. 무엇이 얼마나 바뀌는지는 스스로 정하고 그렇게 정한 까닭도 적어요." rows={9} />
+  <Memo id="d19p2-challenge2" label="도전 3. 클래스를 쓰지 않고 같은 프로그램(반려동물 세 마리)을 리스트와 변수만으로 만든다면 코드가 어떻게 될지 적어 보고, 클래스를 쓴 것과 견주어 좋은 점과 불편한 점을 적어 보세요." rows={6} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>인스턴스를 만들 때 저절로 실행되어 속성을 정해 주는 함수는 <Blank answer="__init__|__init__()|init" label="첫째 빈칸" />이에요. 그 안에서 속성은 <Blank answer="self" label="둘째 빈칸" />.변수 = 값의 꼴로 정해요. 같은 클래스로 만든 인스턴스라도 속성의 값은 <Blank answer="따로|저마다|각각" label="셋째 빈칸" /> 가져요. 객체 지향 프로그래밍은 큰 프로그램을 여럿이 <Blank answer="협력|함께" label="넷째 빈칸" />해 만들 때 알맞아요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>메모는 쪽 끝의 단추로 이 소단원의 것을 모아 PDF로 저장해 구글 클래스룸의 Ⅲ-02-5 게시물에 올리고, 구글 계정에서 로그아웃해요.</p>
+  </Callout>
+  <p>다음 시간부터는 지금까지 배운 것을 모아 "박물관 방문객 통계 정보 프로그램"을 세 차시에 걸쳐 만들어요.</p>
+</Lesson>

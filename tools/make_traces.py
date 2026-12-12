@@ -23,7 +23,9 @@ def show(v, depth=0):
         return f'[{body}]' if isinstance(v, list) else f'({body})'
     if isinstance(v, dict): return '{' + ', '.join(f'{show(k)}: {show(x, depth + 1)}' for k, x in v.items()) + '}'
     if hasattr(v, '__dict__') and not isinstance(v, (type, types.ModuleType, types.FunctionType)) and type(v).__module__ in ('__main__', 'builtins', None, '수업'):
-        attrs = ', '.join(f'{k}={show(x, depth + 1)}' for k, x in vars(v).items())
+        both = {k: x for k, x in vars(type(v)).items() if not k.startswith('_') and not callable(x)}   # 클래스에 적은 속성도 보인다
+        both.update(vars(v))
+        attrs = ', '.join(f'{k}={show(x, depth + 1)}' for k, x in both.items())
         return f'{type(v).__name__}({attrs})'
     return None
 

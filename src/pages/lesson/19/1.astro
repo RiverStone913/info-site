@@ -1,0 +1,114 @@
+---
+import Lesson from '../../../layouts/Lesson.astro';
+import Callout from '../../../components/Callout.astro';
+import Quiz from '../../../components/Quiz.astro';
+import Classify from '../../../components/Classify.astro';
+import Fill from '../../../components/Fill.astro';
+import Blank from '../../../components/Blank.astro';
+import Memo from '../../../components/Memo.astro';
+import Activity from '../../../components/Activity.astro';
+import TraceSim from '../../../components/TraceSim.astro';
+import ObjectSim from '../../../components/ObjectSim.astro';
+import traces from '../../../data/traces.json';
+
+const goals = [
+  '객체가 무엇인지 알고, 주변의 대상을 속성과 기능으로 나누어 나타낼 수 있다.',
+  '객체 지향 프로그래밍이 왜 필요한지 설명할 수 있다.',
+  '클래스와 인스턴스의 관계를 설명하고, 클래스를 정의해 인스턴스를 만들 수 있다.',
+];
+---
+<Lesson day={19} period={1} goals={goals}>
+  <h2 id="open">생각 열기: 게임 속의 캐릭터 100명</h2>
+  <p>게임에 캐릭터가 100명 나와요. 캐릭터마다 이름, 체력, 위치가 있고 걷기, 공격하기를 해요. 변수 300개와 그것들을 다루는 코드를 따로따로 만들어야 할까요? "캐릭터"라는 틀을 한 번 정해 두고 그것으로 100명을 찍어 내면 좋겠죠.</p>
+
+  <h2 id="object">객체: 속성과 기능을 가진 대상</h2>
+  <p><strong>객체</strong>는 여러 가지 <strong>속성</strong>(가지고 있는 값)과 <strong>기능</strong>(할 수 있는 일)을 가진 대상이에요. 사람, 동물, 물건 같은 주변의 대상을 객체로 나타낼 수 있어요. 객체를 먼저 생각해서 프로그램을 만드는 방법을 <strong>객체 지향 프로그래밍</strong>이라고 해요.</p>
+  <Classify q="'자전거' 객체에서 속성인지 기능인지 나누어 보세요." bins={['속성', '기능']} items={[
+    { text: '색상', answer: 0 },
+    { text: '달리기', answer: 1 },
+    { text: '무게', answer: 0 },
+    { text: '기어 바꾸기', answer: 1 },
+    { text: '지금의 속력', answer: 0 },
+    { text: '잠그기', answer: 1 },
+  ]}>
+    속성은 "무엇인가, 얼마인가"로 답하는 값이고, 기능은 "무엇을 하는가"예요. 프로그램에서는 속성을 <strong>변수</strong>로, 기능을 <strong>함수</strong>로 만들어요.
+  </Classify>
+  <Activity title="객체로 나타내기" time="약 5분" kind="활동">
+    <p>아래 대상 가운데 둘을 골라 속성 세 가지와 기능 세 가지를 적어요: 다색 볼펜, 도서관 회원, 급식 식판, 교실의 에어컨, 내가 고른 것.</p>
+    <Memo id="d19p1-object" label="객체의 속성과 기능을 적어요." rows={5} placeholder={`객체 1:        / 속성:              / 기능:
+객체 2:        / 속성:              / 기능: `} />
+  </Activity>
+  <Callout title="왜 객체로 나눌까">
+    <p>햄버거 가게에서 한 사람은 빵을, 한 사람은 패티를 맡아 따로 만들고 나중에 합쳐요. 객체도 서로 구별되는 독립된 단위라서, 여러 사람이 각자 맡은 객체를 만들고 고쳐도 서로를 건드리지 않아요. 그래서 객체 지향 프로그래밍은 큰 프로그램을 여럿이 함께 만들 때 알맞아요.</p>
+  </Callout>
+
+  <h2 id="func">먼저, 함수 만들기</h2>
+  <p>기능은 함수로 만든다고 했어요. <code>print()</code>나 <code>len()</code>처럼 이미 있는 함수를 써 왔는데, 함수는 직접 만들 수도 있어요. <code>def</code>로 <strong>정의</strong>하고, 이름을 불러 <strong>호출</strong>해요. 괄호 안의 변수(매개 변수)로 값을 받고, <code>return</code>으로 결과를 돌려줘요.</p>
+  <TraceSim id="d19p1-func" t={traces.t19_func} title="한 줄씩 실행해 보기: 함수를 정의하고 호출하기" />
+  <Quiz q="위 코드에서 1~2번 줄(def add …)을 실행할 때 일어나는 일은?" options={['3 + 5를 계산한다', '함수를 만들어 두기만 하고, 안의 내용은 호출할 때 실행한다', '아무 일도 일어나지 않고 지워진다']} answer={1}>
+    정의는 "이런 함수가 있다"고 알려 두는 것이에요. 3번 줄에서 <code>add(3, 5)</code>로 호출해야 2번 줄이 실행돼요. 따라가기에서 줄 번호가 3 → 2 → 4로 움직이는 것을 봐요.
+  </Quiz>
+  <Quiz q="7번 줄 x = add(10, add(1, 2)) 에서 add는 몇 번 호출되고 x는 얼마가 될까요?" options={['한 번, 13', '두 번, 13', '두 번, 3', '세 번, 13']} answer={1}>
+    안쪽의 add(1, 2)가 먼저 3을 돌려주고, 그 값으로 add(10, 3)이 호출돼 13을 돌려줘요.
+  </Quiz>
+
+  <h2 id="class">클래스와 인스턴스</h2>
+  <p>프로그램에서 객체를 만들 때는 <strong>클래스</strong>와 <strong>인스턴스</strong>를 써요. 객체를 정의한 것이 클래스, 클래스로 만든 실제 객체가 인스턴스예요. 자전거의 <strong>설계도</strong>와 그것으로 만든 <strong>실제 자전거</strong>의 관계와 같아요. 설계도 하나로 자전거를 여러 대 만들 수 있어요.</p>
+  <p>아래 설계도의 <code>__init__()</code>은 인스턴스를 만들 때 저절로 실행되어 처음 값을 정해 주는 함수예요(다음 시간에 자세히 배워요).</p>
+  <ObjectSim id="d19p1-obj" />
+  <Activity title="만들고, 부르고, 견주기" time="약 8분" kind="활동">
+    <ol>
+      <li>색상이 다른 자전거를 세 대 만들어요. 만든 직후 세 대의 속력은 얼마인가요? 그 값은 설계도의 어느 줄에서 정해졌나요?</li>
+      <li>자전거1에만 "가속하기(5)"를 세 번 눌러요. 자전거2와 자전거3의 속력은 어떻게 되나요?</li>
+      <li>자전거2의 "달리기()"를 눌러요. 출력에 나온 색상과 속력은 누구의 것인가요? 설계도의 <code>self</code>는 그때 무엇을 가리킬까요?</li>
+    </ol>
+    <Memo id="d19p1-sim" label="답을 적어요." rows={5} placeholder={`① 속력:      / 정해진 줄:
+② 자전거2:      , 자전거3:
+③ 누구의 것:        / self는: `} />
+  </Activity>
+  <Quiz q="클래스와 인스턴스에 대한 설명으로 알맞은 것은?" options={['클래스 하나로 인스턴스를 하나만 만들 수 있다', '인스턴스들은 같은 클래스로 만들었어도 속성의 값을 저마다 따로 가진다', '한 인스턴스의 속력을 바꾸면 같은 클래스의 모든 인스턴스의 속력이 바뀐다']} answer={1}>
+    같은 설계도로 만든 자전거라도 색과 속력은 저마다 달라요. 클래스로 인스턴스를 만드는 것을 <strong>인스턴스화</strong>라고 해요.
+  </Quiz>
+
+  <h2 id="define">클래스 정의하기</h2>
+  <p><code>class 이름:</code> 아래에 속성은 변수로, 기능은 함수로 들여 써요. 클래스 안의 함수는 첫 매개 변수로 <code>self</code>를 받아요. <code>self</code>는 "이 함수를 부른 바로 그 인스턴스"예요.</p>
+  <TraceSim id="d19p1-bike" t={traces.t19_bike} title="한 줄씩 실행해 보기: 자전거 클래스" />
+  <Quiz q="12번 줄 자전거1.가속하기(2)를 실행한 뒤 자전거2의 속력은?" options={['12', '10', '2', '0']} answer={1}>
+    <code>self.속력 = self.속력 + 가속</code>에서 self는 자전거1이에요. 자전거1의 속력만 12가 되고 자전거2는 10 그대로예요. 마지막 두 줄의 출력으로 확인해요.
+  </Quiz>
+  <Quiz q="가속하기(self, 가속)에는 매개 변수가 둘인데 자전거1.가속하기(2)처럼 값을 하나만 넘기는 까닭은?" options={['2가 self에 들어가서', '점(.) 앞의 자전거1이 저절로 self로 넘어가서', '가속은 넘기지 않아도 되어서']} answer={1}>
+    <code>자전거1.가속하기(2)</code>라고 쓰면 파이썬이 자전거1을 self 자리에 넣어 줘요. 그래서 괄호 안에는 나머지 값만 적어요.
+  </Quiz>
+  <p>그래서 클래스 안의 함수에 <code>self</code>를 빼먹으면 이런 오류가 나요.</p>
+  <TraceSim id="d19p1-err" t={traces.t19_err} title="한 줄씩 실행해 보기: 오류가 나는 코드" />
+  <p><code>takes 0 positional arguments but 1 was given</code>은 "받는 값이 0개인 함수인데 1개가 들어왔다"는 뜻이에요. 들어온 하나가 바로 자전거1(self)이에요.</p>
+
+  <Activity title="코랩에서 직접: 자전거 클래스" time="약 10분" kind="실습">
+    <ol>
+      <li>위의 자전거 클래스 코드를 코랩에 쓰고 실행해요.</li>
+      <li>기능 <code>브레이크(self)</code>를 더해요. "정지합니다."를 출력하고 속력을 0으로 만들어요.</li>
+      <li>자전거3을 만들고, 자전거3만 5만큼 두 번 가속한 뒤 세 대 모두 <code>달리기()</code>를 불러 속력이 저마다 다른지 확인해요.</li>
+    </ol>
+    <Memo id="d19p1-prog" label="더한 코드와 결과를 적어요." rows={7} placeholder={`② 더한 함수:
+
+
+③ 출력:
+
+만난 오류와 고친 방법: `} />
+  </Activity>
+
+  <h2 id="challenge">도전 문제</h2>
+  <Quiz n="도전 1" q="위의 자전거 클래스에서 자전거1.속력 = 30 을 실행한 뒤 자전거3 = 자전거() 로 새로 만들었어요. 자전거3.속력은?" options={['30', '10', '0', '오류가 난다']} answer={1}>
+    자전거1.속력 = 30은 자전거1이라는 인스턴스의 값만 바꿔요. 설계도(클래스)에 적힌 10은 그대로라서 새로 만든 자전거3의 속력은 10이에요.
+  </Quiz>
+  <Memo id="d19p1-challenge" label="도전 2. '다색 볼펜'을 클래스로 만들어 보세요. 속성: 지금 나와 있는 색(처음에는 '검정'). 기능: 색_바꾸기(self, 색) — 색을 바꾸고 알려 준다, 쓰기(self, 글) — '(색)으로 (글)을 씁니다.'를 출력한다. 볼펜을 두 자루 만들어 서로 다른 색으로 써 보세요." rows={9} />
+
+  <h2 id="wrap">정리</h2>
+  <Fill q="빈칸을 채워 오늘 배운 것을 정리해 보세요.">
+    <p>객체는 <Blank answer="속성" label="첫째 빈칸" />과 기능을 가진 대상이에요. 객체를 정의한 것을 <Blank answer="클래스" label="둘째 빈칸" />, 그것으로 만든 실제 객체를 <Blank answer="인스턴스" label="셋째 빈칸" />라고 해요. 클래스 안의 함수는 첫 매개 변수로 <Blank answer="self" label="넷째 빈칸" />를 받아 자기 인스턴스의 변수를 다뤄요.</p>
+  </Fill>
+  <Callout title="끝내기 전에">
+    <p>메모는 쪽 끝의 단추로 PDF로 저장해 구글 클래스룸의 Ⅲ-02-5 게시물에 올리고, 구글 계정에서 로그아웃해요.</p>
+  </Callout>
+  <p>다음 시간에는 인스턴스를 만들 때 속성을 정해 주는 <code>__init__()</code>을 배우고, 클래스로 프로그램을 만들어요.</p>
+</Lesson>
