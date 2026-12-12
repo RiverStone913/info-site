@@ -160,4 +160,193 @@ print(줄[3])
 둘째합 = 독서[1][0] + 독서[1][1] + 독서[1][2]
 print(첫째합, 둘째합, 첫째합 + 둘째합)
 ''', expect='10 11 21'),
+
+    # ---------------- Ⅲ-02-4 제어 구조의 응용 ----------------
+    't18_grade': dict(code='''
+x = int(input("점수: "))
+if x >= 80:
+  print("A등급")
+elif x >= 60:
+  print("B등급")
+elif x >= 40:
+  print("C등급")
+else:
+  print("D등급")
+print("끝")
+''', inputs=['72'], expect='점수: 72\nB등급\n끝'),
+    't18_for': dict(code='''
+합 = 0
+for i in range(1, 6):
+  합 = 합 + i
+print(합)
+for 글자 in "정보":
+  print(글자)
+''', expect='15\n정\n보'),
+    't18_mult': dict(code='''
+개수 = 0
+for i in range(1, 20):
+  if i % 6 == 0:
+    print(i)
+    개수 = 개수 + 1
+print("모두", 개수, "개")
+''', expect='6\n12\n18\n모두 3 개'),
+    't18_updown': dict(code='''
+정답 = 37
+횟수 = 0
+추측 = 0
+while 추측 != 정답:
+  추측 = int(input("1~100: "))
+  횟수 = 횟수 + 1
+  if 추측 < 정답:
+    print("더 큰 수예요")
+  elif 추측 > 정답:
+    print("더 작은 수예요")
+print(횟수, "번 만에 맞혔어요")
+''', inputs=['50', '25', '37'], expect='1~100: 50\n더 작은 수예요\n1~100: 25\n더 큰 수예요\n1~100: 37\n3 번 만에 맞혔어요'),
+    't18_gugu': dict(code='''
+for i in range(2, 4):
+  x = ""
+  for j in range(1, 5):
+    x = x + str(i * j) + " "
+  print(x)
+''', expect='2 4 6 8 \n3 6 9 12 '),
+    't18_max': dict(code='''
+기온 = [24.5, 26.0, 25.5, 27.5, 26.0]
+최댓값 = 기온[0]
+위치 = 0
+for 일 in range(1, len(기온)):
+  if 최댓값 < 기온[일]:
+    최댓값 = 기온[일]
+    위치 = 일
+print("최고 기온:", 최댓값)
+print(위치 + 1, "일째")
+''', expect='최고 기온: 27.5\n4 일째'),
+    't18_seq': dict(code='''
+카드 = [14, 3, 27, 9, 21]
+목표 = int(input("찾으려는 카드는? "))
+번호 = -1
+for i in range(len(카드)):
+  if 카드[i] == 목표:
+    번호 = i
+    break
+print(번호)
+''', inputs=['9'], expect='찾으려는 카드는? 9\n3'),
+    't18_bin': dict(code='''
+카드 = [4, 9, 15, 20, 28, 33, 41, 47, 52]
+목표 = int(input("찾으려는 카드는? "))
+번호 = -1
+횟수 = 0
+좌 = 0
+우 = len(카드) - 1
+while 좌 <= 우:
+  중간 = (좌 + 우) // 2
+  횟수 = 횟수 + 1
+  if 카드[중간] == 목표:
+    번호 = 중간
+    break
+  elif 카드[중간] < 목표:
+    좌 = 중간 + 1
+  else:
+    우 = 중간 - 1
+print(번호, 횟수)
+''', inputs=['33'], expect='찾으려는 카드는? 33\n5 3'),
+    't18_ord': dict(code='''
+print(ord("a"), ord("z"))
+print(chr(100))
+x = ord("y") - 97
+print(x, (x + 5) % 26)
+print(chr((x + 5) % 26 + 97))
+''', expect='97 122\nd\n24 3\nd'),
+    't18_rle': dict(code='''
+압축전 = input("압축하려는 문자열: ")
+압축후 = ""
+글자수 = 1
+이전문자 = 압축전[0]
+for 현재문자 in 압축전[1:]:
+  if 현재문자 == 이전문자:
+    글자수 = 글자수 + 1
+  else:
+    압축후 = 압축후 + 이전문자 + str(글자수)
+    글자수 = 1
+    이전문자 = 현재문자
+압축후 = 압축후 + 이전문자 + str(글자수)
+print(압축후)
+''', inputs=['wwwwbbwwwwww'], expect='압축하려는 문자열: wwwwbbwwwwww\nw4b2w6'),
+    't18_unrle': dict(code='''
+해제전 = input("압축 해제할 문자열: ")
+해제후 = ""
+i = 0
+while i < len(해제전):
+  문자 = 해제전[i]
+  글자수 = int(해제전[i+1])
+  j = 0
+  while j < 글자수:
+    해제후 = 해제후 + 문자
+    j = j + 1
+  i = i + 2
+print(해제후)
+''', inputs=['x3y1z2'], expect='압축 해제할 문자열: x3y1z2\nxxxyzz'),
+    't18_caesar': dict(code='''
+평문 = input("평문: ")
+암호문 = ""
+거리 = 5
+for 문자 in 평문:
+  변환문자 = (ord(문자) - 97 + 거리) % 26 + 97
+  암호문 = 암호문 + chr(변환문자)
+print("암호문:", 암호문)
+''', inputs=['python'], expect='평문: python\n암호문: udymts'),
+    't18_swap': dict(code='''
+a = 5
+b = 9
+a = b
+b = a
+print(a, b)
+a = 5
+b = 9
+임시저장 = a
+a = b
+b = 임시저장
+print(a, b)
+''', expect='9 9\n9 5'),
+    't18_select': dict(code='''
+카드 = [31, 12, 45, 8, 20]
+for i in range(0, len(카드)):
+  최솟값 = 카드[i]
+  k = i
+  for j in range(i+1, len(카드)):
+    if 카드[j] < 최솟값:
+      최솟값 = 카드[j]
+      k = j
+  임시저장 = 카드[i]
+  카드[i] = 카드[k]
+  카드[k] = 임시저장
+print("정렬 후:", 카드)
+''', expect='정렬 후: [8, 12, 20, 31, 45]'),
+    't18_2dsum': dict(code='''
+대출 = [[12, 7, 9, 9],
+        [8, 14, 6, 11],
+        [10, 10, 16, 5]]
+합 = 0
+for 반 in range(len(대출)):
+  for 주 in range(len(대출[반])):
+    합 = 합 + 대출[반][주]
+print("합:", 합)
+print("평균:", 합 / (3 * 4))
+''', expect='합: 117\n평균: 9.75'),
+    't18_2dmax': dict(code='''
+대출 = [[12, 7, 9, 9],
+        [8, 14, 6, 11],
+        [10, 10, 16, 5]]
+최댓값 = 대출[0][0]
+최댓값_반 = 0
+최댓값_주 = 0
+for 반 in range(len(대출)):
+  for 주 in range(len(대출[반])):
+    if 대출[반][주] > 최댓값:
+      최댓값 = 대출[반][주]
+      최댓값_반 = 반
+      최댓값_주 = 주
+print(str(최댓값_반 + 1) + "반 " + str(최댓값_주 + 1) + "주")
+print(str(최댓값) + "권")
+''', expect='3반 3주\n16권'),
 }
