@@ -131,15 +131,17 @@ function syncForms() {
     const form = FormApp.openByUrl(f.edit);
     if (form.getResponses().length > 0) { Logger.log('★ ' + def.id + ': 응답이 있어서 건너뜀. 응답을 지운 뒤 다시 실행하거나 설문지에서 직접 고치세요.'); skipped += 1; return; }
     const items = form.getItems();
-    if (items.length < 2 || items[0].getTitle() !== '학교' || items[1].getTitle() !== '학번') {
-      Logger.log('★ ' + def.id + ': 앞의 두 문항이 "학교", "학번"이 아니라서 건너뜀(직접 고친 설문지로 보여요).');
+    const keep = items.length >= 1 && items[0].getTitle() === '학번' ? 1
+      : (items.length >= 2 && items[0].getTitle() === '학교' && items[1].getTitle() === '학번' ? 2 : 0);
+    if (!keep) {
+      Logger.log('★ ' + def.id + ': 맨 앞 문항이 "학번"(또는 "학교", "학번")이 아니라서 건너뜀(직접 고친 설문지로 보여요).');
       skipped += 1;
       return;
     }
     form.setTitle(def.title);
     form.setDescription(def.desc);
-    sidHelp_(items[1].asTextItem());
-    for (let i = items.length - 1; i >= 2; i -= 1) form.deleteItem(items[i]);
+    sidHelp_(items[keep - 1].asTextItem());
+    for (let i = items.length - 1; i >= keep; i -= 1) form.deleteItem(items[i]);
     addItems_(form, def);
     props.setProperty('synced_' + def.id, FORMS_VERSION);
     done += 1;
@@ -172,16 +174,18 @@ function makeSummary() {
     const info = byForm[idOf(sh.getFormUrl())];
     if (!info || sh.getLastRow() < 2) return;
     const values = sh.getDataRange().getDisplayValues();
+    const stamps = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();   // 응답한 시각(날짜 값)
     const head = values[0];
     const cSchool = head.indexOf('학교');
     const cSid = head.indexOf('학번');
-    if (cSchool < 0 || cSid < 0) return;
+    if (cSid < 0) return;
     for (let r = 1; r < values.length; r += 1) {
       for (let c = 1; c < head.length; c += 1) {
         if (c === cSchool || c === cSid || !head[c]) continue;
         const answer = values[r][c];
         if (answer === '') continue;
-        rows.push([values[r][cSchool], values[r][cSid], info.order, info.name, head[c], answer, values[r][0]]);
+        const school = cSchool >= 0 && values[r][cSchool] ? values[r][cSchool] : schoolOf_(stamps[r][0]);
+        rows.push([school, values[r][cSid], info.order, info.name, head[c], answer, values[r][0]]);
       }
     }
   });
@@ -204,6 +208,41 @@ function makeSummary() {
   Logger.log('"' + NAME + '" 시트에 ' + rows.length + '줄을 모았어요: https://docs.google.com/spreadsheets/d/' + sheetId + '/edit');
 }
 
+/** 응답한 날짜로 "세마고 2027-1" 같은 학교(+학기) 값을 만든다. 사이트의 src/data/config.js termOf() 와 같은 규칙. */
+function schoolOf_(when) {
+  const d = when instanceof Date ? when : new Date(when);
+  const name = String(SCHOOLS[0]).replace(/\\s*\\d{4}-[12]$/, '');
+  if (isNaN(d.getTime())) return name;
+  const m = d.getMonth() + 1;
+  let year = d.getFullYear();
+  let sem = 1;
+  if (m >= 8) sem = 2;
+  else if (m === 1) { year -= 1; sem = 2; }
+  if (year < 2027) { year = 2027; sem = 1; }
+  return name + ' ' + year + '-' + sem;
+}
+
+/**
+ * 이미 만든 설문지에서 "학교" 문항을 지운다(학생에게 보이지 않게). 한 번만 실행하면 된다.
+ * 그 문항에 달린 응답 값은 설문지에서 사라진다(응답 시트에 이미 적힌 값은 남는다). 학번 미리 채우기는 그대로다.
+ */
+function removeSchoolItem() {
+  const props = PropertiesService.getScriptProperties();
+  FORM_DEFS.forEach(function (def) {
+    const raw = props.getProperty('form_' + def.id);
+    if (!raw) return;
+    const f = JSON.parse(raw);
+    if (!f.edit) { Logger.log(def.id + ': 직접 넣은 주소라서 건너뜀. 설문지에서 직접 지우세요.'); return; }
+    const form = FormApp.openByUrl(f.edit);
+    let n = 0;
+    form.getItems().forEach(function (it) { if (it.getTitle() === '학교') { form.deleteItem(it); n += 1; } });
+    f.school = '';
+    props.setProperty('form_' + def.id, JSON.stringify(f));
+    Logger.log(def.title + ': "학교" 문항 ' + n + '개를 지웠어요.');
+  });
+  Logger.log('끝. 주소가 그대로라서 다시 배포하지 않아도 돼요.');
+}
+
 function makeForm_(def, props) {
   const form = FormApp.create(def.title);
   form.setDescription(def.desc);
@@ -214,18 +253,17 @@ function makeForm_(def, props) {
   try { form.setShowLinkToRespondAgain(false); } catch (err) { /* 무시 */ }
   try { form.setConfirmationMessage('기록했어요. 고칠 것이 있으면 아래 "응답 수정"으로 고칠 수 있어요.'); } catch (err) { /* 무시 */ }
 
-  const school = form.addMultipleChoiceItem().setTitle('학교').setChoiceValues(SCHOOLS).setRequired(true);
+  // "학교" 문항은 넣지 않는다(2026-12-12). 학기는 응답한 날짜로 알 수 있다(makeSummary 가 날짜로 "학교" 값을 만든다).
   const sid = form.addTextItem().setTitle('학번').setRequired(true);
   sidHelp_(sid);
   addItems_(form, def);
 
-  // 학교와 학번을 미리 채우는 주소에서 두 문항의 entry 이름을 알아낸다.
+  // 학번을 미리 채우는 주소에서 문항의 entry 이름을 알아낸다.
   let base = form.getPublishedUrl();
   let schoolEntry = '';
   let sidEntry = '';
   try {
     const pre = form.createResponse()
-      .withItemResponse(school.createResponse(SCHOOLS[0]))
       .withItemResponse(sid.createResponse('00000'))
       .toPrefilledUrl();
     const parts = pre.split('?');
@@ -237,7 +275,6 @@ function makeForm_(def, props) {
       const v = decodeURIComponent(kv.slice(i + 1).replace(/\\+/g, ' '));
       if (k.indexOf('entry.') !== 0) return;
       if (v === '00000') sidEntry = k;
-      else if (v === SCHOOLS[0]) schoolEntry = k;
     });
   } catch (err) { Logger.log('미리 채우기 주소를 만들지 못했어요(' + def.id + '): ' + err); }
 

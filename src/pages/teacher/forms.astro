@@ -126,7 +126,7 @@ const list = [
         st.replaceChildren();
         if (!f) { st.dataset.state = 'none'; st.textContent = '연결 안 됨'; return; }
         st.dataset.state = 'ok';
-        st.append(f.school && f.sid ? '연결됨 (학번 미리 채움)' : '연결됨 (직접 넣은 주소)', link(f.url, '열기'));
+        st.append(f.sid ? '연결됨 (학번 미리 채움)' : '연결됨 (직접 넣은 주소)', link(f.url, '열기'));
         if (f.edit) st.append(link(f.edit, '편집'));
       });
     }

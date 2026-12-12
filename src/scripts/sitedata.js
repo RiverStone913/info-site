@@ -60,8 +60,9 @@ export function teacherKey(value) {
 /** 학교와 학번을 미리 채운 설문지 주소. who가 없으면 빈 설문지 주소. */
 export function formUrl(info, who) {
   if (!info || !info.url) return '';
-  if (!who || !info.school || !info.sid) return info.url;
-  const q = `usp=pp_url&${info.school}=${encodeURIComponent(who.school)}&${info.sid}=${encodeURIComponent(who.sid)}`;
+  if (!who || !info.sid) return info.url;
+  // "학교" 문항은 없을 수 있다(없앤 설문지). 있으면 함께 채운다.
+  const q = 'usp=pp_url' + (info.school ? `&${info.school}=${encodeURIComponent(who.school)}` : '') + `&${info.sid}=${encodeURIComponent(who.sid)}`;
   return info.url + (info.url.includes('?') ? '&' : '?') + q;
 }
 
