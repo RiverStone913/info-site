@@ -76,7 +76,7 @@ button { font: inherit; cursor: pointer; }
 .side__day > a { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; color: var(--text); text-decoration: none; font-size: 0.93rem; line-height: 1.45; }
 .side__day > a:hover { background: var(--teal-soft); }
 .side__day > a[aria-current='page'], .side__day.is-open > a { background: var(--teal-soft); font-weight: 700; }
-.side__day .num { flex: none; width: 4.3em; white-space: nowrap; color: var(--teal-2); font-weight: 700; font-variant-numeric: tabular-nums; }
+.side__day .num { flex: none; min-width: 4.3em; padding-right: 0.5em; box-sizing: border-box; white-space: nowrap; color: var(--teal-2); font-weight: 700; font-variant-numeric: tabular-nums; }
 .side__day.is-planned > a { color: var(--text-soft); }
 .side__day.is-planned .num { color: #998baa; }
 .side__periods { margin: 2px 0 6px 2.6em !important; border-left: 2px solid var(--line); }
