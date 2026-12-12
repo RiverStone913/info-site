@@ -1,0 +1,110 @@
+---
+// 사람이 정한 규칙(무게 기준 하나)과 데이터에서 배우는 방법(가까운 이웃 k개의 다수결)을 견주는 시뮬레이션.
+// 사과와 배의 무게·붉은 정도는 가상 데이터다.
+const { id = 'knn' } = Astro.props;
+const DATA = [
+  [210, 7.5, 0], [230, 8.2, 0], [250, 6.8, 0], [265, 8.8, 0], [280, 7.2, 0], [300, 8.5, 0], [320, 7.8, 0], [240, 9.0, 0], [290, 6.5, 0], [335, 8.9, 0], [270, 5.2, 0],
+  [310, 3.5, 1], [340, 4.2, 1], [360, 2.8, 1], [380, 4.8, 1], [400, 3.2, 1], [420, 4.0, 1], [300, 2.5, 1], [330, 5.0, 1], [370, 3.8, 1], [440, 4.5, 1], [350, 5.8, 1],
+];
+---
+<div class="widget knnsim" data-knnsim={id} data-data={JSON.stringify(DATA)}>
+  <p class="widget__q">사과일까 배일까: 사람이 정한 규칙과 데이터에서 배운 판단 (가상 데이터)</p>
+  <div class="knnsim__grid">
+    <svg viewBox="0 0 360 270" role="img" aria-label="무게와 붉은 정도로 나타낸 사과와 배" data-plot>
+      <rect x="40" y="10" width="310" height="220" fill="#fff" stroke="var(--line)" />
+      <g data-ticks></g>
+      <line data-rule y1="10" y2="230" stroke="var(--text)" stroke-width="2" stroke-dasharray="6 4" />
+      <g data-links></g>
+      <g data-pts></g>
+      <text x="195" y="264" text-anchor="middle" font-size="11" fill="var(--text-soft)">무게(g)</text>
+      <text x="12" y="120" text-anchor="middle" font-size="11" fill="var(--text-soft)" transform="rotate(-90 12 120)">붉은 정도(0~10)</text>
+    </svg>
+    <div class="knnsim__side">
+      <p class="knnsim__label">① 사람이 정한 규칙</p>
+      <label class="knnsim__range">무게가 <output data-th-out>305</output>g 이상이면 배
+        <input type="range" data-k="th" min="200" max="440" step="5" value="305" />
+      </label>
+      <p class="knnsim__num">학습 데이터에서 맞힌 수: <strong data-rule-acc></strong></p>
+      <p class="knnsim__label">② 데이터에서 배우기</p>
+      <label>가까운 이웃 <select data-k="k"><option>1</option><option selected>3</option><option>5</option></select>개의 다수결</label>
+      <p class="knnsim__num">학습 데이터: 사과 <strong data-n0></strong>개, 배 <strong data-n1></strong>개</p>
+      <fieldset class="knnsim__mode">
+        <legend>그림을 누르면</legend>
+        <label><input type="radio" name={`${id}-mode`} value="test" checked /> 새 과일을 판정한다</label>
+        <label><input type="radio" name={`${id}-mode`} value="0" /> 사과(정답)로 학습 데이터에 더한다</label>
+        <label><input type="radio" name={`${id}-mode`} value="1" /> 배(정답)로 학습 데이터에 더한다</label>
+      </fieldset>
+      <button type="button" class="btn btn--ghost" data-reset>처음 데이터로</button>
+    </div>
+  </div>
+  <p class="knnsim__legend"><span class="knnsim__dot knnsim__dot--0"></span> 사과 <span class="knnsim__dot knnsim__dot--1"></span> 배 <span class="knnsim__dot knnsim__dot--t"></span> 새 과일 · 점선: 사람이 정한 무게 기준</p>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .knnsim__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+  .knnsim__grid > * { min-width: 0; }
+  @media (max-width: 760px) { .knnsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .knnsim svg { width: 100%; height: auto; cursor: crosshair; touch-action: manipulation; }
+  .knnsim__label { margin: 8px 0 4px; font-size: 0.86rem; font-weight: 700; color: var(--text-soft); }
+  .knnsim__range { display: block; }
+  .knnsim__range input { display: block; width: 100%; max-width: 240px; }
+  .knnsim__num { margin: 4px 0; font-size: 0.92rem; }
+  .knnsim select { margin: 0 4px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .knnsim__mode { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; margin: 6px 0 8px; font-size: 0.9rem; }
+  .knnsim__mode legend { font-size: 0.8rem; color: var(--text-soft); padding: 0 4px; }
+  .knnsim__mode label { display: block; }
+  .knnsim__legend { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-soft); }
+  .knnsim__dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: -1px; margin-left: 8px; }
+  .knnsim__dot--0 { background: var(--orange); margin-left: 0; }
+  .knnsim__dot--1 { background: var(--green); border-radius: 2px; }
+  .knnsim__dot--t { background: #fff; border: 2px solid var(--text); }
+</style>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const X0 = 150, X1 = 460, Y0 = 0, Y1 = 10, L = 40, T = 10, W = 310, H = 220;
+  const NAME = ['사과', '배'], COLOR = ['var(--orange)', 'var(--green)'];
+  function setup(root) {
+    const base = JSON.parse(root.dataset.data);
+    const $ = (s) => root.querySelector(s);
+    const svg = $('[data-plot]'), pts = $('[data-pts]'), links = $('[data-links]'), say = $('[data-say]'), th = $('[data-k="th"]'), ksel = $('[data-k="k"]');
+    const sx = (x) => L + ((x - X0) / (X1 - X0)) * W, sy = (y) => T + H - ((y - Y0) / (Y1 - Y0)) * H;
+    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+    let data, test = null;
+    const ticks = $('[data-ticks]');
+    for (let x = 200; x <= 450; x += 50) { ticks.append(el('line', { x1: sx(x), x2: sx(x), y1: T, y2: T + H, stroke: 'var(--line)' })); const t = el('text', { x: sx(x), y: T + H + 14, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--text-soft)' }); t.textContent = String(x); ticks.append(t); }
+    for (let y = 0; y <= 10; y += 2) { ticks.append(el('line', { x1: L, x2: L + W, y1: sy(y), y2: sy(y), stroke: 'var(--line)' })); const t = el('text', { x: L - 6, y: sy(y) + 3, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--text-soft)' }); t.textContent = String(y); ticks.append(t); }
+    const dist = (a, b) => Math.hypot((a[0] - b[0]) / 300, (a[1] - b[1]) / 10);
+    function near(p) { return data.map((d, i) => [dist(p, d), i]).sort((a, b) => a[0] - b[0]).slice(0, Number(ksel.value)).map((x) => data[x[1]]); }
+    function draw() {
+      const v = Number(th.value); $('[data-th-out]').textContent = String(v);
+      const line = $('[data-rule]'); line.setAttribute('x1', sx(v)); line.setAttribute('x2', sx(v));
+      const ok = data.filter((d) => (d[0] >= v ? 1 : 0) === d[2]).length;
+      $('[data-rule-acc]').textContent = `${data.length}개 가운데 ${ok}개 (${Math.round((ok / data.length) * 100)}%)`;
+      $('[data-n0]').textContent = String(data.filter((d) => d[2] === 0).length); $('[data-n1]').textContent = String(data.filter((d) => d[2] === 1).length);
+      pts.replaceChildren(); links.replaceChildren();
+      data.forEach((d) => pts.append(d[2] === 0 ? el('circle', { cx: sx(d[0]), cy: sy(d[1]), r: 5.5, fill: COLOR[0] }) : el('rect', { x: sx(d[0]) - 5, y: sy(d[1]) - 5, width: 10, height: 10, fill: COLOR[1] })));
+      if (test) {
+        const nb = near(test), votes = [nb.filter((d) => d[2] === 0).length, nb.filter((d) => d[2] === 1).length], pred = votes[1] > votes[0] ? 1 : 0, rule = test[0] >= v ? 1 : 0;
+        nb.forEach((d) => links.append(el('line', { x1: sx(test[0]), y1: sy(test[1]), x2: sx(d[0]), y2: sy(d[1]), stroke: 'var(--text)', 'stroke-width': 1.2 })));
+        pts.append(el('circle', { cx: sx(test[0]), cy: sy(test[1]), r: 7, fill: '#fff', stroke: 'var(--text)', 'stroke-width': 2.5, 'data-test': '' }));
+        say.textContent = `새 과일(무게 ${Math.round(test[0])}g, 붉은 정도 ${test[1].toFixed(1)}) → 규칙: ${NAME[rule]} / 배운 판단: 가까운 ${nb.length}개 가운데 사과 ${votes[0]}, 배 ${votes[1]}이라 ${NAME[pred]}.${rule !== pred ? ' 두 판단이 달라요.' : ''}`;
+        say.dataset.state = rule !== pred ? 'no' : 'ok';
+      }
+    }
+    svg.addEventListener('click', (e) => {
+      const r = svg.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * 360, py = ((e.clientY - r.top) / r.height) * 270;
+      if (px < L || px > L + W || py < T || py > T + H) return;
+      const p = [X0 + ((px - L) / W) * (X1 - X0), Y0 + ((T + H - py) / H) * (Y1 - Y0)];
+      const mode = root.querySelector('input[type="radio"]:checked').value;
+      if (mode === 'test') test = p;
+      else { data.push([Math.round(p[0]), Math.round(p[1] * 10) / 10, Number(mode)]); say.textContent = `${NAME[Number(mode)]}(정답) 데이터를 하나 더했어요. 이제 학습 데이터는 ${data.length}개예요.`; say.dataset.state = ''; }
+      draw();
+    });
+    th.addEventListener('input', draw); ksel.addEventListener('change', draw);
+    $('[data-reset]').addEventListener('click', () => { data = base.map((d) => [...d]); test = null; say.textContent = '그림의 빈 곳을 눌러 새 과일을 놓아 봐요.'; say.dataset.state = ''; draw(); });
+    data = base.map((d) => [...d]); say.textContent = '그림의 빈 곳을 눌러 새 과일을 놓아 봐요.'; draw();
+  }
+  document.querySelectorAll('[data-knnsim]').forEach(setup);
+</script>

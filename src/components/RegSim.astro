@@ -1,0 +1,91 @@
+---
+// 회귀: 점들에 가장 잘 맞는 직선을 손으로 찾아 보고, "학습하기"로 오차가 가장 작은 직선을 구해 예측한다.
+// 기온과 자전거 대여 수는 가상 데이터다.
+const { id = 'reg' } = Astro.props;
+const X = [4, 7, 9, 12, 14, 17, 19, 21, 23, 25, 27, 29, 16, 11, 24, 6];
+const Y = [95, 118, 160, 178, 221, 236, 280, 283, 330, 329, 372, 380, 245, 165, 318, 122];
+---
+<div class="widget regsim" data-regsim={id} data-x={JSON.stringify(X)} data-y={JSON.stringify(Y)}>
+  <p class="widget__q">기온으로 자전거 대여 수 예측하기 (가상 데이터 16일)</p>
+  <div class="regsim__grid">
+    <svg viewBox="0 0 360 270" role="img" aria-label="기온과 대여 수의 산점도와 예측 직선" data-plot>
+      <rect x="44" y="10" width="306" height="220" fill="#fff" stroke="var(--line)" />
+      <g data-ticks></g>
+      <g data-errs></g>
+      <line data-line stroke="var(--orange)" stroke-width="2.5" />
+      <g data-pts></g>
+      <g data-pred></g>
+      <text x="197" y="264" text-anchor="middle" font-size="11" fill="var(--text-soft)">기온(℃)</text>
+      <text x="12" y="120" text-anchor="middle" font-size="11" fill="var(--text-soft)" transform="rotate(-90 12 120)">대여 수(대)</text>
+    </svg>
+    <div class="regsim__side">
+      <p class="regsim__eq">대여 수 = <strong data-a-out></strong> × 기온 + <strong data-b-out></strong></p>
+      <label class="regsim__range">기울기 <input type="range" data-k="a" min="0" max="25" step="0.1" value="5" /></label>
+      <label class="regsim__range">절편 <input type="range" data-k="b" min="-50" max="200" step="1" value="150" /></label>
+      <p class="regsim__num">평균 오차: <strong data-mae></strong>대</p>
+      <label class="regsim__chk"><input type="checkbox" data-show checked /> 오차(점과 직선 사이) 보기</label>
+      <div class="btn-row">
+        <button type="button" class="btn" data-fit>학습하기</button>
+        <button type="button" class="btn btn--ghost" data-reset>처음으로</button>
+      </div>
+      <label class="regsim__pred">기온이 <input type="number" data-k="t" min="0" max="35" step="1" value="20" />℃이면 → <strong data-yhat></strong>대</label>
+    </div>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .regsim__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+  .regsim__grid > * { min-width: 0; }
+  @media (max-width: 760px) { .regsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .regsim svg { width: 100%; height: auto; }
+  .regsim__eq { margin: 4px 0 8px; font-size: 1rem; }
+  .regsim__eq strong { font-family: var(--mono); color: var(--orange-deep); }
+  .regsim__range { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 0.9rem; }
+  .regsim__range input { flex: 1; min-width: 0; max-width: 220px; }
+  .regsim__num { margin: 8px 0 4px; }
+  .regsim__num strong { font-family: var(--mono); font-size: 1.1rem; }
+  .regsim__chk { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; margin-bottom: 8px; }
+  .regsim__pred { display: block; margin-top: 10px; }
+  .regsim__pred input { width: 4.5em; padding: 5px 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+  .regsim__pred strong { font-family: var(--mono); }
+</style>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const L = 44, T = 10, W = 306, H = 220, XM = 35, YM = 450;
+  function setup(root) {
+    const X = JSON.parse(root.dataset.x), Y = JSON.parse(root.dataset.y), n = X.length;
+    const $ = (s) => root.querySelector(s);
+    const a = $('[data-k="a"]'), b = $('[data-k="b"]'), t = $('[data-k="t"]'), say = $('[data-say]'), show = $('[data-show]');
+    const sx = (x) => L + (x / XM) * W, sy = (y) => T + H - (Math.max(0, Math.min(YM, y)) / YM) * H;
+    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+    const ticks = $('[data-ticks]');
+    for (let x = 0; x <= 35; x += 5) { ticks.append(el('line', { x1: sx(x), x2: sx(x), y1: T, y2: T + H, stroke: 'var(--line)' })); const tx = el('text', { x: sx(x), y: T + H + 14, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--text-soft)' }); tx.textContent = String(x); ticks.append(tx); }
+    for (let y = 0; y <= 400; y += 100) { ticks.append(el('line', { x1: L, x2: L + W, y1: sy(y), y2: sy(y), stroke: 'var(--line)' })); const tx = el('text', { x: L - 6, y: sy(y) + 3, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--text-soft)' }); tx.textContent = String(y); ticks.append(tx); }
+    $('[data-pts]').replaceChildren(...X.map((x, i) => el('circle', { cx: sx(x), cy: sy(Y[i]), r: 4.5, fill: 'var(--mint)' })));
+    const mx = X.reduce((p, q) => p + q, 0) / n, my = Y.reduce((p, q) => p + q, 0) / n;
+    const bestA = X.reduce((p, x, i) => p + (x - mx) * (Y[i] - my), 0) / X.reduce((p, x) => p + (x - mx) * (x - mx), 0), bestB = my - bestA * mx;
+    const mae = (A, B) => X.reduce((p, x, i) => p + Math.abs(A * x + B - Y[i]), 0) / n;
+    const bestMae = mae(bestA, bestB);
+    let A = 5, B = 150, fitted = false;
+    function draw() {
+      $('[data-a-out]').textContent = A.toFixed(1); $('[data-b-out]').textContent = B.toFixed(0);
+      const line = $('[data-line]'); line.setAttribute('x1', sx(0)); line.setAttribute('y1', sy(B)); line.setAttribute('x2', sx(XM)); line.setAttribute('y2', sy(A * XM + B));
+      $('[data-errs]').replaceChildren(...(show.checked ? X.map((x, i) => el('line', { x1: sx(x), x2: sx(x), y1: sy(Y[i]), y2: sy(A * x + B), stroke: 'var(--text-soft)', 'stroke-width': 1, 'stroke-dasharray': '3 2' })) : []));
+      const m = mae(A, B); $('[data-mae]').textContent = m.toFixed(1);
+      const tv = Math.max(0, Math.min(35, Number(t.value) || 0)), yh = A * tv + B;
+      $('[data-yhat]').textContent = `약 ${Math.round(yh)}`;
+      $('[data-pred]').replaceChildren(el('circle', { cx: sx(tv), cy: sy(yh), r: 6, fill: '#fff', stroke: 'var(--orange-deep)', 'stroke-width': 2.5 }));
+      say.textContent = fitted ? `학습으로 찾은 직선이에요. 평균 오차 ${m.toFixed(1)}대. 손으로 찾은 것과 견줘 봐요.` : m <= bestMae + 1.5 ? `평균 오차 ${m.toFixed(1)}대. 거의 가장 잘 맞는 직선이에요.` : m <= bestMae + 8 ? `평균 오차 ${m.toFixed(1)}대. 꽤 가까워졌어요. 조금 더 줄일 수 있어요.` : `평균 오차 ${m.toFixed(1)}대. 기울기와 절편을 움직여 오차를 줄여 봐요.`;
+      say.dataset.state = fitted || m <= bestMae + 1.5 ? 'ok' : '';
+    }
+    a.addEventListener('input', () => { A = Number(a.value); fitted = false; draw(); });
+    b.addEventListener('input', () => { B = Number(b.value); fitted = false; draw(); });
+    t.addEventListener('input', draw); show.addEventListener('change', draw);
+    $('[data-fit]').addEventListener('click', () => { A = bestA; B = bestB; a.value = String(A); b.value = String(B); fitted = true; draw(); });
+    $('[data-reset]').addEventListener('click', () => { A = 5; B = 150; a.value = '5'; b.value = '150'; fitted = false; draw(); });
+    draw();
+  }
+  document.querySelectorAll('[data-regsim]').forEach(setup);
+</script>

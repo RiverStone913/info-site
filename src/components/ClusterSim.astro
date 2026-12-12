@@ -1,0 +1,90 @@
+---
+// 군집: 정답 없이 가까운 것끼리 묶는 과정을 한 단계씩 본다(중심에 가까운 점끼리 묶기 → 묶음의 가운데로 중심 옮기기).
+// 점은 가상 데이터(손님의 한 달 방문 횟수와 한 번에 쓰는 금액)다.
+const { id = 'cluster' } = Astro.props;
+const PTS = [
+  [3, 8], [4, 11], [5, 7], [6, 12], [4, 14], [7, 9],
+  [18, 10], [20, 13], [22, 8], [19, 15], [23, 12], [21, 6],
+  [8, 38], [10, 42], [12, 36], [9, 45], [13, 40], [11, 33],
+];
+---
+<div class="widget clsim" data-clsim={id} data-pts={JSON.stringify(PTS)}>
+  <p class="widget__q">정답 없이 묶기: 가게 손님 18명 (가상 데이터)</p>
+  <div class="clsim__grid">
+    <svg viewBox="0 0 360 270" role="img" aria-label="손님의 방문 횟수와 쓰는 금액" data-plot>
+      <rect x="44" y="10" width="306" height="220" fill="#fff" stroke="var(--line)" />
+      <g data-ticks></g>
+      <g data-links></g>
+      <g data-pts></g>
+      <g data-cents></g>
+      <text x="197" y="264" text-anchor="middle" font-size="11" fill="var(--text-soft)">한 달 방문 횟수(회)</text>
+      <text x="12" y="120" text-anchor="middle" font-size="11" fill="var(--text-soft)" transform="rotate(-90 12 120)">한 번에 쓰는 금액(천 원)</text>
+    </svg>
+    <div class="clsim__side">
+      <label>묶음의 수 <select data-k="k"><option>2</option><option selected>3</option><option>4</option></select></label>
+      <div class="btn-row">
+        <button type="button" class="btn" data-step>한 단계</button>
+        <button type="button" class="btn btn--ghost" data-all>끝까지</button>
+        <button type="button" class="btn btn--ghost" data-reset>처음부터</button>
+      </div>
+      <ul class="clsim__list" data-list></ul>
+    </div>
+  </div>
+  <p class="clsim__legend">● 손님 · ✚ 묶음의 중심(처음에는 아무 데나 놓여 있어요)</p>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .clsim__grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+  .clsim__grid > * { min-width: 0; }
+  @media (max-width: 760px) { .clsim__grid { grid-template-columns: minmax(0, 1fr); } }
+  .clsim svg { width: 100%; height: auto; }
+  .clsim select { margin: 0 4px 8px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+  .clsim__list { margin: 10px 0 0; padding: 0; list-style: none; font-size: 0.9rem; display: grid; gap: 4px; }
+  .clsim__list li { padding: 5px 9px; border: 1px solid var(--line); border-left: 6px solid var(--c); border-radius: 8px; background: #fff; }
+  .clsim__legend { margin: 6px 0 0; font-size: 0.82rem; color: var(--text-soft); }
+</style>
+
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const L = 44, T = 10, W = 306, H = 220, XM = 28, YM = 50;
+  const COLORS = ['#e0238e', '#2f6fde', '#1e7d4f', '#c77700'];
+  const START = [[6, 20], [10, 6], [14, 24], [2, 4]];   // 처음 중심(묶음이 비지 않고 몇 번 만에 자리 잡는 값으로 골랐다)
+  function setup(root) {
+    const P = JSON.parse(root.dataset.pts);
+    const $ = (s) => root.querySelector(s);
+    const ksel = $('[data-k="k"]'), say = $('[data-say]');
+    const sx = (x) => L + (x / XM) * W, sy = (y) => T + H - (y / YM) * H;
+    const el = (tag, attrs) => { const e = document.createElementNS(NS, tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); return e; };
+    const ticks = $('[data-ticks]');
+    for (let x = 0; x <= 25; x += 5) { ticks.append(el('line', { x1: sx(x), x2: sx(x), y1: T, y2: T + H, stroke: 'var(--line)' })); const t = el('text', { x: sx(x), y: T + H + 14, 'text-anchor': 'middle', 'font-size': 10, fill: 'var(--text-soft)' }); t.textContent = String(x); ticks.append(t); }
+    for (let y = 0; y <= 50; y += 10) { ticks.append(el('line', { x1: L, x2: L + W, y1: sy(y), y2: sy(y), stroke: 'var(--line)' })); const t = el('text', { x: L - 6, y: sy(y) + 3, 'text-anchor': 'end', 'font-size': 10, fill: 'var(--text-soft)' }); t.textContent = String(y); ticks.append(t); }
+    const dist = (p, c) => Math.hypot((p[0] - c[0]) / XM, (p[1] - c[1]) / YM);
+    let K, cents, own, phase, round, done;
+    function reset() { K = Number(ksel.value); cents = START.slice(0, K).map((c) => [...c]); own = P.map(() => -1); phase = 0; round = 0; done = false; say.textContent = `중심 ${K}개를 아무 데나 놓았어요. "한 단계"를 누르면 손님마다 가장 가까운 중심의 묶음에 들어가요.`; say.dataset.state = ''; draw(); }
+    function step() {
+      if (done) return false;
+      if (phase === 0) {   // 묶기
+        const next = P.map((p) => { let best = 0; cents.forEach((c, i) => { if (dist(p, c) < dist(p, cents[best])) best = i; }); return best; });
+        const moved = next.filter((v, i) => v !== own[i]).length; own = next; round += 1; phase = 1;
+        if (moved === 0) { done = true; say.textContent = `${round}번째 묶기에서 묶음이 바뀐 손님이 없어요. 끝났어요.`; say.dataset.state = 'ok'; }
+        else { say.textContent = `${round}번째 묶기: 손님마다 가장 가까운 중심의 색으로 칠했어요(${moved}명이 바뀜). 다음은 중심을 옮길 차례예요.`; say.dataset.state = ''; }
+      } else {             // 중심 옮기기
+        cents = cents.map((c, i) => { const mine = P.filter((_, j) => own[j] === i); return mine.length ? [mine.reduce((a, p) => a + p[0], 0) / mine.length, mine.reduce((a, p) => a + p[1], 0) / mine.length] : c; });
+        phase = 0; say.textContent = '중심을 저마다 자기 묶음의 한가운데(평균)로 옮겼어요. 다시 묶어 봐요.'; say.dataset.state = '';
+      }
+      draw(); return true;
+    }
+    function draw() {
+      $('[data-links]').replaceChildren(...P.map((p, i) => (own[i] < 0 ? null : el('line', { x1: sx(p[0]), y1: sy(p[1]), x2: sx(cents[own[i]][0]), y2: sy(cents[own[i]][1]), stroke: COLORS[own[i]], 'stroke-width': 0.8, opacity: 0.45 }))).filter(Boolean));
+      $('[data-pts]').replaceChildren(...P.map((p, i) => el('circle', { cx: sx(p[0]), cy: sy(p[1]), r: 5, fill: own[i] < 0 ? '#9a93ad' : COLORS[own[i]] })));
+      $('[data-cents]').replaceChildren(...cents.map((c, i) => { const g = el('g', { transform: `translate(${sx(c[0])} ${sy(c[1])})` }); g.append(el('line', { x1: -8, x2: 8, y1: 0, y2: 0, stroke: COLORS[i], 'stroke-width': 4 }), el('line', { x1: 0, x2: 0, y1: -8, y2: 8, stroke: COLORS[i], 'stroke-width': 4 })); return g; }));
+      $('[data-list]').replaceChildren(...cents.map((c, i) => { const li = document.createElement('li'); li.style.setProperty('--c', COLORS[i]); const mine = own.filter((v) => v === i).length; li.textContent = `묶음 ${i + 1}: ${mine}명 · 중심(방문 ${c[0].toFixed(1)}회, ${c[1].toFixed(1)}천 원)`; return li; }));
+    }
+    $('[data-step]').addEventListener('click', step);
+    $('[data-all]').addEventListener('click', () => { let guard = 0; while (step() && guard < 60) guard += 1; });
+    $('[data-reset]').addEventListener('click', reset); ksel.addEventListener('change', reset);
+    reset();
+  }
+  document.querySelectorAll('[data-clsim]').forEach(setup);
+</script>
