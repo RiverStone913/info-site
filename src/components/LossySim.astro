@@ -1,0 +1,75 @@
+---
+// 손실 압축 방법 1(이미지): 픽셀 수를 줄이거나, 한 픽셀을 나타내는 비트 수를 줄여 본다(교과서 43쪽).
+// 예제 그림은 코드로 그린 것이다. 내 사진을 넣으면 이 기기의 브라우저 안에서만 처리하고 저장하거나 보내지 않는다.
+const { id = 'lossy', title = '시뮬레이션: 픽셀 수와 비트 수를 줄여 보기' } = Astro.props;
+---
+<div class="widget lossy" data-lossy={id}>
+  <p class="widget__q">{title}</p>
+  <div class="lossy__ctl">
+    <label>가로·세로 픽셀 수: <b data-n-out></b><input type="range" data-k="n" min="0" max="4" value="4" step="1" /></label>
+    <label>한 픽셀의 비트 수(밝기 단계): <b data-b-out></b><input type="range" data-k="b" min="1" max="8" value="8" step="1" /></label>
+    <label class="lossy__file">내 사진으로 해 보기 <input type="file" accept="image/*" data-file /></label>
+  </div>
+  <div class="lossy__views">
+    <figure><canvas width="256" height="256" data-src aria-label="원본 그림"></canvas><figcaption>원본 (256×256, 8비트)</figcaption></figure>
+    <figure><canvas width="256" height="256" data-out aria-label="줄인 그림"></canvas><figcaption data-cap></figcaption></figure>
+  </div>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small>흑백(밝기만)으로 계산해요. 크기 = 픽셀 수 × 한 픽셀의 비트 수. 내 사진은 이 기기 안에서만 처리하고 어디에도 저장하거나 보내지 않아요.</small>
+</div>
+
+<style is:global>
+  .lossy__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .lossy__ctl label { display: block; font-size: 0.92rem; }
+  .lossy__ctl input[type='range'] { width: 100%; margin-top: 4px; }
+  .lossy__file input { display: block; margin-top: 4px; font-size: 0.85rem; max-width: 100%; }
+  .lossy__views { display: flex; flex-wrap: wrap; gap: 16px; }
+  .lossy__views figure { margin: 0; flex: 1 1 200px; max-width: 280px; }
+  .lossy__views canvas { width: 100%; height: auto; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .lossy__views figcaption { font-size: 0.85rem; color: var(--text-soft); margin-top: 4px; }
+</style>
+
+<script>
+  const SIZES = [16, 32, 64, 128, 256];
+  function sample(ctx) {
+    // 코드로 그린 예제: 하늘 그러데이션, 해, 산, 물결
+    const g = ctx.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#d8d8d8'); g.addColorStop(1, '#5a5a5a');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+    const sun = ctx.createRadialGradient(180, 70, 4, 180, 70, 60); sun.addColorStop(0, '#ffffff'); sun.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = sun; ctx.fillRect(100, 0, 156, 150);
+    ctx.fillStyle = '#2e2e2e'; ctx.beginPath(); ctx.moveTo(0, 200); ctx.lineTo(70, 110); ctx.lineTo(120, 170); ctx.lineTo(170, 130); ctx.lineTo(256, 205); ctx.lineTo(256, 256); ctx.lineTo(0, 256); ctx.fill();
+    ctx.strokeStyle = '#9a9a9a'; ctx.lineWidth = 2;
+    for (let y = 215; y < 256; y += 9) { ctx.beginPath(); for (let x = 0; x <= 256; x += 8) ctx.lineTo(x, y + Math.sin((x + y) / 14) * 3); ctx.stroke(); }
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const src = $('[data-src]'), out = $('[data-out]'), sctx = src.getContext('2d', { willReadFrequently: true }), octx = out.getContext('2d');
+    const nIn = $('[data-k="n"]'), bIn = $('[data-k="b"]');
+    sample(sctx);
+    function draw() {
+      const n = SIZES[Number(nIn.value)], bits = Number(bIn.value), levels = Math.pow(2, bits);
+      $('[data-n-out]').textContent = `${n}×${n}`; $('[data-b-out]').textContent = `${bits}비트 (${levels}단계)`;
+      const img = sctx.getImageData(0, 0, 256, 256).data, step = 256 / n;
+      const o = octx.createImageData(256, 256);
+      for (let by = 0; by < n; by += 1) for (let bx = 0; bx < n; bx += 1) {
+        let sum = 0, cnt = 0;
+        for (let y = Math.floor(by * step); y < (by + 1) * step; y += 1) for (let x = Math.floor(bx * step); x < (bx + 1) * step; x += 1) { const i = (y * 256 + x) * 4; sum += 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2]; cnt += 1; }
+        const q = Math.round((sum / cnt / 255) * (levels - 1)), v = Math.round((q / (levels - 1)) * 255);   // 밝기를 levels 단계로 줄인다
+        for (let y = Math.floor(by * step); y < (by + 1) * step; y += 1) for (let x = Math.floor(bx * step); x < (bx + 1) * step; x += 1) { const i = (y * 256 + x) * 4; o.data[i] = o.data[i + 1] = o.data[i + 2] = v; o.data[i + 3] = 255; }
+      }
+      octx.putImageData(o, 0, 0);
+      const orig = 256 * 256 * 8, now = n * n * bits, rate = Math.round((orig / now) * 100) / 100;
+      $('[data-cap]').textContent = `줄인 그림 (${n}×${n}, ${bits}비트)`;
+      $('[data-say]').textContent = `원본 ${orig.toLocaleString('ko-KR')}비트 → ${now.toLocaleString('ko-KR')}비트, 압축률 ${rate}` + (rate === 1 ? ' (원본과 같아요)' : '. 버린 정보는 되돌릴 수 없어요.');
+    }
+    [nIn, bIn].forEach((e) => e.addEventListener('input', draw));
+    $('[data-file]').addEventListener('change', (ev) => {
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      const im = new Image(); const url = URL.createObjectURL(f);
+      im.onload = () => { const s = Math.min(im.width, im.height); sctx.drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 256, 256); URL.revokeObjectURL(url); draw(); };
+      im.src = url;
+    });
+    draw();
+  }
+  document.querySelectorAll('[data-lossy]').forEach(setup);
+</script>

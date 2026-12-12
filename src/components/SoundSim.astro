@@ -1,0 +1,60 @@
+---
+// 소리의 표본화·양자화·부호화를 파형 위에서 바꿔 보는 시뮬레이션(교과서 43쪽의 용어).
+// 표본화 간격을 넓히거나 양자화 비트 수를 줄이면 데이터는 줄지만 원래 파형과 달라진다. 서버 없이 브라우저에서만 돈다.
+const { id = 'sound', title = '시뮬레이션: 소리를 숫자로 바꾸기(표본화와 양자화)' } = Astro.props;
+---
+<div class="widget sound" data-sound={id}>
+  <p class="widget__q">{title}</p>
+  <div class="sound__ctl">
+    <label>1초에 표본을 뜨는 횟수: <b data-s-out></b><input type="range" data-k="s" min="4" max="64" value="32" step="4" /></label>
+    <label>표본 하나의 비트 수: <b data-b-out></b><input type="range" data-k="b" min="1" max="8" value="4" step="1" /></label>
+  </div>
+  <svg class="sound__svg" viewBox="0 0 640 220" role="img" aria-label="원래 파형(가는 선)과 숫자로 바꾼 파형(계단 모양)">
+    <line x1="20" y1="110" x2="620" y2="110" class="axis" />
+    <path data-orig class="orig" />
+    <path data-step class="step" />
+    <g data-dots></g>
+  </svg>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small>가는 선이 원래 소리(아날로그), 계단 모양이 숫자로 바꾼 소리(디지털)예요. 점 하나가 표본 하나예요.</small>
+</div>
+
+<style is:global>
+  .sound__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 8px; }
+  .sound__ctl label { display: block; font-size: 0.92rem; }
+  .sound__ctl input { width: 100%; margin-top: 4px; }
+  .sound__svg { width: 100%; height: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+  .sound__svg .axis { stroke: var(--line); }
+  .sound__svg .orig { fill: none; stroke: var(--text-soft); stroke-width: 1.5; }
+  .sound__svg .step { fill: none; stroke: var(--teal-2); stroke-width: 2.5; }
+  .sound__svg circle { fill: var(--orange); }
+</style>
+
+<script>
+  const wave = (t) => 0.62 * Math.sin(2 * Math.PI * 2 * t) + 0.3 * Math.sin(2 * Math.PI * 5 * t + 0.6);   // -1~1 사이의 예제 파형(1초)
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const sIn = $('[data-k="s"]'), bIn = $('[data-k="b"]');
+    const X = (t) => 20 + t * 600, Y = (v) => 110 - v * 95;
+    let d = ''; for (let i = 0; i <= 300; i += 1) { const t = i / 300; d += `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(wave(t)).toFixed(1)}`; }
+    $('[data-orig]').setAttribute('d', d);
+    function draw() {
+      const n = Number(sIn.value), bits = Number(bIn.value), levels = Math.pow(2, bits);
+      $('[data-s-out]').textContent = `${n}번`; $('[data-b-out]').textContent = `${bits}비트 (${levels}단계)`;
+      let p = '', err = 0; const dots = $('[data-dots]'); dots.replaceChildren();
+      for (let i = 0; i < n; i += 1) {
+        const t = i / n, v = wave(t);
+        const q = Math.round(((v + 1) / 2) * (levels - 1)), qv = (q / (levels - 1)) * 2 - 1;   // 가장 가까운 단계로(양자화)
+        err += Math.abs(qv - v);
+        p += `${i ? 'L' : 'M'}${X(t).toFixed(1)},${Y(qv).toFixed(1)}L${X((i + 1) / n).toFixed(1)},${Y(qv).toFixed(1)}`;
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); c.setAttribute('cx', X(t).toFixed(1)); c.setAttribute('cy', Y(qv).toFixed(1)); c.setAttribute('r', n > 40 ? '2' : '3'); dots.append(c);
+      }
+      $('[data-step]').setAttribute('d', p);
+      const size = n * bits, base = 64 * 8;
+      $('[data-say]').textContent = `1초의 데이터: 표본 ${n}개 × ${bits}비트 = ${size}비트 (가장 정밀할 때 ${base}비트의 ${Math.round((size / base) * 100)}%). 원래 파형과의 차이(평균): ${(err / n).toFixed(3)}`;
+    }
+    [sIn, bIn].forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-sound]').forEach(setup);
+</script>

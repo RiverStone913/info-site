@@ -1,0 +1,81 @@
+---
+// 치환형(알파벳을 k칸 뒤로)과 전치형(n개씩 끊어 세로로 읽기) 암호를 직접 해 보는 시뮬레이션(교과서 47쪽의 두 규칙).
+// "키를 모르는 사람" 단추는 치환형의 25가지 경우를 모두 보여 준다. 서버 없이 브라우저에서만 돈다.
+const { id = 'cipher', title = '시뮬레이션: 암호화하고 복호화해 보기', value = 'HELLO' } = Astro.props;
+---
+<div class="widget cipher" data-cipher={id}>
+  <p class="widget__q">{title}</p>
+  <div class="cipher__ctl">
+    <label>평문 (영어 대문자) <input type="text" data-k="p" value={value} maxlength="30" autocomplete="off" spellcheck="false" /></label>
+    <label>암호 기법
+      <select data-k="m"><option value="sub">치환형: 알파벳을 뒤로 밀기</option><option value="trans">전치형: 끊어서 세로로 읽기</option></select>
+    </label>
+    <label><span data-key-label></span>: <b data-key-out></b><input type="range" data-k="key" min="1" max="25" value="3" /></label>
+  </div>
+  <div class="cipher__work" data-work></div>
+  <p class="cipher__res">암호문: <b data-c></b></p>
+  <p class="cipher__res">다시 복호화: <b data-d></b></p>
+  <div class="btn-row"><button type="button" class="btn btn--ghost" data-brute>키를 모르는 사람이 풀어 보기</button></div>
+  <ol class="cipher__brute" data-list hidden></ol>
+  <small>알파벳이 아닌 글자와 띄어쓰기는 그대로 두어요(전치형에서는 뺀 뒤에 계산해요). 입력한 글은 이 기기 밖으로 나가지 않아요.</small>
+</div>
+
+<style is:global>
+  .cipher__ctl { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 10px; }
+  .cipher__ctl label { display: block; font-size: 0.92rem; }
+  .cipher__ctl input[type='text'], .cipher__ctl select { width: 100%; margin-top: 4px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 1rem; }
+  .cipher__ctl input[type='range'] { width: 100%; margin-top: 4px; }
+  .cipher__work { font-family: var(--mono); overflow-x: auto; margin: 8px 0; }
+  .cipher__work table { border-collapse: collapse; width: auto; }
+  .cipher__work td { border: 1px solid var(--line); padding: 3px 7px; text-align: center; min-width: 1.9em; }
+  .cipher__work tr.to td { background: var(--orange-soft); font-weight: 700; }
+  .cipher__work tr.from td { background: var(--teal-soft); }
+  .cipher__res { margin: 4px 0; } .cipher__res b { font-family: var(--mono); font-size: 1.1rem; letter-spacing: 0.06em; }
+  .cipher__brute { font-family: var(--mono); font-size: 0.9rem; columns: 2; margin: 8px 0; padding-left: 2.2em; }
+  @media (min-width: 720px) { .cipher__brute { columns: 3; } }
+</style>
+
+<script>
+  const A = 65;
+  const shift = (s, k) => [...s].map((c) => (c >= 'A' && c <= 'Z' ? String.fromCharCode(((c.charCodeAt(0) - A + k + 26) % 26) + A) : c)).join('');
+  // 전치형: n개씩 끊어 줄을 만들고 세로로(열마다 위에서 아래로) 읽는다.
+  function transEnc(s, n) { let out = ''; for (let c = 0; c < n; c += 1) for (let i = c; i < s.length; i += n) out += s[i]; return out; }
+  function transDec(s, n) {
+    const rows = Math.ceil(s.length / n), full = s.length % n || n, res = Array(s.length); let k = 0;
+    for (let c = 0; c < n; c += 1) { const len = c < full ? rows : rows - 1; for (let r = 0; r < len; r += 1) { res[r * n + c] = s[k]; k += 1; } }
+    return res.join('');
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const pIn = $('[data-k="p"]'), mSel = $('[data-k="m"]'), kIn = $('[data-k="key"]'), list = $('[data-list]'), work = $('[data-work]');
+    const cell = (t) => { const td = document.createElement('td'); td.textContent = t; return td; };
+    function draw() {
+      const sub = mSel.value === 'sub';
+      kIn.max = sub ? '25' : '8'; if (Number(kIn.value) > Number(kIn.max)) kIn.value = kIn.max; if (!sub && Number(kIn.value) < 2) kIn.value = '2';
+      const k = Number(kIn.value), plain = pIn.value.toUpperCase();
+      $('[data-key-label]').textContent = sub ? '뒤로 미는 칸 수(키)' : '끊는 글자 수(키)';
+      $('[data-key-out]').textContent = sub ? `${k}칸` : `${k}개씩`;
+      const tb = document.createElement('table'); work.replaceChildren(tb);
+      let c, d;
+      if (sub) {
+        const r1 = tb.insertRow(), r2 = tb.insertRow(); r1.className = 'from'; r2.className = 'to';
+        for (let i = 0; i < 26; i += 1) { r1.append(cell(String.fromCharCode(A + i))); r2.append(cell(String.fromCharCode(A + ((i + k) % 26)))); }
+        c = shift(plain, k); d = shift(c, -k);
+      } else {
+        const s = plain.replace(/[^A-Z]/g, '');
+        for (let i = 0; i < s.length; i += k) { const r = tb.insertRow(); r.className = 'from'; [...s.slice(i, i + k)].forEach((ch) => r.append(cell(ch))); }
+        c = transEnc(s, k); d = transDec(c, k);
+      }
+      $('[data-c]').textContent = c || '(평문을 넣어 주세요)'; $('[data-d]').textContent = d;
+      list.hidden = true; $('[data-brute]').hidden = !sub;
+    }
+    $('[data-brute]').addEventListener('click', () => {
+      const c = $('[data-c]').textContent;
+      list.replaceChildren(...Array.from({ length: 25 }, (_, i) => { const li = document.createElement('li'); li.textContent = shift(c, -(i + 1)); return li; }));
+      list.hidden = false;
+    });
+    [pIn, mSel, kIn].forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-cipher]').forEach(setup);
+</script>

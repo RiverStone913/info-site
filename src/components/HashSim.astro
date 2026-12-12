@@ -1,0 +1,46 @@
+---
+// 단방향 암호화를 직접 해 보는 시뮬레이션. 브라우저에 들어 있는 SHA-256(실제로 널리 쓰이는 단방향 함수)으로 계산한다.
+// ① 글자를 조금만 바꿔도 결과가 완전히 달라지는 것 ② 누리집이 비밀번호를 "값이 같은지"로만 확인하는 것을 본다.
+// 입력한 글은 이 기기 안에서만 계산하고 저장하거나 보내지 않는다. 실제로 쓰는 비밀번호는 넣지 않게 안내한다.
+const { id = 'hash', title = '시뮬레이션: 되돌릴 수 없는 암호화(단방향)' } = Astro.props;
+---
+<div class="widget hash" data-hash={id}>
+  <p class="widget__q">{title}</p>
+  <label>① 가입할 때 정한 비밀번호 (연습용으로 지어낸 것만 넣어요) <input type="text" data-k="a" value="sema2027" maxlength="40" autocomplete="off" spellcheck="false" /></label>
+  <p class="hash__out">누리집에 저장되는 값: <code data-ha></code></p>
+  <label>② 로그인할 때 입력한 비밀번호 <input type="text" data-k="b" value="sema2028" maxlength="40" autocomplete="off" spellcheck="false" /></label>
+  <p class="hash__out">입력을 같은 방법으로 바꾼 값: <code data-hb></code></p>
+  <p class="fb" data-say aria-live="polite"></p>
+  <small>실제로 쓰는 비밀번호는 넣지 마세요. 값은 이 기기 안에서만 계산하고 어디에도 보내지 않아요. 저장되는 값은 64자리(16진수)인데, 여기서는 앞 32자리만 보여 줘요.</small>
+</div>
+
+<style is:global>
+  .hash label { display: block; font-size: 0.92rem; margin-top: 8px; }
+  .hash input { width: 100%; margin-top: 4px; padding: 7px 9px; border: 2px solid var(--line); border-radius: 8px; font-family: var(--mono); font-size: 1rem; }
+  .hash__out { margin: 6px 0 2px; font-size: 0.92rem; }
+  .hash__out code { font-family: var(--mono); word-break: break-all; }
+  .hash__out code span.diff { background: var(--orange-soft); color: var(--orange-deep); font-weight: 700; }
+</style>
+
+<script>
+  async function sha(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  }
+  function setup(root) {
+    const $ = (s) => root.querySelector(s);
+    const aIn = $('[data-k="a"]'), bIn = $('[data-k="b"]'), say = $('[data-say]');
+    async function draw() {
+      if (!(window.crypto && crypto.subtle)) { say.textContent = '이 브라우저에서는 계산할 수 없어요. 주소가 https로 시작하는지 확인해 주세요.'; say.dataset.state = 'no'; return; }
+      const [ha, hb] = await Promise.all([sha(aIn.value), sha(bIn.value)]);
+      $('[data-ha]').textContent = ha;
+      const out = $('[data-hb]'); out.replaceChildren(); let diff = 0;
+      [...hb].forEach((ch, i) => { const s = document.createElement('span'); s.textContent = ch; if (ch !== ha[i]) { s.className = 'diff'; diff += 1; } out.append(s); });
+      if (ha === hb) { say.textContent = '두 값이 같아요 → 로그인 성공. 누리집은 비밀번호 자체를 몰라도 본인인지 확인할 수 있어요.'; say.dataset.state = 'ok'; }
+      else { say.textContent = `두 값이 달라요 → 로그인 실패. 32자리 가운데 ${diff}자리가 달라요. 비밀번호를 한 글자만 바꿔도 결과는 거의 다 바뀌어요.`; say.dataset.state = 'no'; }
+    }
+    [aIn, bIn].forEach((e) => e.addEventListener('input', draw));
+    draw();
+  }
+  document.querySelectorAll('[data-hash]').forEach(setup);
+</script>
