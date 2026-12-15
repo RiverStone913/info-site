@@ -7,8 +7,17 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const inMix = String.raw`a = input()
+b = int(input())
+print(a * b + str(b + b))`;
+
+const rentFee = String.raw`분 = int(input("빌린 시간(분): "))
+요금 = 1000 + (분 // 10) * 300
+print(str(요금) + "원")`;
 
 const goals = [
   '표준 입력(input)과 표준 출력(print)이 무엇인지 설명할 수 있다.',
@@ -45,6 +54,14 @@ const goals = [
   <Quiz q='a = input() 에 3을, b = int(input()) 에 3을 입력했어요. print(a + a, b + b) 의 결과는?' options={['6 6', '33 6', '33 33', '오류가 난다']} answer={1}>
     a는 문자열 "3"이라 이어 붙여 "33", b는 정수 3이라 더해서 6이에요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하고 첫째 입력에 5, 둘째 입력에 3을 넣었어요. 무엇이 출력될까요?" answer="5556" hints={[
+    'a는 <code>input()</code>이 돌려준 그대로라 문자열, b는 <code>int()</code>를 거쳐 정수예요.',
+    '<code>a * b</code>는 문자열 × 정수라서 곱셈이 아니라 되풀이하기예요. <code>b + b</code>는 수의 덧셈이에요.',
+    '<code>a * b</code>는 5를 세 번 쓴 문자열, <code>str(b + b)</code>는 수 6을 문자열로 바꾼 것이에요. 문자열끼리의 <code>+</code>는 이어 붙이기예요.',
+  ]}>
+    <pre class="codebox">{inMix}</pre>
+    <p slot="explain">"555"에 "6"을 이어 붙여 5556이에요. a를 수로 보면 15 + 6 = 21이나 156이라고 하기 쉬워요. <code>input()</code>으로 받은 값은 <code>int()</code>를 거치지 않으면 문자열이에요.</p>
+  </Short>
 
   <h2 id="prog">프로그램 만들기: 평균 속력</h2>
   <TraceSim id="d16p1-speed" t={traces.t16_speed} title="한 줄씩 실행해 보기: 평균 속력 구하기" />
@@ -66,6 +83,14 @@ const goals = [
   <Callout title="프로그램을 만들기 전에 세 가지를 적어요">
     <p><strong>입력</strong>(무엇을 받는가, 자료형은?) → <strong>처리</strong>(무엇을 계산하는가) → <strong>출력</strong>(무엇을 어떤 꼴로 보여 주는가). 이 세 가지를 먼저 적고 코드를 쓰면 훨씬 덜 헤매요.</p>
   </Callout>
+  <Short q="아래는 자전거를 빌린 요금을 구하는 프로그램이에요. 47을 입력하면 무엇이 출력될까요?" answer="2200원|2200" hints={[
+    '<code>//</code>는 몫만 구해요. 소수점 아래는 버려요.',
+    '47 // 10은 4예요. 10분을 다 채운 횟수만 세는 셈이에요.',
+    '1000 + 4 × 300을 계산하고, 문자열로 바꿔 뒤에 "원"을 붙여요.',
+  ]}>
+    <pre class="codebox">{rentFee}</pre>
+    <p slot="explain">기본요금 1000원에 10분마다 300원씩 네 번을 더해 2200원이에요. <code>//</code>를 <code>/</code>처럼 4.7로 계산하면 2410이 나와요. 다 채우지 못한 7분은 몫에 들어가지 않아요.</p>
+  </Short>
 
   <h2 id="challenge">도전 문제</h2>
   <Quiz n="도전 1" q='x = input() 에 40을 입력했어요. print(x + x, int(x) // 3, x[1] * 3) 의 결과는?' options={['80 13 000', '4040 13 000', '4040 13.3 0', '80 13 0']} answer={1}>

@@ -7,10 +7,27 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import ObjectSim from '../../../components/ObjectSim.astro';
 import traces from '../../../data/traces.json';
 
+const shortFunc = String.raw`def 두배(x):
+  return x * 2
+값 = 3
+for i in range(3):
+  값 = 두배(값) - 1
+print(값)`;
+const shortBottle = String.raw`class 물병:
+  물 = 500
+  def 마시기(self, 양):
+    self.물 = self.물 - 양
+가 = 물병()
+나 = 물병()
+for i in range(1, 4):
+  가.마시기(i * 50)
+나.마시기(120)
+print(가.물 + 나.물)`;
 const goals = [
   '객체가 무엇인지 알고, 주변의 대상을 속성과 기능으로 나누어 나타낼 수 있다.',
   '객체 지향 프로그래밍이 왜 필요한지 설명할 수 있다.',
@@ -51,6 +68,14 @@ const goals = [
   <Quiz q="7번 줄 x = add(10, add(1, 2)) 에서 add는 몇 번 호출되고 x는 얼마가 될까요?" options={['한 번, 13', '두 번, 13', '두 번, 3', '세 번, 13']} answer={1}>
     안쪽의 add(1, 2)가 먼저 3을 돌려주고, 그 값으로 add(10, 3)이 호출돼 13을 돌려줘요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 함수가 호출될 때마다 값이 어떻게 바뀌는지 따라가요." answer="17" hints={[
+    '<code>두배(값)</code>이 돌려준 값에서 1을 뺀 것이 다시 <code>값</code>에 저장돼요. 이 일을 <code>range(3)</code>만큼, 곧 세 번 되풀이해요.',
+    '첫 번째에는 <code>두배(3)</code>이 6을 돌려줘서 값이 5가 돼요. 두 번째에는 <code>두배(5)</code>가 호출돼요.',
+    '두 번째가 끝나면 값은 9예요. 마지막으로 <code>두배(9) - 1</code>을 계산해요.',
+  ]}>
+    <pre class="codebox">{shortFunc}</pre>
+    <p slot="explain">3 → 5 → 9 → 17이에요. 호출할 때마다 그때의 값이 x로 넘어가요. 먼저 세 번 두 배 하고 마지막에 1을 한 번만 빼면 23이 되는데, 1은 되풀이할 때마다 빼요.</p>
+  </Short>
 
   <h2 id="class">클래스와 인스턴스</h2>
   <p>프로그램에서 객체를 만들 때는 <strong>클래스</strong>와 <strong>인스턴스</strong>를 써요. 객체를 정의한 것이 클래스, 클래스로 만든 실제 객체가 인스턴스예요. 자전거의 <strong>설계도</strong>와 그것으로 만든 <strong>실제 자전거</strong>의 관계와 같아요. 설계도 하나로 자전거를 여러 대 만들 수 있어요.</p>
@@ -82,6 +107,14 @@ const goals = [
   <p>그래서 클래스 안의 함수에 <code>self</code>를 빼먹으면 이런 오류가 나요.</p>
   <TraceSim id="d19p1-err" t={traces.t19_err} title="한 줄씩 실행해 보기: 오류가 나는 코드" />
   <p><code>takes 0 positional arguments but 1 was given</code>은 "받는 값이 0개인 함수인데 1개가 들어왔다"는 뜻이에요. 들어온 하나가 바로 자전거1(self)이에요.</p>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 두 물병의 물을 따로 적어 가며 따라가요." answer="580" hints={[
+    '<code>가.마시기(…)</code>에서 self는 <code>가</code>예요. <code>가</code>의 물만 줄고 <code>나</code>의 물은 그대로예요.',
+    '<code>range(1, 4)</code>는 1, 2, 3이라서 <code>가</code>는 50, 100, 150을 차례로 마셔요.',
+    '<code>가</code>의 물은 500 − 300, <code>나</code>의 물은 500 − 120이에요. 두 값을 더해요.',
+  ]}>
+    <pre class="codebox">{shortBottle}</pre>
+    <p slot="explain">가는 200, 나는 380이 남아 580이에요. 두 물병이 물을 함께 쓴다고 보면 80(500 − 300 − 120)이 되고, range(1, 4)에 4까지 넣으면 가가 0이 되어 380이 돼요.</p>
+  </Short>
 
   <Activity title="코랩에서 직접: 자전거 클래스" time="약 10분" kind="실습">
     <ol>

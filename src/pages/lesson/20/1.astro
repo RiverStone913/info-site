@@ -7,11 +7,16 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import StatSim from '../../../components/StatSim.astro';
 import traces from '../../../data/traces.json';
 
+const shortFile = String.raw`3
+4 7
+10 2 5
+6`;
 const goals = [
   '문제 상황을 초기 상태·목표 상태로 분석하고 작은 문제로 나눌 수 있다.',
   '도수 분포표, 평균, 중앙값, 분산, 표준 편차가 데이터의 무엇을 알려 주는지 설명할 수 있다.',
@@ -64,6 +69,13 @@ f.close()`;
   <Quiz q="계급의 크기가 40일 때, 방문객이 80명인 날은 몇 번째 계급에 들어갈까요? (계급은 0번째부터 세고, '이상 ~ 미만'이에요.)" options={['1번째(40 이상 80 미만)', '2번째(80 이상 120 미만)', '둘 다']} answer={1}>
     80은 "80 미만"에 들어가지 않아요. 80 // 40 = 2예요. <strong>변량 // 계급의 크기</strong>가 곧 계급의 번호라는 것을 다음 시간에 써요.
   </Quiz>
+  <Short q="변량 7, 1, 13, 4, 10의 분산은 얼마일까요? 수만 적어요." answer="18" hints={[
+    '먼저 평균을 구하고, 변량마다 (변량 − 평균)을 구해요.',
+    '평균은 7이에요. 편차는 차례로 0, −6, 6, −3, 3이에요.',
+    '편차를 제곱해 더하면 0 + 36 + 36 + 9 + 9예요. 이 값을 변량의 개수로 나눠요.',
+  ]}>
+    <p slot="explain">편차의 제곱의 합 90을 개수 5로 나누어 18이에요. 나누는 것을 잊으면 90이 되고, 제곱하지 않고 더하면 0이 돼요.</p>
+  </Short>
 
   <h2 id="plan">문제를 나누기</h2>
   <p>큰 문제는 작은 문제로 나누어 하나씩 풀어요(문제 분해).</p>
@@ -105,6 +117,14 @@ f.close()`;
 ②
 ③ `} />
   </Activity>
+  <Short q="위의 프로그램이 읽는 파일의 내용이 아래와 같아요. 마지막 줄을 print(변량[1][2] + len(변량[0]) + len(변량)) 으로 바꾸면 무엇이 출력될까요?" answer="10" hints={[
+    '파일의 첫 줄은 데이터가 아니라 줄의 수예요. <code>변량</code>에는 그 아래의 세 줄만 들어가요.',
+    '<code>변량</code>은 <code>[[4, 7], [10, 2, 5], [6]]</code>이 돼요. 줄마다 길이가 달라도 <code>len(조각)</code>만큼 자리를 만드니 괜찮아요.',
+    '<code>변량[1][2]</code>는 1번 줄의 2번 값, <code>len(변량[0])</code>은 0번 줄에 든 값의 수, <code>len(변량)</code>은 줄의 수예요. 세 값을 더해요.',
+  ]}>
+    <pre class="codebox">{shortFile}</pre>
+    <p slot="explain">5 + 2 + 3 = 10이에요. 첫 줄의 3을 0번 줄의 데이터로 보면 변량[1]이 4와 7이 되어 틀려요. 번호는 0부터 세니 변량[1]은 10 2 5를 읽은 줄이에요.</p>
+  </Short>
 
   <Activity title="코랩에서 직접: 1단계 만들기" time="약 12분" kind="실습">
     <ol>

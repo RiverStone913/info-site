@@ -7,6 +7,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import CodeBox from '../../../components/CodeBox.astro';
 
 const goals = [
@@ -63,6 +64,13 @@ print("예측 결과:", prediction)`;
   <Quiz q="테스트 데이터 4개는 언제 쓰나요?" options={['모델을 학습시킬 때 함께 넣는다', '학습이 끝난 뒤, 모델이 처음 보는 데이터로 성능을 확인할 때 쓴다', '쓰지 않고 버린다']} answer={1}>
     테스트 데이터는 모델에게 "처음 보는 문제"예요. 학습에 넣어 버리면 시험 문제를 미리 보여 준 것과 같아요.
   </Quiz>
+  <Short q="데이터가 60줄인 표에서 X와 y를 정한 뒤 train_test_split(X, y, test_size=0.2, random_state=3)으로 나누고 print(len(X_train), len(X_test))를 실행했어요. 출력되는 한 줄을 적어요." answer="48 12" hints={[
+    '<code>test_size=0.2</code>는 전체의 0.2(10개 가운데 2개)를 테스트 데이터로 떼어 둔다는 뜻이에요. <code>random_state</code>는 섞는 방법만 정해요.',
+    '테스트 데이터의 수는 60 × 0.2로 구하고, 학습 데이터는 그 나머지예요.',
+    '<code>print</code> 안에 적힌 차례대로 나와요. <code>len(X_train)</code>이 먼저, <code>len(X_test)</code>가 나중이에요.',
+  ]}>
+    <p slot="explain">테스트 데이터가 60 × 0.2 = 12개, 학습 데이터가 나머지 48개라서 <code>48 12</code>가 출력돼요. 차례를 뒤집어 12 48이라고 하거나, 0.2를 20개로 읽어 40 20이라고 하기 쉬워요. <code>random_state</code>를 바꾸면 어떤 줄이 어느 쪽에 들어가는지가 달라질 뿐 개수는 그대로예요.</p>
+  </Short>
 
   <h2 id="fit">3. 모델을 만들고, 학습시키고, 평가하기</h2>
   <CodeBox title="3. 모델을 만들고, 학습시키고, 평가하기" code={c3} />
@@ -95,6 +103,13 @@ print("예측 결과:", prediction)`;
   <Quiz q="이 모델의 점수가 0.96으로 높게 나왔어요. 이 모델을 내년 한 해의 대여 수 계획에 그대로 써도 될까요?" options={['점수가 높으니 그대로 써도 된다', '비 오는 날, 주말, 겨울처럼 학습 데이터에 없던 상황에서는 맞지 않을 수 있어, 데이터를 더 모아 확인해야 한다', '점수가 1이 아니라서 쓸 수 없다']} answer={1}>
     점수는 "가지고 있는 테스트 데이터에서 잘 맞았다"는 뜻일 뿐이에요. 모델이 쓰일 상황을 학습 데이터가 고루 담고 있는지를 사람이 따져야 해요.
   </Quiz>
+  <Short q="다른 대여소의 데이터로 학습시킨 모델에서 print(model.coef_, model.intercept_)가 [12.5] 40.0을 출력했어요. 기온을 정수로만 넣는다면, 이 모델의 예측값이 처음으로 300대 이상이 되는 기온은 몇 ℃일까요? 수만 적어요." answer="21" hints={[
+    '<code>coef_</code>는 기울기, <code>intercept_</code>는 절편이에요. 예측값 = 12.5 × 기온 + 40이에요.',
+    '300 가운데 40은 절편이 이미 채워요. 나머지 260을 12.5 × 기온이 채워야 하는데, 260 ÷ 12.5는 정수로 떨어지지 않아요.',
+    '기온에 20을 넣으면 예측값은 290대예요. 기온이 1℃ 오를 때마다 예측값은 12.5대씩 늘어요.',
+  ]}>
+    <p slot="explain">12.5 × 20 + 40 = 290, 12.5 × 21 + 40 = 302.5라서 21℃예요. 절편을 빼지 않고 300 ÷ 12.5 = 24라고 하거나, 260 ÷ 12.5 = 20.8을 버림해 20이라고 하기 쉬워요. <code>model.predict()</code>가 하는 계산이 바로 이 식에 값을 넣는 일이에요.</p>
+  </Short>
 
   <h2 id="challenge">도전 문제</h2>
   <Memo id="d25p2-challenge" label="도전 1 (교과서 149쪽). 교과서는 광고 매체(TV, 라디오, 신문)별 광고비로 매출을 예측해요. 입력 변수가 여러 개일 때는 X = df[['TV', 'Radio']]처럼 열 이름을 더 적어요. 우리 데이터에 '습도' 열을 지어내어 더하고(값 16개), 입력 변수를 기온과 습도 두 개로 하는 모델을 만들어 점수를 견줘 보세요." rows={8} />

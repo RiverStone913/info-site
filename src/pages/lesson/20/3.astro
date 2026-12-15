@@ -6,10 +6,25 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
 
+const shortMerge = String.raw`class 통계정보:
+  def __init__(self, 변량):
+    self.변량 = 변량
+    self.개수 = len(변량)
+    self.총합 = 0
+    for i in range(self.개수):
+      self.총합 = self.총합 + 변량[i]
+  def 평균(self):
+    return self.총합 / self.개수
+가 = 통계정보([10, 20, 30])
+나 = 통계정보([1, 9])
+가.총합 = 가.총합 + 나.총합
+가.개수 = 가.개수 + 나.개수
+print(가.평균())`;
 const goals = [
   '만든 기능을 클래스의 함수로 묶어, 여러 데이터에 다시 쓸 수 있는 프로그램으로 만들 수 있다.',
   '데이터를 바꾸어 프로그램을 시험하고 잘못된 곳을 찾아 고칠 수 있다.',
@@ -66,6 +81,14 @@ f.close()`;
   <Quiz q="클래스 안의 함수 분산()에서 평균을 구해 쓰려면 어떻게 써야 할까요?" options={['평균()', 'self.평균()', '통계정보.평균']} answer={1}>
     같은 인스턴스의 다른 함수를 부를 때도 <code>self.</code>을 붙여요. 교과서의 프로그램에서 표준편차()가 <code>self.분산()</code>을 부르는 것과 같아요.
   </Quiz>
+  <Short q="아래 프로그램에서 마지막 줄이 출력하는 값은 얼마일까요? 수만 적어요." answer="14|14.0" hints={[
+    '<code>평균()</code>은 리스트를 다시 세지 않아요. 그때 <code>self.총합</code>과 <code>self.개수</code>에 들어 있는 값으로 계산해요.',
+    '만든 직후 <code>가</code>의 총합은 60, 개수는 3이고 <code>나</code>의 총합은 10, 개수는 2예요.',
+    '두 줄을 실행하면 <code>가</code>의 총합은 70, 개수는 5가 돼요. 총합을 개수로 나눠요.',
+  ]}>
+    <pre class="codebox">{shortMerge}</pre>
+    <p slot="explain">70 / 5 = 14.0이에요. 두 평균 20과 5의 평균인 12.5가 아니에요. 개수가 다른 두 묶음을 합칠 때는 총합과 개수를 따로 더해야 해요. 가.변량은 그대로인데 평균이 바뀐 것은 평균()이 속성 총합과 개수만 쓰기 때문이에요.</p>
+  </Short>
 
   <Activity title="코랩에서 직접: 3단계 만들기" time="약 20분" kind="실습">
     <p>아래의 뼈대에 지난 시간에 만든 코드를 옮겨 넣어요. 옮길 때 바뀌는 것은 두 가지예요. ① 클래스 안이라 <strong>한 단계씩 더 들여 써요</strong>(줄을 골라 Tab). ② 인스턴스가 기억해야 할 변수 앞에 <strong>self.</strong>을 붙여요(<code>변량</code> → <code>self.변량</code>).</p>
@@ -98,6 +121,13 @@ f.close()`;
   <Quiz q="연장.도수분포표(4, 40)에서 오류가 나는 까닭은?" options={['계급의 크기가 너무 커서', '162 // 40 = 4인데 도수 리스트의 번호는 0~3뿐이라서', '파일을 다시 읽지 않아서']} answer={1}>
     4주 치에서는 가장 큰 값이 158이라 (4, 40)으로도 됐어요. 데이터가 바뀌자 숨어 있던 문제가 드러났어요. 그래서 여러 데이터로 시험해야 해요.
   </Quiz>
+  <Short q="다른 전시의 파일은 가장 큰 변량이 240이에요. 계급의 크기를 30으로 할 때, 도수분포표()가 오류 없이 실행되려면 계급의 개수는 적어도 몇이어야 할까요? 수만 적어요." answer="9" hints={[
+    '가장 큰 변량이 들어갈 계급의 번호를 <code>변량 // 계급의_크기</code>로 구해요.',
+    '<code>240 // 30</code>은 8이에요. 도수 리스트에 8번 자리가 있어야 해요.',
+    '리스트의 번호는 0부터 세요. 8번 자리까지 있으려면 자리가 모두 몇 개여야 하는지 세요.',
+  ]}>
+    <p slot="explain">240 // 30 = 8이라 0번부터 8번까지 9개가 있어야 해요. 240 ÷ 30 = 8이라서 8개면 된다고 하기 쉬운데, 8개면 번호가 7까지라 IndexError가 나요. 가장 큰 값이 239였다면 8개로 됐어요.</p>
+  </Short>
 
   <h2 id="share">평가하고 나누기</h2>
   <Activity title="짝의 프로그램 평가하기" time="약 10분" kind="활동">

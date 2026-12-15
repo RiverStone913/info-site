@@ -6,6 +6,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import Reveal from '../../../components/Reveal.astro';
 import CompressSim from '../../../components/CompressSim.astro';
 import PixelRleSim from '../../../components/PixelRleSim.astro';
@@ -71,6 +72,13 @@ const goals = [
   <Quiz q="압축률이 0.5라면 무슨 뜻일까요?" options={['크기가 절반으로 줄었다', '크기가 그대로다', '크기가 2배로 늘었다']} answer={2}>
     원본 ÷ 압축된 것 = 0.5이면, 압축된 것이 원본의 2배예요. 압축을 했는데 오히려 커진 거예요. 이런 일이 실제로 일어나요. 바로 아래에서 확인해 봐요.
   </Quiz>
+  <Short q="어떤 데이터를 방법 1로 압축했더니 (R,9)(G,2)(R,6)(B,7)이 됐어요. 이 압축의 압축률은 얼마일까요? 수만 적어요." answer="3" hints={[
+    '압축률 = 원본 데이터의 크기 ÷ 압축된 데이터의 크기예요. 원본은 주어지지 않았으니 괄호에서 거꾸로 알아내요.',
+    '원본의 개수는 반복 횟수를 모두 더한 값이에요: 9 + 2 + 6 + 7. 압축된 데이터는 괄호 하나를 2개로 세요.',
+    '원본은 24개, 압축된 데이터는 괄호 4개 × 2예요. 앞의 것을 뒤의 것으로 나눠요.',
+  ]}>
+    <p slot="explain">원본은 9 + 2 + 6 + 7 = 24개, 압축된 데이터는 괄호 4개라서 8개이니 24 ÷ 8 = 3이에요. 괄호 하나를 1개로 세어 6이라고 하거나, 거꾸로 나누어 1보다 작은 값을 내기 쉬워요.</p>
+  </Short>
 
   <h2 id="sim">직접 바꿔 보기</h2>
   <CompressSim id="d06p1" />
@@ -110,6 +118,13 @@ const goals = [
   <Quiz q="ABCABCABCABC(12개)를 방법 2로 압축하면 데이터는 몇 개가 될까요?" options={['4개', '5개', '6개', '8개']} answer={1}>
     ABC는 그대로 쓰고, 나머지 9자리는 3칸 앞에서부터와 같으므로 ABC(3,9)예요. 문자 3개와 괄호 1개(2개)로 5개, 압축률은 12 ÷ 5 = 2.4예요.
   </Quiz>
+  <Short q="방법 2로 압축한 XY(2,5)Z(4,6)을 원본으로 되돌리면, 원본에 Y는 모두 몇 개 들어 있을까요? 수만 적어요." answer="5|5개|다섯" hints={[
+    '괄호 밖의 글자는 그대로 쓰고, (상대적 위치, 길이)는 그만큼 앞에서부터 한 글자씩 가져와요. 방금 쓴 글자도 이어서 읽어요.',
+    '<code>XY(2,5)</code>까지 되돌리면 <code>XYXYXYX</code>예요. 그 뒤에 Z를 그대로 써요.',
+    '<code>XYXYXYXZ</code>에서 4칸 앞은 X예요. 거기서부터 6자리를 가져오면 <code>XYXZXY</code>가 붙어요. 이제 Y를 세요.',
+  ]}>
+    <p slot="explain">원본은 XYXYXYXZXYXZXY(14개)이고 Y는 5개예요. (4,6)이 가져오는 6자리 안에 Z가 끼어 있어서, X와 Y가 번갈아 나온다고 보고 7이라고 하면 틀려요. 가져오는 길이(6)가 상대적 위치(4)보다 길어 방금 쓴 X, Y까지 다시 읽어요.</p>
+  </Short>
 
   <h2 id="challenge">도전 문제</h2>
   <p>기본을 마쳤다면 풀어 봐요. 시뮬레이션으로 확인해도 좋지만, 먼저 까닭을 생각해요.</p>

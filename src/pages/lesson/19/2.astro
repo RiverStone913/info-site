@@ -7,9 +7,38 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
 
+const shortRect = String.raw`class 사각형:
+  def __init__(self, 가로, 세로):
+    self.가로 = 가로
+    self.세로 = 세로
+  def 넓이(self):
+    return self.가로 * self.세로
+가 = 사각형(3, 4)
+나 = 사각형(가.세로, 가.가로 + 2)
+가.가로 = 10
+print(가.넓이() + 나.넓이())`;
+const shortThrow = String.raw`class 선수:
+  def __init__(self, 이름):
+    self.이름 = 이름
+    self.최고 = 0
+    self.횟수 = 0
+  def 던지기(self, 점수):
+    self.횟수 = self.횟수 + 1
+    if 점수 > self.최고:
+      self.최고 = 점수
+가 = 선수("하늘")
+나 = 선수("바다")
+기록 = [7, 3, 9, 5, 8]
+for i in range(5):
+  if i % 2 == 0:
+    가.던지기(기록[i])
+  else:
+    나.던지기(기록[i])
+print(가.최고, 나.최고, 나.횟수)`;
 const goals = [
   '__init__()으로 인스턴스를 만들 때 속성의 처음 값을 정할 수 있다.',
   '인스턴스마다 속성의 값이 따로 바뀌는 프로그램의 실행 결과를 예상할 수 있다.',
@@ -37,6 +66,14 @@ const goals = [
   <Quiz q='__init__(self, 색상, 속력)으로 정의한 클래스에서 자전거3 = 자전거("초록색") 처럼 값을 하나만 넣으면?' options={['속력이 0으로 정해진다', '속력이 없다는 TypeError가 난다', '색상과 속력이 모두 "초록색"이 된다']} answer={1}>
     받기로 한 값의 수가 맞지 않으면 <code>TypeError: … missing 1 required positional argument: '속력'</code>이 나요. 오류 메시지에 빠진 매개 변수의 이름이 나와요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 클래스 안의 함수도 return으로 값을 돌려줄 수 있어요." answer="60" hints={[
+    '괄호 안의 값은 <code>self</code> 다음의 매개 변수에 차례대로 들어가요. <code>나</code>를 만드는 줄에서 가로와 세로에 무엇이 들어가는지 먼저 구해요.',
+    '<code>나</code>의 가로는 4, 세로는 3 + 2예요. 그 값은 만들 때 한 번 정해지고, 뒤에서 <code>가.가로</code>를 바꿔도 <code>나</code>는 달라지지 않아요.',
+    '마지막 줄에서 <code>가</code>는 가로 10, 세로 4이고 <code>나</code>는 가로 4, 세로 5예요. 두 넓이를 더해요.',
+  ]}>
+    <pre class="codebox">{shortRect}</pre>
+    <p slot="explain">가의 넓이는 10 × 4 = 40, 나의 넓이는 4 × 5 = 20이라 60이에요. 가.가로를 바꿀 때 나의 세로도 12로 따라 바뀐다고 보면 88이 되는데, 나에게는 만들 때 계산된 값 5가 저장돼 있어요.</p>
+  </Short>
 
   <h2 id="cust">인스턴스마다 따로 쌓이는 값</h2>
   <p>가게의 고객마다 적립금을 관리하는 프로그램이에요. 물건값의 5%가 적립돼요.</p>
@@ -58,6 +95,14 @@ const goals = [
   <Quiz q='class 계수기: 에 __init__(self, 시작)이 self.값 = 시작 을, 세기(self, 양)이 self.값 = self.값 + 양 을 해요. a = 계수기(10), b = 계수기(3), a.세기(4), b.세기(a.값), a.세기(b.값) 을 차례로 실행한 뒤 print(a.값, b.값)의 출력은?' options={['14 17', '31 17', '31 7', '17 17']} answer={1}>
     a는 10 + 4 = 14, b는 3 + 14 = 17, 다시 a는 14 + 17 = 31이에요. 인스턴스마다 값을 따로 적어 가며 따라가요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 출력되는 한 줄을 그대로 적어요." answer="9 5 2" hints={[
+    '<code>i % 2 == 0</code>이면 <code>가</code>가, 아니면 <code>나</code>가 던져요. 기록의 0, 2, 4번은 <code>가</code>의 것, 1, 3번은 <code>나</code>의 것이에요.',
+    '<code>던지기</code>는 점수를 더하지 않아요. 지금의 <code>최고</code>보다 클 때만 <code>최고</code>를 그 점수로 바꿔요.',
+    '<code>가</code>는 7, 9, 8을, <code>나</code>는 3, 5를 던졌어요. 저마다 가장 큰 값과, <code>나</code>가 던진 횟수를 차례로 적어요.',
+  ]}>
+    <pre class="codebox">{shortThrow}</pre>
+    <p slot="explain">가의 최고는 9, 나의 최고는 5, 나는 두 번 던졌으니 9 5 2예요. 점수를 모두 더해 24 8 2라고 하거나, 횟수를 다섯 번 모두로 세기 쉬워요. 최고와 횟수는 인스턴스마다 따로 바뀌어요.</p>
+  </Short>
 
   <h2 id="prog">프로그램 만들기: 반려동물 키우기</h2>
   <p>반려동물을 키우는 게임을 만들어요. 필요한 것은 이래요.</p>

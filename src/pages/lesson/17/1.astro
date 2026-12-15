@@ -7,8 +7,18 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const idxInIdx = String.raw`a = [2, 5, 3, 0]
+print(a[a[0]] * 10 + a[a[3]])`;
+
+const lastIdx = String.raw`m = [[5, 1, 8],
+     [2, 9, 4],
+     [7, 3, 6],
+     [10, 12, 11]]
+print(m[len(m) - 1][0] + m[1][len(m[0]) - 1])`;
 
 const goals = [
   '1차원 데이터와 2차원 데이터의 차이를 설명하고 생활 속의 예를 들 수 있다.',
@@ -52,6 +62,14 @@ const goals = [
   <Quiz q="같은 c에서 c[2]는 무엇일까요?" options={['9', '3', '[9, 10, 11, 12]', '오류가 난다']} answer={2}>
     대괄호를 한 번만 쓰면 그 행 전체(1차원 리스트)가 나와요. <code>c[2][1]</code>은 "c[2]라는 리스트의 1번째"라는 뜻이에요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요?" answer="32" hints={[
+    '대괄호 안에 또 대괄호가 있으면 안쪽부터 계산해요. 안쪽에서 꺼낸 값이 바깥의 번호가 돼요.',
+    '<code>a[0]</code>은 2라서 <code>a[a[0]]</code>은 <code>a[2]</code>예요. <code>a[3]</code>은 0이라 <code>a[a[3]]</code>은 <code>a[0]</code>이에요.',
+    '<code>a[2]</code> × 10 + <code>a[0]</code>을 계산해요. 번호는 0부터 세요.',
+  ]}>
+    <pre class="codebox">{idxInIdx}</pre>
+    <p slot="explain"><code>a[2]</code>는 3, <code>a[0]</code>은 2라서 3 × 10 + 2 = 32예요. 안쪽에서 꺼낸 값을 번호로 한 번 더 쓰지 않고 <code>a[0]</code> × 10 + <code>a[3]</code> = 20이라고 하기 쉬워요.</p>
+  </Short>
 
   <h2 id="table">표를 2차원 리스트로</h2>
   <p>사람은 1부터 세고 리스트는 0부터 세요. 그래서 "2반 3번"을 찾을 때는 1씩 빼서 <code>[1][2]</code>로 꺼내요.</p>
@@ -63,6 +81,14 @@ const goals = [
   <h2 id="error">범위를 벗어나면</h2>
   <TraceSim id="d17p1-err" t={traces.t17_err} title="한 줄씩 실행해 보기: 오류가 나는 코드" />
   <p><code>IndexError: list index out of range</code>는 "리스트에 없는 번호를 가리켰다"는 뜻이에요. 값이 3개인 리스트의 번호는 0, 1, 2예요. 마지막 번호는 <code>len(리스트) - 1</code>이에요.</p>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요?" answer="14" hints={[
+    '<code>len(m)</code>은 줄(행)의 수, <code>len(m[0])</code>은 첫째 줄에 든 값(열)의 수예요.',
+    '<code>len(m)</code>은 4, <code>len(m[0])</code>은 3이에요. 그래서 더하는 두 값은 <code>m[3][0]</code>과 <code>m[1][2]</code>예요.',
+    '<code>m[3][0]</code>은 넷째 줄의 첫째 값, <code>m[1][2]</code>는 둘째 줄의 셋째 값이에요.',
+  ]}>
+    <pre class="codebox">{lastIdx}</pre>
+    <p slot="explain">마지막 줄의 첫째 값 10과 둘째 줄의 마지막 값 4를 더해 14예요. 두 길이를 뒤바꿔 <code>len(m)</code>을 3, <code>len(m[0])</code>을 4로 보면 <code>m[1][3]</code>이라는 없는 번호를 가리키게 돼요.</p>
+  </Short>
 
   <Activity title="코랩에서 직접: 우리 반 자리표" time="약 12분" kind="실습">
     <ol>

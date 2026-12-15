@@ -6,10 +6,22 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import Checklist from '../../../components/Checklist.astro';
 import { exam } from '../../../data/course.js';
 import { u, periodUrl } from '../../../lib/url.js';
 
+const fanCode = String.raw`온도 = [27, 31, 28, 25, 29, 32, 26, 24]
+환풍기 = 0
+켠횟수 = 0
+for 값 in 온도:
+  if 값 >= 30:
+    환풍기 = 1
+  elif 값 < 26:
+    환풍기 = 0
+  if 환풍기 == 1:
+    켠횟수 = 켠횟수 + 1
+print(켠횟수)`;
 const goals = [
   '한 학기에 배운 다섯 영역의 핵심을 서로 이어 설명할 수 있다.',
   '내가 잘 아는 것과 더 살펴봐야 할 것을 가려 정기시험을 준비할 수 있다.',
@@ -102,6 +114,13 @@ const wrap = [
 Ⅰ:      Ⅱ:      Ⅲ:      Ⅳ:      Ⅴ:
 다시 볼 차례: 1.          2.          3. `} />
   </Activity>
+  <Short q="원본의 크기가 12MB인 사진들을 압축률 4로 손실 압축해 저장하려고 해요. 남은 저장 공간이 48MB라면 압축한 사진을 몇 장까지 담을 수 있을까요? 수만 적어요." answer="16" hints={[
+    '압축률 = 원본 데이터의 크기 ÷ 압축된 데이터의 크기예요.',
+    '압축률이 4라는 것은 압축된 크기가 원본의 4분의 1이라는 뜻이에요. 먼저 압축한 사진 한 장의 크기를 구해요.',
+    '압축한 사진 한 장은 12 ÷ 4 = 3MB예요. 48MB에 3MB짜리가 몇 장 들어가는지 구해요.',
+  ]}>
+    <p slot="explain">압축한 사진 한 장이 12 ÷ 4 = 3MB이니 48 ÷ 3 = 16장이에요. 압축하지 않은 크기로 나눠 4장이라고 하거나, 압축률을 곱해(12 × 4 = 48MB) 1장이라고 하기 쉬워요. 압축률이 클수록 많이 줄어든 거예요.</p>
+  </Short>
 
   <h2 id="exam">{exam.name} 준비</h2>
   <p>{exam.name}은 {exam.type}이고 학기 성적의 {exam.pct}%예요. 한 학기에 배운 다섯 영역이 모두 범위예요. 날짜는 <a href={u('guide/schedule/')}>진도 계획</a>에서 확인해요.</p>
@@ -109,6 +128,14 @@ const wrap = [
   <Callout title="공부하는 법">
     <p>이 과목은 낱말을 외우는 것보다 <strong>직접 해 보는 것</strong>이 훨씬 잘 남아요. 시뮬레이션을 다시 돌리며 "왜 그렇게 되는지"를 말로 해 보고, 코드는 눈으로만 보지 말고 값을 바꿔 결과를 예상해 봐요. 친구에게 설명할 수 있으면 아는 것이에요.</p>
   </Callout>
+  <Short q="온실의 환풍기를 켜고 끄는 프로그램이에요. 1분마다 잰 온도 여덟 개를 차례로 살펴볼 때 무엇이 출력될까요? 실행하기 전에 머리로 따라가 답을 적어요." answer="4" hints={[
+    '환풍기는 온도가 30 이상이면 켜지고(1) 26 미만이면 꺼져요(0). 그 사이의 온도에서는 <code>if</code>와 <code>elif</code> 어느 쪽도 실행되지 않아, 앞에서 정해진 상태가 그대로 남아요.',
+    '아래쪽의 <code>if 환풍기 == 1:</code>은 위의 <code>if</code>와 따로예요. 온도를 하나 살펴볼 때마다, 그때 환풍기가 켜져 있으면 1을 더해요.',
+    '온도를 하나씩 살펴본 뒤의 환풍기 값은 차례로 0, 1, 1, 0, 0, 1, 1, 0이에요.',
+  ]}>
+    <pre class="codebox">{fanCode}</pre>
+    <p slot="explain">환풍기가 켜진 채 지나간 것은 31, 28, 32, 26의 네 번이라 4가 출력돼요. 30 이상인 온도만 세어 2라고 하거나, 26에서 꺼진다고 보아 3이라고 하기 쉬워요. 28과 26은 두 조건 어느 쪽에도 맞지 않아 앞의 상태(켜짐)가 이어져요. 센서의 값으로 액추에이터를 움직이는 사물 인터넷의 판단이 이런 선택 구조예요.</p>
+  </Short>
 
   <h2 id="record">기록 정리</h2>
   <Checklist id="d30p1-wrap" items={wrap} />

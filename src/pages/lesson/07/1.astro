@@ -7,6 +7,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import CipherSim from '../../../components/CipherSim.astro';
 
 const goals = [
@@ -51,6 +52,13 @@ const goals = [
   <Quiz q="알파벳을 5칸 뒤로 미는 치환형 암호로 만든 암호문이 HTIJ 예요. 평문은?" options={['MYNO', 'CODE', 'DOCE', 'BNCD']} answer={1}>
     복호화는 거꾸로 5칸 앞으로 당겨요. H→C, T→O, I→D, J→E.
   </Quiz>
+  <Short q="알파벳을 몇 칸 뒤로 미는 치환형 암호로 평문 DATA를 암호화했더니 ZWPW가 됐어요. 키는 몇 칸일까요? 1부터 25까지의 수로 적어요." answer="22|22칸" hints={[
+    '평문과 암호문의 글자를 하나씩 짝지어요: D→Z, A→W, T→P. 알파벳 26자에 차례로 번호를 붙여 세면 쉬워요.',
+    'A를 뒤로 밀어 W가 되려면 몇 칸인지 세요. Z 다음은 A로 돌아간다는 것도 잊지 않아요.',
+    'A는 1번째, W는 23번째 글자예요. 23 − 1을 계산하고, D(4번째)에서 그만큼 밀면 Z(26번째)가 되는지 확인해요.',
+  ]}>
+    <p slot="explain">A→W는 뒤로 22칸이에요. D에서 22칸을 밀면 Z, T에서 22칸을 밀면 Z를 지나 P가 돼요. 암호문의 글자가 알파벳에서 4칸 앞에 있어 4라고 하기 쉬운데, "앞으로 4칸"은 "뒤로 22칸"과 같아요(4 + 22 = 26).</p>
+  </Short>
 
   <h2 id="safe">이 암호는 안전할까</h2>
   <p>활동 ②에서 짝은 키를 몰라도 암호를 풀었어요. 알파벳을 미는 칸 수는 1부터 25까지, <strong>25가지</strong>뿐이라서 하나씩 다 해 보면 돼요. 사람 손으로도 몇 분, 컴퓨터로는 눈 깜짝할 사이예요.</p>
@@ -76,6 +84,13 @@ D</pre>
   <Quiz q="암호문에 쓰인 글자의 종류와 개수가 평문과 똑같다면 어느 기법일까요?" options={['치환형', '전치형', '알 수 없다']} answer={1}>
     전치형은 자리만 바꾸므로 글자의 종류와 개수가 그대로예요. 이 성질 때문에 암호문을 보고 전치형이라는 것을 짐작할 수 있어요.
   </Quiz>
+  <Short q="평문을 4개씩 끊어 줄을 만들고 세로로 읽는 전치형 암호로 만든 암호문이 PODYNETCHO 예요. 평문을 적어요." answer="PYTHONCODE|PYTHON CODE" hints={[
+    '암호화할 때 만든 표를 거꾸로 되살려요. 10글자를 4개씩 끊으면 줄은 4글자, 4글자, 2글자의 세 줄이에요.',
+    '그래서 세로줄의 길이는 왼쪽부터 3, 3, 2, 2예요. 암호문을 그 길이로 끊으면 <code>POD</code>, <code>YNE</code>, <code>TC</code>, <code>HO</code>예요.',
+    '끊은 네 토막을 왼쪽부터 세로로 세워 놓고 가로로 읽어요. 첫 줄은 네 토막의 첫 글자 P, Y, T, H예요.',
+  ]}>
+    <p slot="explain">세로줄 POD, YNE, TC, HO를 세워 놓고 가로로 읽으면 PYTH / ONCO / DE, 평문은 PYTHONCODE예요. 암호문을 4개씩 끊어 버리면 풀리지 않아요. 마지막 줄이 2글자뿐이라 세로줄의 길이가 3, 3, 2, 2로 서로 다르기 때문이에요.</p>
+  </Short>
 
   <h2 id="challenge">도전 문제</h2>
   <Quiz n="도전 1" q="영어 글에서 가장 자주 쓰이는 글자는 E예요. 치환형 암호문에서 가장 자주 나온 글자가 H였다면, 키는 얼마일 가능성이 클까요?" options={['1칸', '3칸', '5칸', '7칸']} answer={1}>

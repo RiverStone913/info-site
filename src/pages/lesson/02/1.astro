@@ -7,6 +7,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import LinkSim from '../../../components/LinkSim.astro';
 
 const goals = [
@@ -43,6 +44,13 @@ const goals = [
   ]}>
     데이터를 만들거나 받으면 컴퓨팅 시스템, 데이터가 지나는 길이면 전송 매체, 길을 이어 주고 정해 주면 네트워크 장비예요.
   </Classify>
+  <Short q="집의 노트북이 보낸 요청이 위에 적은 차례대로 서버까지 가고, 서버의 응답이 같은 길을 거꾸로 되돌아와요. 요청이 떠나서 응답이 노트북에 닿을 때까지 네트워크 장비를 모두 몇 번 거칠까요? 수만 적어요." answer="6" hints={[
+    '길 위에 있는 다섯 가지를 컴퓨팅 시스템과 네트워크 장비로 먼저 갈라요. 데이터를 만들거나 받는 쪽은 장비로 세지 않아요.',
+    '노트북과 서버는 컴퓨팅 시스템이에요. 가는 길에 거치는 네트워크 장비는 공유기, 라우터, 게이트웨이예요.',
+    '가는 길에 거친 장비의 수를, 되돌아오는 길에도 한 번 더 세요.',
+  ]}>
+    <p slot="explain">가는 길에 공유기, 라우터, 게이트웨이를 3번, 오는 길에 다시 3번 거쳐 6번이에요. 가는 길만 세어 3이라고 하거나, 노트북과 서버까지 넣어 10이라고 하기 쉬워요.</p>
+  </Short>
 
   <h2 id="kinds">유선과 무선</h2>
   <p>전송 매체가 케이블이면 <strong>유선 네트워크</strong>, 전자기파이면 <strong>무선 네트워크</strong>예요.</p>
@@ -59,6 +67,13 @@ const goals = [
       </tbody>
     </table>
   </div>
+  <Short q="위 표에서 와이파이가 닿는 가장 먼 거리는 NFC가 닿는 가장 먼 거리의 몇 배일까요? 수만 적어요." answer="1000|1,000|1000배|천" hints={[
+    '두 거리의 단위가 달라요. 나누기 전에 단위를 하나로 맞춰요.',
+    '1m는 100cm예요. 와이파이의 100m를 cm로 바꿔요.',
+    '10,000cm ÷ 10cm를 계산해요.',
+  ]}>
+    <p slot="explain">100m는 10,000cm라서 10,000 ÷ 10 = 1,000배예요. 단위를 맞추지 않고 100 ÷ 10 = 10이라고 하기 쉬워요. 통신 거리가 이만큼 다르니 쓰임도 달라요.</p>
+  </Short>
 
   <h2 id="sim">직접 바꿔 보기</h2>
   <LinkSim id="d02p1" />

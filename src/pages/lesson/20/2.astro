@@ -6,9 +6,26 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
 
+const shortFreq = String.raw`변량 = [[30, 75, 12], [50, 99, 49], [25, 74, 0]]
+계급의_크기 = 25
+도수 = [0] * 4
+for i in range(len(변량)):
+  for j in range(len(변량[i])):
+    k = 변량[i][j] // 계급의_크기
+    도수[k] = 도수[k] + 1
+print(도수)`;
+const shortSq = String.raw`변량 = [[1, 5, 6], [8, 10]]
+평균 = 6
+for i in range(len(변량)):
+  제곱합 = 0
+  for j in range(len(변량[i])):
+    편차 = 변량[i][j] - 평균
+    제곱합 = 제곱합 + 편차 * 편차
+print(제곱합)`;
 const goals = [
   '2차원 리스트의 값으로 도수를 세어 도수 분포표를 출력할 수 있다.',
   '평균, 분산, 표준 편차를 구하는 프로그램을 만들 수 있다.',
@@ -31,6 +48,14 @@ const goals = [
   <Quiz q="계급의_크기가 40이고 도수 = [0] * 3 일 때 변량에 130이 있으면?" options={['마지막 계급에 들어간다', 'k = 3이 되어 IndexError가 난다', '무시된다']} answer={1}>
     130 // 40 = 3인데 도수의 번호는 0, 1, 2뿐이에요. 계급의 개수 × 계급의 크기가 가장 큰 변량보다 커야 해요. 프로그램이 어떤 데이터까지 맞게 처리하는지 알아야 해요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 출력되는 리스트를 그대로 적어요." answer="[2, 3, 2, 2]|2 3 2 2" hints={[
+    '변량마다 <code>변량 // 25</code>를 구해요. 그 값이 1을 늘릴 자리의 번호예요.',
+    '25, 50, 75처럼 경계에 걸친 값을 조심해요. <code>25 // 25</code>는 1이고 <code>75 // 25</code>는 3이에요.',
+    '번호를 차례로 구하면 1, 3, 0, 2, 3, 1, 1, 2, 0이에요. 0, 1, 2, 3이 저마다 몇 번 나왔는지 세요.',
+  ]}>
+    <pre class="codebox">{shortFreq}</pre>
+    <p slot="explain">0번 계급에 12와 0, 1번 계급에 30, 49, 25, 2번 계급에 50과 74, 3번 계급에 75와 99가 들어가 [2, 3, 2, 2]예요. 경계의 값 25, 50, 75를 아래 계급에 넣으면 [3, 3, 2, 1]이 되는데, 계급은 "이상 ~ 미만"이에요.</p>
+  </Short>
   <p>도수 분포표는 반복으로 한 줄씩 출력해요. <code>i</code>번째 계급은 <code>i * 계급의_크기</code> 이상 <code>(i + 1) * 계급의_크기</code> 미만이고, 상대도수는 <code>도수[i] / 개수</code>예요.</p>
   <Callout title="소수 자리 맞춰 출력하기">
     <p><code>print("평균: %.2f" % 평균)</code>처럼 쓰면 소수 둘째 자리까지만 보여 줘요. <code>%.2f</code>가 값이 들어갈 자리예요. 교과서의 프로그램도 이 방법을 써요.</p>
@@ -45,6 +70,14 @@ const goals = [
   <Quiz q="분산 ** (1/2) 가 뜻하는 것은?" options={['분산을 2로 나눈 값', '분산의 제곱근', '분산의 제곱']} answer={1}>
     <code>**</code>는 거듭제곱이에요. 2분의 1 제곱은 제곱근이에요. 16 ** (1/2)는 4.0이에요.
   </Quiz>
+  <Short q="편차의 제곱을 모두 더하려던 프로그램인데 한 줄의 자리가 잘못됐어요. 이대로 실행하면 무엇이 출력될까요?" answer="20" hints={[
+    '<code>제곱합 = 0</code>이 바깥 반복의 안에 있어요. 이 줄이 언제, 몇 번 실행되는지 봐요.',
+    '<code>i</code>가 바뀔 때마다 제곱합이 0으로 돌아가요. 그래서 마지막 줄 <code>[8, 10]</code>에서 더한 것만 남아요.',
+    '평균이 6이니 8과 10의 편차는 2와 4예요. 두 편차를 제곱해 더해요.',
+  ]}>
+    <pre class="codebox">{shortSq}</pre>
+    <p slot="explain">0번 줄에서 더한 26은 지워지고 1번 줄의 4 + 16 = 20만 남아요. 바르게 구한 값은 46이에요. 오류 없이 틀린 값이 나오니, 누적하는 변수는 반복의 밖에서 0으로 둬야 해요.</p>
+  </Short>
 
   <h2 id="median">중앙값</h2>
   <p>중앙값은 크기순으로 놓아야 구할 수 있어요. ① 2차원 리스트의 값을 1차원 리스트로 옮기고 ② 정렬한 뒤 ③ 가운데 값을 꺼내요. ①은 "지금 몇 번째 자리에 넣을 차례인가"를 변수 <code>k</code>로 세어 가면 돼요. ②는 지난 시간에 만든 선택 정렬을 그대로 써요.</p>

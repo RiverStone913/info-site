@@ -7,9 +7,20 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import Checklist from '../../../components/Checklist.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const varTrace = String.raw`a = 6
+b = a + 2
+a = a * b
+b = a - b
+print(b)`;
+
+const divReal = String.raw`x = 20
+y = x / 5
+print(y + x % 6)`;
 
 const goals = [
   '코랩에서 파이썬 코드를 쓰고 실행할 수 있다.',
@@ -59,6 +70,14 @@ const ready = [
   ]}>
     숫자로 시작하거나, 띄어쓰기나 밑줄이 아닌 특수 문자가 들어 있으면 쓸 수 없어요.
   </Classify>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 줄마다 a와 b에 든 값을 적어 가며 따라가요." answer="40" hints={[
+    '<code>=</code>의 오른쪽을 먼저 계산하고, 그 결과를 왼쪽 변수에 저장해요. 저장하면 전에 든 값은 없어져요.',
+    '3번 줄을 실행하면 a는 6 × 8로 바뀌어요. 4번 줄은 <strong>바뀐 뒤의</strong> a를 써요.',
+    '4번 줄을 실행할 때 a는 48, b는 8이에요. <code>a - b</code>를 계산해요.',
+  ]}>
+    <pre class="codebox">{varTrace}</pre>
+    <p slot="explain">6 → 8 → 48의 차례로 값이 바뀌고, 마지막에 b는 48 − 8 = 40이에요. 4번 줄에서 처음의 a(6)를 써서 −2라고 하기 쉬워요. 변수에는 언제나 가장 나중에 저장한 값이 들어 있어요.</p>
+  </Short>
 
   <h2 id="type">자료형: 데이터의 종류</h2>
   <p>데이터에는 종류가 있어요. 이것을 <strong>자료형</strong>이라고 해요. 자료형에 따라 할 수 있는 연산이 달라요.</p>
@@ -99,6 +118,14 @@ const ready = [
   <Quiz q="20 // 6 과 20 % 6 의 결과를 차례로 쓰면?" options={['3과 2', '3.33…과 2', '2와 3', '3과 3']} answer={0}>
     20을 6으로 나누면 몫이 3, 나머지가 2예요. <code>//</code>는 몫, <code>%</code>는 나머지예요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 화면에 나오는 그대로 적어요." answer="6.0" hints={[
+    '<code>/</code>의 결과는 나누어떨어져도 정수가 아니라 실수예요.',
+    'y에는 4가 아니라 4.0이 저장돼요. <code>x % 6</code>은 20을 6으로 나눈 나머지예요.',
+    '4.0 + 2를 계산해요. 실수에 정수를 더한 결과는 실수라서 소수점이 붙어 나와요.',
+  ]}>
+    <pre class="codebox">{divReal}</pre>
+    <p slot="explain">20 / 5는 4.0(실수), 20 % 6은 2라서 6.0이 출력돼요. 6이라고 적기 쉬운데, <code>/</code>를 한 번이라도 거치면 값이 실수가 돼요. 정수로 남기려면 <code>//</code>를 써요.</p>
+  </Short>
   <Activity title="코랩에서 직접: 시·분·초로 바꾸기" time="약 10분" kind="실습">
     <p>위의 코드를 코랩에 쓰고 실행한 뒤, 고쳐서 <strong>초를 "시간, 분, 초"로</strong> 바꾸는 프로그램을 만들어요.</p>
     <ol>

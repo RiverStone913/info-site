@@ -409,7 +409,12 @@ $$('[data-order]').forEach((box) => {
 
 /* 빈칸 채우기 */
 // 띄어쓰기, 대소문자, 전각 문자(ＰＷＭ), 앞뒤에 붙은 문장 부호와 괄호는 구분하지 않는다
-const norm = (s) => s.normalize('NFKC').replace(/[\s.,!?~'"`()\[\]·:;]+/g, '').toLowerCase();
+// 다만 수 안의 소수점은 남기고(2.25와 22.5를 가른다), 수와 수 사이의 띄어쓰기·쉼표는 한 칸으로 남긴다(81 4와 814를 가른다).
+const norm = (s) => s.normalize('NFKC').toLowerCase()
+  .replace(/(\d)\s*,\s+(?=\d)|(\d)\s+(?=\d)/g, '$1$2')
+  .replace(/(\d)\.(?=\d)/g, '$1')
+  .replace(/[\s.,!?~'"`()\[\]·:;]+/g, '')
+  .replace(//g, ' ').replace(//g, '.');
 $$('[data-fill]').forEach((box) => {
   const inputs = $$('input[data-answer]', box);
   const fb = box.querySelector('[data-fb]');

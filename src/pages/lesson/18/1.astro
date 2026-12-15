@@ -7,7 +7,6 @@ import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
 import Short from '../../../components/Short.astro';
-import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
 
@@ -87,7 +86,7 @@ const goals = [
     '<code>range(1, 16)</code>의 값 가운데 조건에 맞는 것은 1, 5, 9, 13이에요.',
     '조건에 맞는 값만 <code>합</code>에 더해져요. 1 + 5 + 9 + 13을 계산해요.',
   ]}>
-    <CodeBox title="조건에 맞는 값만 더하기" code={sumIf} />
+    <pre class="codebox">{sumIf}</pre>
     <p slot="explain">1, 5, 9, 13만 더해져 28이에요. 15까지 모두 더한 120이나, 4의 배수(4, 8, 12)를 더한 24와 헷갈리기 쉬워요.</p>
   </Short>
 

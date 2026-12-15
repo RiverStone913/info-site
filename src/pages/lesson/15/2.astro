@@ -6,8 +6,16 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const strCut = String.raw`s = "algorithm"
+print(s[2:5] + s[len(s) - 1] * 2)`;
+
+const convMix = String.raw`a = "8"
+b = 2.9
+print(int(a + a) // int(b) + len(str(b)))`;
 
 const goals = [
   '문자열에서 인덱싱과 슬라이싱으로 글자를 골라내고, 문자열을 이어 붙일 수 있다.',
@@ -39,6 +47,14 @@ const goals = [
   <Quiz q='s = "python"일 때 s[1:4]는?' options={["'pyt'", "'yth'", "'ytho'", "'pyth'"]} answer={1}>
     1번째(y)부터 3번째(h)까지예요. 끝 번호 4는 들어가지 않아요. 번호가 0부터라는 것, 끝 번호는 빠진다는 것 두 가지를 기억해요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 따옴표 없이 글자만 적어요." answer="gormm" hints={[
+    '번호는 0부터 붙어요. <code>s[2:5]</code>는 2번째부터 4번째까지예요.',
+    '<code>len(s)</code>는 9라서 <code>s[len(s) - 1]</code>은 8번째, 곧 맨 끝 글자예요.',
+    '<code>*</code>를 <code>+</code>보다 먼저 해요. 맨 끝 글자를 두 번 되풀이한 것을 <code>s[2:5]</code> 뒤에 이어 붙여요.',
+  ]}>
+    <pre class="codebox">{strCut}</pre>
+    <p slot="explain"><code>s[2:5]</code>는 gor, 맨 끝 글자 m을 두 번 되풀이한 mm을 붙여 gormm이에요. 번호를 1부터 세면 lgo로 시작하게 돼요. 맨 끝 글자의 번호는 길이 9가 아니라 9 − 1 = 8이에요.</p>
+  </Short>
 
   <h2 id="bool">불: 참과 거짓</h2>
   <p>비교 연산의 결과는 <code>True</code>(참)나 <code>False</code>(거짓)예요. 이런 값을 <strong>불(bool)</strong> 자료형이라고 해요. 불끼리는 논리 연산을 해요.</p>
@@ -72,6 +88,14 @@ const goals = [
   <Quiz q="int(3.9)의 결과는?" options={['3', '4', '3.9', '오류가 난다']} answer={0}>
     <code>int()</code>는 반올림하지 않고 소수점 아래를 버려요. 그래서 3이에요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요?" answer="47" hints={[
+    '안쪽 괄호부터 계산해요. a는 문자열이라 <code>a + a</code>는 덧셈이 아니라 이어 붙이기예요.',
+    '<code>int(a + a)</code>는 88이에요. <code>int(b)</code>는 반올림하지 않고 소수점 아래를 버려요.',
+    '<code>str(b)</code>는 글자 세 개(2와 점과 9)로 된 문자열이에요. 88 // 2 + 3을 계산해요.',
+  ]}>
+    <pre class="codebox">{convMix}</pre>
+    <p slot="explain">88 // 2 = 44에 <code>len("2.9")</code> = 3을 더해 47이에요. <code>a + a</code>를 16으로 보면 11, <code>int(2.9)</code>를 3으로 반올림하면 32가 나와요. 같은 기호라도 자료형에 따라 하는 일이 달라요.</p>
+  </Short>
 
   <h2 id="error">오류 메시지 읽기</h2>
   <p>아래 코드는 오류가 나요. 끝까지 실행해 오류 메시지를 읽어 봐요.</p>

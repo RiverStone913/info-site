@@ -7,6 +7,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import UnitSim from '../../../components/UnitSim.astro';
 
 const goals = [
@@ -54,6 +55,13 @@ const goals = [
   <Quiz q="2GB는 몇 MB일까요?" options={['200MB', '1024MB', '2000MB', '2048MB']} answer={3}>
     1GB = 1024MB이므로 2GB = 2048MB예요. 단위가 하나 올라갈 때마다 1000배가 아니라 1024배(2의 10제곱)예요.
   </Quiz>
+  <Short q="영상 한 편의 크기가 128MB예요. 1TB짜리 저장 장치에는 이 영상을 몇 편까지 담을 수 있을까요? 수만 적어요." answer="8192|8,192" hints={[
+    'TB에서 MB까지는 단위를 <strong>두 번</strong> 내려가야 해요(TB → GB → MB).',
+    '1TB = 1024GB = 1024 × 1024MB예요.',
+    '1024 ÷ 128 = 8이에요. 그러면 1024 × 1024 ÷ 128은 8 × 1024와 같아요.',
+  ]}>
+    <p slot="explain">1TB = 1024 × 1024MB이고, 이것을 128로 나누면 8 × 1024 = 8192편이에요. 단위를 한 번만 내려(1TB를 1024MB로 보고) 8편이라고 하거나, 1000배씩으로 계산해 7812편이라고 하기 쉬워요.</p>
+  </Short>
 
   <h2 id="five">빅데이터의 다섯 가지 특징(5V)</h2>
   <div class="table-wrap">
@@ -77,6 +85,13 @@ const goals = [
   ]}>
     양이 많으면 규모, 종류가 여러 가지면 다양성, 빠르게 생기면 속도, 믿을 만한가는 정확성, 쓸모가 있는가는 가치예요.
   </Classify>
+  <Short q="버스 256대가 저마다 1초에 2KB씩 위치 데이터를 보내요. 1분 동안 쌓이는 데이터는 모두 몇 MB일까요? 수만 적어요." answer="30" hints={[
+    '먼저 256대가 1초 동안 보내는 양을 KB로 구해요. 그다음 시간과 단위를 차례로 바꿔요.',
+    '1초에 256 × 2 = 512KB가 쌓여요. 1분은 60초예요.',
+    '1분에 512 × 60KB가 쌓여요. 512KB는 1MB(1024KB)의 절반이라는 점을 써서 MB로 바꿔요.',
+  ]}>
+    <p slot="explain">1초에 512KB, 곧 0.5MB씩 쌓이니 60초면 30MB예요. 단위를 바꾸지 않고 30720이라고 적거나, 1000으로 나누어 버리기 쉬워요. 한 대가 보내는 양은 작아도 여러 대가 쉬지 않고 보내면(속도) 금세 큰 양(규모)이 돼요.</p>
+  </Short>
 
   <h2 id="shape">정형 데이터와 비정형 데이터</h2>
   <p>표처럼 행과 열로 나뉜, 정해진 형식이 있는 데이터가 <strong>정형 데이터</strong>예요. 글, 이미지, 음성, 영상처럼 행과 열로 쉽게 나뉘지 않는 데이터가 <strong>비정형 데이터</strong>예요.</p>

@@ -6,8 +6,27 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const nestIndent = String.raw`n = 0
+for i in range(3):
+  for j in range(2, 6):
+    n = n + 1
+  n = n + 10
+print(n)`;
+
+const seqNoBreak = String.raw`카드 = [8, 15, 4, 15, 23, 4]
+목표 = 15
+번호 = -1
+횟수 = 0
+for i in range(len(카드)):
+  횟수 = 횟수 + 1
+  if 카드[i] == 목표:
+    번호 = i
+    break
+print(번호, 횟수)`;
 
 const goals = [
   '반복 구조 안에 반복 구조를 넣은 프로그램의 실행 차례를 설명할 수 있다.',
@@ -30,6 +49,14 @@ const goals = [
   <Quiz q="for i in range(1, 4): 안에서 x = '' 으로 두고, for j in range(i): 로 x = x + '*' 를 한 뒤 print(x)를 해요. 출력은?" options={['*** / *** / ***', '* / ** / ***', '*** / ** / *', '* / * / *']} answer={1}>
     안쪽 반복의 횟수가 바깥의 i에 따라 1번, 2번, 3번으로 달라져요.
   </Quiz>
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요?" answer="42" hints={[
+    '들여쓰기를 봐요. 4칸 들여 쓴 줄은 안쪽 반복에, 2칸만 들여 쓴 줄은 바깥 반복에만 들어 있어요.',
+    '<code>range(2, 6)</code>은 2, 3, 4, 5의 네 번, <code>range(3)</code>은 세 번이에요.',
+    '바깥이 한 번 돌 때마다 n은 1씩 네 번 늘고, 그 뒤에 10이 한 번 늘어요. 이것을 세 번 되풀이해요.',
+  ]}>
+    <pre class="codebox">{nestIndent}</pre>
+    <p slot="explain">바깥이 한 번 돌 때 4 + 10 = 14가 늘고 세 번 도니 42예요. <code>n = n + 10</code>을 반복 밖으로 보면 22, 안쪽 반복 안으로 보면 132가 나와요. 들여쓰기 2칸의 차이가 답을 바꿔요.</p>
+  </Short>
 
   <h2 id="seq">순차 탐색을 프로그램으로</h2>
   <p>리스트의 값을 앞에서부터 하나씩 살펴보는 것이 순차 탐색이에요. "반복으로 하나씩 꺼내고, 선택으로 견준다"는 틀이에요. 먼저 가장 큰 값을 찾아요.</p>
@@ -42,6 +69,14 @@ const goals = [
   <Quiz q="위 프로그램에서 변수 번호를 처음에 −1로 두는 까닭은?" options={['리스트의 마지막 값을 가리키려고', '리스트의 번호로 나올 수 없는 값을 넣어 두어, 끝까지 못 찾았는지를 알아보려고', '오류를 내려고']} answer={1}>
     찾으면 0 이상의 번호로 바뀌어요. 반복이 끝난 뒤에도 −1이면 없는 값이에요.
   </Quiz>
+  <Short q="아래는 순차 탐색 프로그램에 살펴본 횟수를 세는 줄을 더한 것이에요. 여기에서 9번 줄 break 를 지우고 실행하면 무엇이 출력될까요? 두 수를 차례대로 적어요." answer="3 6" hints={[
+    '<code>break</code>가 없으면 찾은 뒤에도 반복이 끝까지 돌아요.',
+    '15는 번호 1과 번호 3, 두 곳에 있어요. 조건이 참이 될 때마다 <code>번호</code>에 새 값이 저장돼요.',
+    '<code>횟수</code>는 반복이 돈 횟수라서 카드의 수와 같아져요. <code>번호</code>에는 마지막으로 저장한 값이 남아요.',
+  ]}>
+    <pre class="codebox">{seqNoBreak}</pre>
+    <p slot="explain">끝까지 여섯 번을 살펴보고, 번호에는 나중에 만난 15의 번호 3이 남아 3 6이 출력돼요. <code>break</code>가 있으면 처음 만난 곳에서 멈춰 1 2예요. <code>break</code>는 횟수를 줄일 뿐 아니라 "처음 찾은 곳"을 지켜 주기도 해요.</p>
+  </Short>
 
   <h2 id="bin">이진 탐색을 프로그램으로</h2>
   <p>정렬된 리스트에서는 가운데 값과 견주어 절반씩 버릴 수 있어요. 알고리즘 단원에서 손으로 했던 것을 그대로 옮겨요. <code>좌</code>와 <code>우</code>는 아직 살펴볼 범위의 양 끝 번호예요.</p>
