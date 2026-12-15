@@ -24,6 +24,8 @@ jobs:
       SITE_BASE: /info-site/
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # 교사용 "버전 기록" 쪽이 고친 기록 전체를 읽는다(src/lib/versions.js)
       - uses: actions/setup-node@v4
         with:
           node-version: 22
