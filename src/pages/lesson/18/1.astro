@@ -6,8 +6,16 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import Short from '../../../components/Short.astro';
+import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const sumIf = String.raw`합 = 0
+for i in range(1, 16):
+  if i % 4 == 1:
+    합 = 합 + i
+print(합)`;
 
 const goals = [
   'if, elif, else로 여러 갈래의 선택 구조를 만들 수 있다.',
@@ -52,6 +60,13 @@ const goals = [
   <Quiz q="1부터 4까지의 합을 구하는 while 코드(i = 1 → while i <= 4: → 합 = 합 + i → i = i + 1)를 for로 바꿀 때, for를 쓰면 필요 없어지는 줄은?" options={['합 = 합 + i', 'i = 1 과 i = i + 1', '합 = 0']} answer={1}>
     for는 변수에 다음 값을 넣는 일을 스스로 해요. 그래서 "다음 값으로 넘어가는 줄"을 빼먹어 끝나지 않는 일이 없어요.
   </Quiz>
+  <Short q="range(4, 10)이 차례로 내주는 값을 모두 더하면 얼마일까요?" answer="39" hints={[
+    '끝에 적은 값 <code>10</code>은 들어가지 않아요.',
+    '나오는 값은 4부터 9까지 여섯 개예요.',
+    '4 + 5 + 6 + 7 + 8 + 9를 계산해요.',
+  ]}>
+    <p slot="explain">4, 5, 6, 7, 8, 9의 합이라 39예요. 끝 값까지 넣어 49라고 하기 쉬워요.</p>
+  </Short>
 
   <h2 id="nest">반복 안의 선택</h2>
   <p>제어 구조 안에 다른 제어 구조를 넣을 수 있어요(중첩). 반복 안에 선택을 넣으면 "여러 값 가운데 조건에 맞는 것만" 골라 처리할 수 있어요.</p>
@@ -66,6 +81,15 @@ const goals = [
 ② 예상:        → 결과:        (까닭:              )
 ③ 고친 줄:                    → 합: `} />
   </Activity>
+
+  <Short q="아래 프로그램을 실행하면 무엇이 출력될까요? 코랩에서 실행하기 전에 머리로 따라가 답을 적어요." answer="28" hints={[
+    '<code>i % 4 == 1</code>은 "i를 4로 나눈 나머지가 1"이라는 뜻이에요.',
+    '<code>range(1, 16)</code>의 값 가운데 조건에 맞는 것은 1, 5, 9, 13이에요.',
+    '조건에 맞는 값만 <code>합</code>에 더해져요. 1 + 5 + 9 + 13을 계산해요.',
+  ]}>
+    <CodeBox title="조건에 맞는 값만 더하기" code={sumIf} />
+    <p slot="explain">1, 5, 9, 13만 더해져 28이에요. 15까지 모두 더한 120이나, 4의 배수(4, 8, 12)를 더한 24와 헷갈리기 쉬워요.</p>
+  </Short>
 
   <h2 id="prog">프로그램 만들기: 숫자 맞히기</h2>
   <p>몇 번 만에 끝날지 모를 때는 <code>while</code>을 써요. 맞힐 때까지 되풀이하는 놀이예요.</p>

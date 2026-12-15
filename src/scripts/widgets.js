@@ -41,10 +41,10 @@ let sendState = 'idle'; // idle | ok | fail
 let sending = false;
 let flushTimer = 0;
 
-const scored = page ? $$('[data-quiz], [data-classify], [data-order], [data-fill]') : [];
+const scored = page ? $$('[data-quiz], [data-classify], [data-order], [data-fill], [data-short]') : [];
 scored.forEach((w, i) => { w.dataset.qid = `${page}-${i + 1}`; });
 
-const kindOf = (w) => ('quiz' in w.dataset ? '선택' : 'classify' in w.dataset ? '분류' : 'order' in w.dataset ? '순서' : '빈칸');
+const kindOf = (w) => ('quiz' in w.dataset ? '선택' : 'classify' in w.dataset ? '분류' : 'order' in w.dataset ? '순서' : 'short' in w.dataset ? '단답' : '빈칸');
 const labelOf = (w) => (w.querySelector('.widget__q')?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60);
 
 function enqueue(ev) {
@@ -429,6 +429,57 @@ $$('[data-fill]').forEach((box) => {
     inputs.forEach((inp) => { inp.value = ''; delete inp.dataset.state; });
     if (fb) fb.hidden = true;
   });
+});
+
+/* 단답형: 틀린 답을 낼 때마다 힌트가 한 단계씩 열린다(최대 3단계) */
+$$('[data-short]').forEach((box) => {
+  const inp = box.querySelector('input[data-answer]');
+  const fb = box.querySelector('[data-fb]');
+  const hintBox = box.querySelector('[data-hints]');
+  const hints = $$('[data-hint]', box);
+  const explain = box.querySelector('[data-explain]');
+  const answers = inp.dataset.answer.split('|').map(norm);
+  const wrong = new Set(); // 이번에 낸 오답(같은 오답을 되풀이해 힌트를 여는 것을 막는다)
+  let open = 0;
+  const showHints = () => {
+    hints.forEach((h, i) => { h.hidden = i >= open; });
+    if (hintBox) hintBox.hidden = open === 0;
+  };
+  const say = (ok, text) => { fb.textContent = text; fb.dataset.state = ok ? 'ok' : 'no'; fb.hidden = false; };
+  const btn = box.querySelector('[data-check]');
+  // 맞힌 뒤에는 답 칸을 잠근다(힌트와 해설은 그대로 보인다).
+  const solved = () => { inp.dataset.state = 'ok'; inp.readOnly = true; btn.disabled = true; if (explain) explain.hidden = false; };
+  // 앞서 푼 기록이 있으면 그때까지 열린 힌트를 다시 연다(틀린 횟수만큼).
+  const p = prog[box.dataset.qid];
+  if (p) {
+    open = Math.min(hints.length, p.ok ? p.tries - 1 : p.tries);
+    showHints();
+    if (p.ok) { solved(); say(true, '앞서 맞힌 문제예요.'); }
+  }
+  const check = () => {
+    if (btn.disabled) return;
+    const v = norm(inp.value);
+    if (!v) { delete inp.dataset.state; say(false, '답을 적고 확인을 눌러요.'); return; }
+    if (answers.includes(v)) {
+      solved();
+      say(true, open === 0 ? '맞았어요. 힌트 없이 풀었어요.' : `맞았어요. (힌트 ${open}개를 보고 풀었어요.)`);
+      record(box, true);
+      return;
+    }
+    inp.dataset.state = 'no';
+    if (wrong.has(v)) { say(false, '앞에서 낸 답과 같아요. 다른 답을 적어 보세요.'); return; }
+    wrong.add(v);
+    if (open < hints.length) {
+      open += 1;
+      showHints();
+      say(false, `아직 아니에요. 힌트 ${open}번을 열었어요.${open === hints.length ? ' 마지막 힌트예요.' : ''}`);
+    } else {
+      say(false, hints.length ? '아직 아니에요. 힌트를 다시 읽고 한 번 더 생각해 봐요.' : '아직 아니에요. 다시 생각해 봐요.');
+    }
+    record(box, false);
+  };
+  btn.addEventListener('click', check);
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } });
 });
 
 /* 체크리스트 (이 기기에 저장) */

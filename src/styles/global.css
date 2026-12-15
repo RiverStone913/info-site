@@ -466,6 +466,15 @@ pre.codebox { margin: 10px 0; padding: 10px 14px; background: var(--code-bg); co
 .code-flag { display: inline-block; margin: 0 0 0 10px; background: #7a3b12; color: #ffe3c7; border-radius: 6px; padding: 2px 8px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }
 p.code-flag { margin: 10px 0 -4px; }
 .code-closed[hidden], .code-flag[hidden] { display: none; }
+/* 단답형 문제와 단계별 힌트 */
+.short__body { margin: 0 0 10px; }
+.short__row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.short__input { width: 12em; min-height: 40px; text-align: left; font-family: var(--mono); }
+.short .btn:disabled { opacity: 0.45; cursor: default; }
+.short__hints { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.short__hints li { margin: 0; padding: 8px 14px; background: var(--orange-soft); border-left: 4px solid var(--orange); border-radius: 8px; font-size: 0.94rem; line-height: 1.6; }
+.short__hints li[hidden], .short__hints[hidden] { display: none; }
+.short__hints b { display: inline-block; margin-right: 10px; font-size: 0.8rem; color: var(--orange-deep); white-space: nowrap; }
 /* 교사용: 버전 기록 */
 .ver-now { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
 .ver-now p { flex: 1 1 11em; margin: 0; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
