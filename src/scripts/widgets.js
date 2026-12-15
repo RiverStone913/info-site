@@ -413,16 +413,51 @@ const norm = (s) => s.normalize('NFKC').replace(/[\s.,!?~'"`()\[\]·:;]+/g, '').
 $$('[data-fill]').forEach((box) => {
   const inputs = $$('input[data-answer]', box);
   const fb = box.querySelector('[data-fb]');
+  // 빈칸마다의 힌트(Blank.astro 의 data-hints). 틀린 답을 적어 확인할 때마다 그 빈칸의 힌트가 한 단계씩 열린다.
+  // 빈칸으로 두거나 같은 오답을 다시 내면 열리지 않는다. 열린 단계는 이 기기에 적어 두어 새로 고쳐도 남는다.
+  const hintsOf = inputs.map((inp) => { try { return JSON.parse(inp.dataset.hints || '[]'); } catch { return []; } });
+  const wrong = inputs.map(() => new Set());
+  const hintKey = () => (who && box.dataset.qid ? `hint:${who.sid}:${box.dataset.qid}` : '');
+  let level = inputs.map(() => 0);
+  if (hintKey()) {
+    const saved = store.json(hintKey(), []);
+    level = level.map((_, i) => Math.max(0, Math.min(hintsOf[i].length, Number(saved[i]) || 0)));
+  }
+  let list = null;
+  const showHints = () => {
+    if (!list) {
+      if (!level.some((n) => n > 0)) return;
+      list = document.createElement('ul');
+      list.className = 'short__hints';
+      list.setAttribute('aria-live', 'polite');
+      (fb || box.lastElementChild).after(list);
+    }
+    list.replaceChildren(...inputs.flatMap((inp, i) => hintsOf[i].slice(0, level[i]).map((text, k) => {
+      const li = document.createElement('li'), b = document.createElement('b');
+      b.textContent = `${inp.getAttribute('aria-label') || `${i + 1}번째 빈칸`} · 힌트 ${k + 1}`;
+      li.append(b, text);
+      return li;
+    })));
+  };
+  showHints();
   box.querySelector('[data-check]')?.addEventListener('click', () => {
-    let right = 0;
-    inputs.forEach((inp) => {
+    let right = 0, opened = 0;
+    inputs.forEach((inp, i) => {
       const answers = inp.dataset.answer.split('|').map(norm);
-      const ok = answers.includes(norm(inp.value));
+      const v = norm(inp.value);
+      const ok = answers.includes(v);
       inp.dataset.state = ok ? 'ok' : 'no';
-      if (ok) right += 1;
+      if (ok) { right += 1; return; }
+      if (!v || wrong[i].has(v)) return;
+      wrong[i].add(v);
+      if (level[i] < hintsOf[i].length) { level[i] += 1; opened += 1; }
     });
     const all = right === inputs.length;
-    setFb(fb, all, '모두 맞았어요.', `${inputs.length}칸 중 ${right}칸 맞았어요.`);
+    setFb(fb, all, '모두 맞았어요.', `${inputs.length}칸 중 ${right}칸 맞았어요.${opened ? ` 틀린 칸의 힌트를 ${opened}개 열었어요.` : ''}`);
+    if (opened) {
+      if (hintKey()) store.set(hintKey(), JSON.stringify(level));
+      showHints();
+    }
     record(box, all, right, inputs.length);
   });
   box.querySelector('[data-reset]')?.addEventListener('click', () => {
