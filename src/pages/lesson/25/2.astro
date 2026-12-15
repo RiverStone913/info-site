@@ -7,6 +7,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
 
 const goals = [
   '파이썬 라이브러리로 회귀 모델을 만들고 학습시킬 수 있다.',
@@ -51,24 +52,24 @@ print("예측 결과:", prediction)`;
 
   <h2 id="data">1. 데이터 준비하기</h2>
   <p>자전거 대여소의 16일 치 기록(가상 데이터)이에요. 코랩에서 새 노트를 만들고 칸마다 하나씩 쓰고 실행해요.</p>
-  <pre class="codebox">{c1}</pre>
+  <CodeBox title="1. 데이터 준비하기" code={c1} />
   <Quiz q="이 문제에서 입력 변수와 출력 변수(정답)는 저마다 무엇일까요?" options={['입력: 대여 수, 출력: 기온', '입력: 기온, 출력: 대여 수', '입력과 출력 모두 기온']} answer={1}>
     알고 있는 것(기온)을 넣어 알고 싶은 것(대여 수)을 얻어요. 출력 변수가 학습할 때의 정답(레이블)이에요.
   </Quiz>
 
   <h2 id="split">2. 나누기</h2>
-  <pre class="codebox">{c2}</pre>
+  <CodeBox title="2. 나누기" code={c2} />
   <p>16개가 학습 데이터 12개와 테스트 데이터 4개로 나뉘어요. <code>random_state=1</code>은 "섞는 방법을 1번으로 정한다"는 뜻이에요. 같은 수를 쓰면 누가 실행해도 똑같이 나뉘어요.</p>
   <Quiz q="테스트 데이터 4개는 언제 쓰나요?" options={['모델을 학습시킬 때 함께 넣는다', '학습이 끝난 뒤, 모델이 처음 보는 데이터로 성능을 확인할 때 쓴다', '쓰지 않고 버린다']} answer={1}>
     테스트 데이터는 모델에게 "처음 보는 문제"예요. 학습에 넣어 버리면 시험 문제를 미리 보여 준 것과 같아요.
   </Quiz>
 
   <h2 id="fit">3. 모델을 만들고, 학습시키고, 평가하기</h2>
-  <pre class="codebox">{c3}</pre>
+  <CodeBox title="3. 모델을 만들고, 학습시키고, 평가하기" code={c3} />
   <p><code>model.fit()</code>이 지난 시간의 "학습하기" 단추예요. <code>model.score()</code>는 테스트 데이터의 정답과 모델의 예측을 견주어 점수를 내요. 1에 가까울수록 잘 맞는 것이에요.</p>
 
   <h2 id="predict">4. 예측하기</h2>
-  <pre class="codebox">{c4}</pre>
+  <CodeBox title="4. 예측하기" code={c4} />
   <Activity title="코랩에서 직접: 회귀 모델 만들기" time="약 25분" kind="실습">
     <ol>
       <li>위의 네 칸을 차례로 쓰고 실행해요. 기울기, 절편, 점수, 20℃의 예측값을 적어요.</li>

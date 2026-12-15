@@ -7,6 +7,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import StatSim from '../../../components/StatSim.astro';
 import traces from '../../../data/traces.json';
@@ -112,7 +113,7 @@ f.close()`;
       <li>맞게 읽었는지 확인해요: <code>print(len(변량), len(변량[0]))</code>은 <code>4 7</code>, <code>print(변량[2][6])</code>은 <code>158</code>이 나와야 해요.</li>
       <li><strong>더하기</strong>: 읽으면서 <code>개수</code>와 <code>총합</code>도 함께 구해요. 28과 1954가 나오면 맞아요.</li>
     </ol>
-    <pre class="codebox">{prep}</pre>
+    <CodeBox title="준비 코드: 방문객.txt 만들기" code={prep} />
     <Memo id="d20p1-prog" label="코드와 확인한 결과, 만난 오류를 적어요." rows={10} placeholder={`② 코드:
 
 

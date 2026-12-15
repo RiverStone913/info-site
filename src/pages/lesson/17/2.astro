@@ -6,8 +6,15 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
+
+const workout = String.raw`운동 = [[10, 9, 7, 5],
+        [11, 9, 8, 4],
+        [12, 10, 9, 6],
+        [12, 11, 8, 7],
+        [13, 12, 10, 8]]`;
 
 const goals = [
   '3차원 데이터가 무엇인지 설명하고, 3차원 리스트에서 면·행·열로 값을 꺼낼 수 있다.',
@@ -52,11 +59,7 @@ const goals = [
   <h2 id="prog">프로그램 만들기: 운동 기록</h2>
   <Activity title="코랩에서 직접: 운동 기록 프로그램" time="약 18분" kind="실습">
     <p>세마가 닷새 동안 날마다 4세트씩 한 팔굽혀펴기 횟수예요(가상 데이터).</p>
-    <pre class="codebox">운동 = [[10, 9, 7, 5],
-        [11, 9, 8, 4],
-        [12, 10, 9, 6],
-        [12, 11, 8, 7],
-        [13, 12, 10, 8]]</pre>
+    <CodeBox title="운동 기록 데이터" code={workout} />
     <ol>
       <li><strong>설계</strong>: 입력(무엇을 받는가), 처리, 출력을 먼저 적어요.</li>
       <li><strong>기본</strong>: 날짜(1~5)와 세트(1~4)를 입력받아 <code>3일차 2세트에는 10회 했습니다.</code>처럼 출력해요.</li>

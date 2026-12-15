@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import Callout from '../../components/Callout.astro';
+import CodeSwitch from '../../components/CodeSwitch.astro';
+import { days } from '../../data/course.js';
+import { codes, codesOf } from '../../lib/codes.js';
+import { u, pad } from '../../lib/url.js';
+
+// day = 소단원의 차례 번호 (course.js 머리말 참고)
+const withCode = days.filter((d) => d.ready && codesOf(d.n).length > 0);
+const first = withCode[0];
+---
+<Base title="교사용 · 예제 코드 공개" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '예제 코드 공개' }]}>
+  <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
+  <h1>예제 코드 공개</h1>
+  <p class="lead">수업 쪽의 예제 코드 {codes.length}개를 하나씩 학생 화면에 보일지 숨길지 골라요. 처음에는 모두 보여요.</p>
+  <Callout type="teacher" title="쓰는 법">
+    <ul>
+      <li>교사용 열쇠를 넣고 코드 옆의 <strong>숨기기 / 보이기</strong>를 누르면 바로 저장돼요. 학생이 열어 둔 화면에도 <strong>30초 안에</strong> 반영돼요(새로 고치지 않아도 돼요).</li>
+      <li>대상은 두 가지예요. <strong>한 줄씩 실행</strong>(한 줄씩 실행해 보기 시뮬레이션)과 <strong>코랩 코드</strong>(코랩에 옮겨 쓸 코드 상자). 숨긴 자리에는 제목과 "아직 공개되지 않았어요"라는 안내만 남아요. 학생이 먼저 결과를 예상하거나 스스로 짜 보게 한 뒤 열어 줄 때 쓰기 좋아요.</li>
+      <li>숨기는 것은 코드 상자뿐이에요. 그 코드를 두고 묻는 <strong>앞뒤의 글과 문제는 그대로 보여요.</strong> 숨기기 전에 코드 제목을 눌러 학생용 쪽에서 앞뒤를 한 번 보세요.</li>
+      <li>이 기기(교사용 기기)로 학생용 쪽을 열면 숨긴 코드도 보이고, 제목 옆에 "학생 화면에서는 숨김"이라고 표시돼요.</li>
+      {first && <li>같은 스위치가 소단원별 교사 안내(예: <a href={u(`teacher/${pad(first.n)}/#codes`)}>{first.code}</a>)에도 있어요. 어느 쪽에서 바꿔도 같아요.</li>}
+      <li>1학기 반과 2학기 반, 모든 반이 <strong>같은 설정</strong>을 써요. 반마다 따로 숨길 수는 없으니, 수업이 끝나면 다음 반에 맞게 다시 맞춰요.</li>
+      <li>기록 서버에 닿지 못하는 학생 기기에서는 수업이 멈추지 않도록 코드가 모두 보여요.</li>
+      <li><strong>숨겨도 쪽의 원본(소스 보기)에는 코드가 들어 있어요.</strong> 수행평가의 답을 지키는 용도로는 쓰지 마세요.</li>
+      <li>코랩 코드는 제목을, 한 줄씩 실행은 <code>id</code>를 고치면 새 코드로 여겨져 다시 "보임"이 돼요.</li>
+    </ul>
+  </Callout>
+
+  <div class="mon-form">
+    <label>교사용 열쇠 <input type="password" data-cs-key autocomplete="off" /></label>
+  </div>
+
+  <p class="code-switch__jump">{withCode.map((d) => <a href={`#d${pad(d.n)}`}>{d.code}</a>)}</p>
+
+  {withCode.map((d) => (
+    <>
+      <h2 id={`d${pad(d.n)}`}>{d.code} · {d.title}</h2>
+      <CodeSwitch day={d.n} keyInput={false} />
+    </>
+  ))}
+</Base>

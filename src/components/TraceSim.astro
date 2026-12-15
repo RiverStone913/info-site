@@ -2,11 +2,16 @@
 // 코드를 한 줄씩 실행해 보며 변수와 출력이 어떻게 바뀌는지 보는 시뮬레이션.
 // 실행 기록은 tools/make_traces.py 가 실제 파이썬으로 실행해 만든 것이다(src/data/traces.json). 브라우저에서 파이썬을 돌리지 않는다.
 // t: traces.json 의 항목 하나 { code: [줄…], steps: [{ line, vars: [[이름, 값, 자료형]…], out, where, end, err }…], inputs, files }
-const { id, t, title = '한 줄씩 실행해 보기' } = Astro.props;
+import { codeId, pageOf, TRACE_TITLE } from '../lib/codes.js';
+const { id, t, title = TRACE_TITLE } = Astro.props;
 if (!t) throw new Error(`TraceSim(${id}): 실행 기록이 없어요. tools/snippets.py 에 넣고 make_traces.py 를 돌려요.`);
+// 수업 쪽에서는 이름표가 붙는다. 교사용 "예제 코드 공개"에서 숨기면 학생 화면에서 제목만 남고 가려진다(scripts/codes.js).
+const page = pageOf(Astro.url.pathname);
+const cid = page ? codeId(page, 'trace', id) : '';
 ---
-<div class="widget trace" data-trace={id} data-steps={JSON.stringify(t.steps)}>
-  <p class="widget__q">{title}</p>
+<div class="widget trace" id={cid ? `code-${cid}` : undefined} data-code-id={cid || undefined} data-trace={id} data-steps={JSON.stringify(t.steps)}>
+  <p class="widget__q">{title}{cid && <span class="code-flag" data-code-flag hidden>학생 화면에서는 숨김</span>}</p>
+  {cid && <p class="code-closed" data-code-closed hidden>이 코드는 아직 공개되지 않았어요. 선생님이 공개하면 이 자리에 나타나요.</p>}
   {t.inputs.length > 0 && <p class="trace__in">키보드로 넣는 값: {t.inputs.map((v) => <code>{v}</code>)}</p>}
   {Object.keys(t.files || {}).length > 0 && Object.entries(t.files).map(([name, body]) => (
     <details class="trace__file"><summary>파일 <code>{name}</code>의 내용</summary><pre>{body}</pre></details>

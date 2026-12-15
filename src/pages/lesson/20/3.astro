@@ -6,6 +6,7 @@ import Fill from '../../../components/Fill.astro';
 import Blank from '../../../components/Blank.astro';
 import Memo from '../../../components/Memo.astro';
 import Activity from '../../../components/Activity.astro';
+import CodeBox from '../../../components/CodeBox.astro';
 import TraceSim from '../../../components/TraceSim.astro';
 import traces from '../../../data/traces.json';
 
@@ -68,7 +69,7 @@ f.close()`;
 
   <Activity title="코랩에서 직접: 3단계 만들기" time="약 20분" kind="실습">
     <p>아래의 뼈대에 지난 시간에 만든 코드를 옮겨 넣어요. 옮길 때 바뀌는 것은 두 가지예요. ① 클래스 안이라 <strong>한 단계씩 더 들여 써요</strong>(줄을 골라 Tab). ② 인스턴스가 기억해야 할 변수 앞에 <strong>self.</strong>을 붙여요(<code>변량</code> → <code>self.변량</code>).</p>
-    <pre class="codebox">{frame}</pre>
+    <CodeBox title="통계정보 클래스의 뼈대" code={frame} />
     <ol>
       <li><strong>기본</strong>: <code>__init__()</code>과 <code>평균()</code>까지 완성해 평균 <code>69.79</code>가 나오게 해요.</li>
       <li><strong>응용</strong>: 나머지 함수를 모두 완성해요. 지난 시간의 값(도수 9, 9, 4, 6, 0 / 중앙값 53.50 / 분산 2023.81 / 표준편차 44.99)과 같은지 확인해요.</li>
@@ -89,7 +90,7 @@ f.close()`;
       <li>결과가 평균 <code>72.81</code>, 중앙값 <code>56.00</code>, 분산 <code>2111.11</code>, 표준편차 <code>45.95</code>, 도수 <code>13, 14, 5, 9, 1</code>인지 확인해요.</li>
       <li><code>연장.도수분포표(8, 25)</code>로 불러 봐요. 계급의 수와 크기를 바꾸면 표가 어떻게 달라지나요? <code>연장.도수분포표(4, 40)</code>으로 부르면 어떻게 되고, 그 까닭은 무엇인가요?</li>
     </ol>
-    <pre class="codebox">{more}</pre>
+    <CodeBox title="6주 치 파일 만들기(방문객_연장.txt)" code={more} />
     <Memo id="d20p3-test" label="시험한 결과를 적어요." rows={6} placeholder={`③ 같았는가:        (다르면 어디가, 왜)
 ④ (8, 25)로 부르면:
    (4, 40)으로 부르면:        → 까닭: `} />
