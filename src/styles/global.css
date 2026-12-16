@@ -456,15 +456,22 @@ kbd { font-family: var(--mono); font-size: 0.85em; background: var(--teal-soft);
 /* 코랩에 옮겨 쓸 코드 */
 pre.codebox { margin: 10px 0; padding: 10px 14px; background: var(--code-bg); color: #f1ecfa; border-radius: 10px; font-family: var(--mono); font-size: 0.86rem; line-height: 1.6; white-space: pre; overflow-x: auto; text-align: left; }
 /* 예제 코드 공개: 숨긴 코드의 목록을 알기 전에는 잠깐 가려 두고(8초가 지나면 스크립트 없이도 보인다), 숨긴 코드는 안내로 바꾼다. */
-[data-code-id]:not([data-code-state]) :is(pre.codebox, .trace__grid, .trace__in, .trace__file) { visibility: hidden; animation: code-late 0s linear 8s forwards; }
+[data-code-id]:not([data-code-state]) :is(pre.codebox, .trace__grid, .trace__in, .trace__file):not([data-code-skel]) { visibility: hidden; animation: code-late 0s linear 8s forwards; }
 @keyframes code-late { to { visibility: visible; } }
-.codebox-wrap[data-code-state='closed'] pre.codebox { display: none; }
-.trace[data-code-state='closed'] > :not(.widget__q):not([data-code-closed]) { display: none; }
+.codebox-wrap[data-code-state='closed'] pre[data-code-full] { display: none; }
+[data-code-skel] { display: none; }
+[data-code-state='closed'] pre[data-code-skel] { display: block; }
+[data-code-state='closed'] ol[data-code-skel] { display: block; margin-top: 10px; }
+.skel-c { color: #a9d9b4; }
+.trace[data-code-state='closed'] > :not(.widget__q):not([data-code-closed]):not([data-code-skel]) { display: none; }
 .code-closed { margin: 10px 0; padding: 14px 16px; background: var(--teal-soft); border-radius: 10px; color: var(--text-soft); font-size: 0.93rem; }
 .code-closed strong { display: block; }
 .trace .code-closed { margin: 0; }
 .code-flag { display: inline-block; margin: 0 0 0 10px; background: #7a3b12; color: #ffe3c7; border-radius: 6px; padding: 2px 8px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }
-p.code-flag { margin: 10px 0 -4px; }
+.code-flagline { margin: 10px 0 -4px; }
+.code-flagline .code-flag { margin-left: 0; }
+button.code-flag { border: 0; font-family: inherit; cursor: pointer; min-height: 0; }
+button.code-flag:hover { background: #944a18; }
 .code-closed[hidden], .code-flag[hidden] { display: none; }
 /* 단답형 문제와 단계별 힌트 */
 .short__body { margin: 0 0 10px; }

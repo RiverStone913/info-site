@@ -36,7 +36,7 @@ const next = idx < noteDays.length - 1 ? days.find((x) => x.n === noteDays[idx +
   {codesOf(n).length > 0 && (
     <>
       <h2 id="codes">예제 코드 공개</h2>
-      <p>코드마다 학생 화면에 보일지 숨길지 골라요. 누르면 바로 저장되고 학생 화면에는 30초 안에 반영돼요. 숨긴 자리에는 제목과 안내만 남아요. 쓰는 법과 전체 목록은 <a href={u('teacher/codes/')}>예제 코드 공개</a> 쪽에 있어요.</p>
+      <p>코드마다 학생 화면에 전체를 보일지 뼈대만 보일지 골라요. 누르면 바로 저장되고 학생 화면에는 30초 안에 반영돼요. 뼈대는 빈 곳(____)과 줄마다의 주석으로 된 코드예요. 쓰는 법과 전체 목록은 <a href={u('teacher/codes/')}>예제 코드 공개</a> 쪽에 있어요.</p>
       <CodeSwitch day={n} />
     </>
   )}

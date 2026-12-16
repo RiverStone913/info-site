@@ -1,7 +1,7 @@
-// 수업 쪽의 예제 코드(한 줄씩 실행해 보기, 코랩에 옮겨 쓸 코드): 교사용 "예제 코드 공개"에서 숨긴 코드는 학생 화면에서 가린다.
+// 수업 쪽의 예제 코드(한 줄씩 실행해 보기, 코랩에 옮겨 쓸 코드): 교사용 "예제 코드 공개"에서 숨긴 코드는 학생 화면에서 뼈대만 보인다(lib/skeleton.js).
 // - 숨긴 코드의 목록은 기록 서버의 사이트 설정에 있다(sitedata.js). 30초마다 다시 확인하므로 교사가 바꾸면 새로 고치지 않아도 반영된다.
 // - 목록을 알기 전에는 코드를 잠깐 가려 둔다(global.css). 서버에 닿지 못하면 수업이 멈추지 않게 모두 보여 준다.
-// - 교사용 기기에서는 가리지 않고 "학생 화면에서는 숨김" 표시만 붙인다.
+// - 교사용 기기에서는 가리지 않고 "학생 화면에서는 뼈대만" 표시를 붙인다. 표시를 누르면 뼈대를 미리 본다.
 // 주의: 가린 코드도 쪽의 원본(소스 보기)에는 들어 있다. 평가 문항이나 정답을 지키는 수단이 아니다.
 import { siteData, lastSiteData } from './sitedata.js';
 
@@ -11,20 +11,32 @@ if (blocks.length) {
   let isTeacher = false;
   try { isTeacher = localStorage.getItem('info:teacher') === '1'; } catch { /* 무시 */ }
   let known = false;
+  let lastHidden = [];
+  const preview = new Set(); // 교사용 기기에서 뼈대를 미리 보는 코드
 
   const apply = (hidden) => {
     known = true;
-    const set = new Set(hidden || []);
+    lastHidden = hidden || [];
+    const set = new Set(lastHidden);
     blocks.forEach((b) => {
       const off = set.has(b.dataset.codeId);
-      const closed = off && !isTeacher;
+      const closed = off && (!isTeacher || preview.has(b.dataset.codeId));
       b.dataset.codeState = closed ? 'closed' : 'open';
       const note = b.querySelector('[data-code-closed]');
       const flag = b.querySelector('[data-code-flag]');
       if (note) note.hidden = !closed;
-      if (flag) flag.hidden = !(off && isTeacher);
+      if (flag) {
+        flag.hidden = !(off && isTeacher);
+        flag.textContent = closed ? '학생 화면의 모습(뼈대만) · 눌러서 전체 코드 보기' : '학생 화면에서는 뼈대만 · 눌러서 뼈대 보기';
+      }
     });
   };
+  // 교사용 기기: 표시를 누르면 학생 화면에 보이는 뼈대를 미리 본다(이 화면에서만. 설정은 바뀌지 않는다).
+  blocks.forEach((b) => b.querySelector('[data-code-flag]')?.addEventListener('click', () => {
+    const id = b.dataset.codeId;
+    if (preview.has(id)) preview.delete(id); else preview.add(id);
+    apply(lastHidden);
+  }));
 
   const ask = (force) => siteData(force).then((d) => {
     if (d) apply(d.codes);
