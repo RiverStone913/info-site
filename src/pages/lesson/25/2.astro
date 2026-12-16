@@ -15,26 +15,26 @@ const goals = [
   '데이터를 학습 데이터와 테스트 데이터로 나누어 모델의 성능을 평가할 수 있다.',
   '만든 모델로 새 데이터의 결과를 예측하고, 그 예측을 어디까지 믿을 수 있는지 판단할 수 있다.',
 ];
-const c1 = String.raw`import pandas as pd      # 표 모양의 데이터를 다루는 라이브러리
+const c1 = String.raw`import pandas as «pd»      # 표 모양의 데이터를 다루는 라이브러리
 
 기온 = [4, 7, 9, 12, 14, 17, 19, 21, 23, 25, 27, 29, 16, 11, 24, 6]
 대여 = [95, 118, 160, 178, 221, 236, 280, 283, 330, 329, 372, 380, 245, 165, 318, 122]
-df = pd.DataFrame({"기온": 기온, "대여": 대여})
-df.head()                # 앞의 다섯 줄 보기`;
-const c2 = String.raw`X = df[["기온"]]         # 입력 변수(대괄호가 두 겹)
-y = df["대여"]           # 출력 변수 = 정답
+df = pd.«DataFrame»({"기온": 기온, "대여": 대여})
+df.«head»()                # 앞의 다섯 줄 보기`;
+const c2 = String.raw`X = df[["«기온»"]]         # 입력 변수(대괄호가 두 겹)
+y = df["«대여»"]           # 출력 변수 = 정답
 
 # 데이터를 학습 데이터와 테스트 데이터로 나누기(4개 가운데 1개는 테스트용)
 from sklearn.model_selection import train_test_split
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=1)
-print(len(X_train), len(X_test))`;
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=«0.25», random_state=1)
+print(len(X_train), len(«X_test»))`;
 const c3 = String.raw`from sklearn.linear_model import LinearRegression   # 회귀 알고리즘
-model = LinearRegression()        # 모델 만들기
-model.fit(X_train, y_train)       # 학습 데이터로 학습시키기
+model = «LinearRegression»()        # 모델 만들기
+model.«fit»(X_train, y_train)       # 학습 데이터로 학습시키기
 print(model.coef_, model.intercept_)   # 찾은 기울기와 절편
-print(model.score(X_test, y_test))     # 테스트 데이터로 성능 평가하기(1에 가까울수록 좋다)`;
-const c4 = String.raw`new_data = pd.DataFrame([[20]], columns=["기온"])   # 기온이 20도인 날
-prediction = model.predict(new_data)
+print(model.«score»(X_test, y_test))     # 테스트 데이터로 성능 평가하기(1에 가까울수록 좋다)`;
+const c4 = String.raw`new_data = pd.DataFrame([[«20»]], columns=["기온"])   # 기온이 20도인 날
+prediction = model.«predict»(new_data)
 print("예측 결과:", prediction)`;
 ---
 <Lesson day={25} period={2} goals={goals}>
@@ -53,13 +53,13 @@ print("예측 결과:", prediction)`;
 
   <h2 id="data">1. 데이터 준비하기</h2>
   <p>자전거 대여소의 16일 치 기록(가상 데이터)이에요. 코랩에서 새 노트를 만들고 칸마다 하나씩 쓰고 실행해요.</p>
-  <CodeBox title="1. 데이터 준비하기" code={c1} />
+  <CodeBox title="1. 데이터 준비하기" code={c1} blanks />
   <Quiz q="이 문제에서 입력 변수와 출력 변수(정답)는 저마다 무엇일까요?" options={['입력: 대여 수, 출력: 기온', '입력: 기온, 출력: 대여 수', '입력과 출력 모두 기온']} answer={1}>
     알고 있는 것(기온)을 넣어 알고 싶은 것(대여 수)을 얻어요. 출력 변수가 학습할 때의 정답(레이블)이에요.
   </Quiz>
 
   <h2 id="split">2. 나누기</h2>
-  <CodeBox title="2. 나누기" code={c2} />
+  <CodeBox title="2. 나누기" code={c2} blanks />
   <p>16개가 학습 데이터 12개와 테스트 데이터 4개로 나뉘어요. <code>random_state=1</code>은 "섞는 방법을 1번으로 정한다"는 뜻이에요. 같은 수를 쓰면 누가 실행해도 똑같이 나뉘어요.</p>
   <Quiz q="테스트 데이터 4개는 언제 쓰나요?" options={['모델을 학습시킬 때 함께 넣는다', '학습이 끝난 뒤, 모델이 처음 보는 데이터로 성능을 확인할 때 쓴다', '쓰지 않고 버린다']} answer={1}>
     테스트 데이터는 모델에게 "처음 보는 문제"예요. 학습에 넣어 버리면 시험 문제를 미리 보여 준 것과 같아요.
@@ -73,11 +73,11 @@ print("예측 결과:", prediction)`;
   </Short>
 
   <h2 id="fit">3. 모델을 만들고, 학습시키고, 평가하기</h2>
-  <CodeBox title="3. 모델을 만들고, 학습시키고, 평가하기" code={c3} />
+  <CodeBox title="3. 모델을 만들고, 학습시키고, 평가하기" code={c3} blanks />
   <p><code>model.fit()</code>이 지난 시간의 "학습하기" 단추예요. <code>model.score()</code>는 테스트 데이터의 정답과 모델의 예측을 견주어 점수를 내요. 1에 가까울수록 잘 맞는 것이에요.</p>
 
   <h2 id="predict">4. 예측하기</h2>
-  <CodeBox title="4. 예측하기" code={c4} />
+  <CodeBox title="4. 예측하기" code={c4} blanks />
   <Activity title="코랩에서 직접: 회귀 모델 만들기" time="약 25분" kind="실습">
     <ol>
       <li>위의 네 칸을 차례로 쓰고 실행해요. 기울기, 절편, 점수, 20℃의 예측값을 적어요.</li>

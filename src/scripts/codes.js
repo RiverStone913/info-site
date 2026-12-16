@@ -1,4 +1,5 @@
 // 수업 쪽의 예제 코드(한 줄씩 실행해 보기, 코랩에 옮겨 쓸 코드): 교사용 "예제 코드 공개"에서 숨긴 코드는 학생 화면에서 뼈대만 보인다(lib/skeleton.js).
+// 빈칸 판이 있는 코드(<CodeBox blanks>)는 뼈대 대신 빈칸 판이 보인다.
 // - 숨긴 코드의 목록은 기록 서버의 사이트 설정에 있다(sitedata.js). 30초마다 다시 확인하므로 교사가 바꾸면 새로 고치지 않아도 반영된다.
 // - 목록을 알기 전에는 코드를 잠깐 가려 둔다(global.css). 서버에 닿지 못하면 수업이 멈추지 않게 모두 보여 준다.
 // - 교사용 기기에서는 가리지 않고 "학생 화면에서는 뼈대만" 표시를 붙인다. 표시를 누르면 뼈대를 미리 본다.
@@ -27,9 +28,11 @@ if (blocks.length) {
       if (note) note.hidden = !closed;
       if (flag) {
         flag.hidden = !(off && isTeacher);
-        flag.textContent = closed ? '학생 화면의 모습(뼈대만) · 눌러서 전체 코드 보기' : '학생 화면에서는 뼈대만 · 눌러서 뼈대 보기';
+        const what = 'codeBlanks' in b.dataset ? ['빈칸', '빈칸 판'] : ['뼈대만', '뼈대'];
+        flag.textContent = closed ? `학생 화면의 모습(${what[0]}) · 눌러서 전체 코드 보기` : `학생 화면에서는 ${what[0]} · 눌러서 ${what[1]} 보기`;
       }
     });
+    document.dispatchEvent(new CustomEvent('info:codes')); // 빈칸 판이 보이는지에 따라 풀이 현황을 다시 그린다(widgets.js)
   };
   // 교사용 기기: 표시를 누르면 학생 화면에 보이는 뼈대를 미리 본다(이 화면에서만. 설정은 바뀌지 않는다).
   blocks.forEach((b) => b.querySelector('[data-code-flag]')?.addEventListener('click', () => {

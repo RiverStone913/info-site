@@ -463,6 +463,14 @@ pre.codebox { margin: 10px 0; padding: 10px 14px; background: var(--code-bg); co
 [data-code-state='closed'] pre[data-code-skel] { display: block; }
 [data-code-state='closed'] ol[data-code-skel] { display: block; margin-top: 10px; }
 .skel-c { color: #a9d9b4; }
+/* 빈칸 판(핵심 실습 코드): 숨기면 뼈대 대신 빈칸 판이 보인다 */
+[data-codefill] { display: none; }
+[data-code-state='closed'] > [data-codefill] { display: block; }
+.codebox--fill { white-space: pre; }
+.blank--code { font-family: var(--mono); font-size: 0.95em; text-align: left; color: #1f1633; background: #ece6f8; border: 0; border-bottom: 2px solid #b4a2dc; border-radius: 4px; padding: 0 4px; margin: 0 1px; height: 1.5em; width: auto; min-width: 0; }
+.blank--code[data-state='ok'] { background: var(--green-soft); border-color: var(--green); }
+.blank--code[data-state='no'] { background: var(--red-soft); border-color: var(--red); }
+.code__fill { margin-top: 6px; }
 .trace[data-code-state='closed'] > :not(.widget__q):not([data-code-closed]):not([data-code-skel]) { display: none; }
 .code-closed { margin: 10px 0; padding: 14px 16px; background: var(--teal-soft); border-radius: 10px; color: var(--text-soft); font-size: 0.93rem; }
 .code-closed strong { display: block; }

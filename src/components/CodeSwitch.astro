@@ -37,6 +37,7 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
             <li data-cs-item={c.id}>
               <a href={`${periodUrl(day, p.n)}#code-${c.id}`} target="_blank" rel="noopener">{c.title}</a>
               <small>{KIND[c.kind]}</small>
+              {c.blanks && <small>(빈칸 판: 숨기면 뼈대 대신 빈칸 판이 보여요)</small>}
               <span class="code-switch__state" data-cs-state>확인 중</span>
               <button type="button" class="btn btn--ghost code-switch__btn" data-cs-toggle disabled>…</button>
             </li>

@@ -1,17 +1,62 @@
 ---
 // 코랩에 옮겨 쓸 코드. 모양은 pre.codebox 그대로다.
 // 수업 쪽에서는 이름표가 붙어, 교사용 "예제 코드 공개"에서 숨기면 학생 화면에는 코드 대신 뼈대(lib/skeleton.js)만 보인다(scripts/codes.js).
+// blanks: 빈칸 판. 핵심 실습 코드에 쓴다. 코드 안의 빈칸 자리를 «답» 으로 싼다(여러 답은 «답|다른 답»).
+//   숨기면 뼈대 대신 핵심 몇 곳이 빈칸인 코드가 보이고, 학생이 채우고 확인한다(채점·풀이 기록).
+//   「인공지능과 피지컬 컴퓨팅」 사이트(aipc-site)의 빈칸 판을 이 사이트의 모양에 맞춰 가져왔다.
 // title 은 화면에는 숨겼을 때만 나오고, 교사용 목록에서 이 코드를 가리키는 이름이다. 한 쪽 안에서 겹치면 안 된다.
 import { codeId, pageOf } from '../lib/codes.js';
 import { skeleton } from '../lib/skeleton.js';
-const { code, title } = Astro.props;
+const { code, title, blanks = false } = Astro.props;
 const page = pageOf(Astro.url.pathname);
 const id = page && title ? codeId(page, 'box', title) : '';
-const skel = id ? skeleton(code) : [];
+
+const MARK = /«([^»\n]+)»/g;
+const has = code.search(MARK) >= 0;
+if (blanks && !has) throw new Error(`<CodeBox blanks title="${title}">: 코드 안에 «답» 으로 싼 빈칸이 없어요.`);
+if (!blanks && has) throw new Error(`<CodeBox title="${title}">: 코드에 «답» 이 있어요. 빈칸 판으로 쓰려면 blanks 를 붙여 주세요.`);
+if (blanks && !id) throw new Error('<CodeBox blanks>: 빈칸 판은 수업 쪽(lesson/NN/P)에서 title 과 함께만 쓸 수 있어요.');
+const full = code.replace(MARK, (_, a) => a.split('|')[0]);
+const skel = id && !blanks ? skeleton(full) : [];
+
+// 빈칸 판: 코드를 조각(글 / 빈칸)으로 나눈다. 빈칸마다 힌트 세 단계(글자 수 → 첫 글자 → 첫 글자와 끝 글자)를 붙인다.
+const parts = [];
+if (blanks) {
+  let at = 0;
+  for (const m of code.matchAll(MARK)) {
+    parts.push({ text: code.slice(at, m.index) });
+    const a = m[1];
+    if (!a.split('|').every((x) => x.replace(/\s+/g, ''))) throw new Error(`<CodeBox blanks title="${title}">: 빈 답이 있어요.`);
+    const chars = [...a.split('|')[0].replace(/\s+/g, '')];
+    const n = chars.length;
+    const hints = [/^\d+$/.test(chars.join('')) ? `${n}자리 숫자예요.` : `${n}글자예요.`];
+    if (n >= 2) hints.push(`첫 글자: ${chars[0]}`);
+    if (n >= 4) hints.push(`첫 글자와 끝 글자: ${chars[0]}${'○'.repeat(n - 2)}${chars[n - 1]}`);
+    parts.push({ answer: a, hints, width: Math.max(4, ...a.split('|').map((x) => [...x].length + 2)) });
+    at = m.index + m[0].length;
+  }
+  parts.push({ text: code.slice(at) });
+}
+const count = parts.filter((p) => p.answer).length;
 ---
-<div class="codebox-wrap" id={id ? `code-${id}` : undefined} data-code-id={id || undefined}>
-  {id && <p class="code-flagline"><button type="button" class="code-flag" data-code-flag hidden>학생 화면에서는 뼈대만 · 눌러서 뼈대 보기</button></p>}
-  <pre class="codebox" data-code-full>{code}</pre>
-  {id && <p class="code-closed" data-code-closed hidden><strong>{title}</strong> 이 코드는 아직 뼈대만 공개됐어요. 빈 곳(____)에 무엇이 들어갈지 먼저 생각해 봐요. 선생님이 공개하면 전체 코드가 나타나요.</p>}
-  {id && <pre class="codebox" data-code-skel aria-label="코드의 뼈대">{skel.map((l, i) => <>{i > 0 && '\n'}{l.indent}{l.code}{l.comment && <span class="skel-c">{l.code ? '  ' : ''}{l.comment}</span>}</>)}</pre>}
+<div class="codebox-wrap" id={id ? `code-${id}` : undefined} data-code-id={id || undefined} data-code-title={id ? title : undefined} data-code-blanks={blanks ? '' : undefined}>
+  {id && <p class="code-flagline"><button type="button" class="code-flag" data-code-flag hidden>{blanks ? '학생 화면에서는 빈칸 · 눌러서 빈칸 판 보기' : '학생 화면에서는 뼈대만 · 눌러서 뼈대 보기'}</button></p>}
+  <pre class="codebox" data-code-full>{full}</pre>
+  {id && !blanks && <p class="code-closed" data-code-closed hidden><strong>{title}</strong> 이 코드는 아직 뼈대만 공개됐어요. 빈 곳(____)에 무엇이 들어갈지 먼저 생각해 봐요. 선생님이 공개하면 전체 코드가 나타나요.</p>}
+  {id && !blanks && <pre class="codebox" data-code-skel aria-label="코드의 뼈대">{skel.map((l, i) => <>{i > 0 && '\n'}{l.indent}{l.code}{l.comment && <span class="skel-c">{l.code ? '  ' : ''}{l.comment}</span>}</>)}</pre>}
+  {blanks && (
+    <div class="codefill" data-codefill>
+      <p class="code-closed"><strong>{title}</strong> 빈칸 {count}곳을 채워 보세요. 선생님이 공개하면 전체 코드가 나타나요.</p>
+      <pre class="codebox codebox--fill">{parts.map((p, i) => (p.answer
+        ? <input class="blank blank--code" type="text" data-answer={p.answer} data-hints={JSON.stringify(p.hints)} aria-label={`${parts.slice(0, i).filter((x) => x.answer).length + 1}번 빈칸`} autocomplete="off" autocapitalize="off" spellcheck="false" style={`width:${p.width}ch`} />
+        : p.text))}</pre>
+      <div class="code__fill">
+        <div class="btn-row">
+          <button type="button" class="btn" data-check>확인</button>
+          <button type="button" class="btn btn--ghost" data-reset>다시 풀기</button>
+        </div>
+        <p class="fb" data-fb hidden aria-live="polite"></p>
+      </div>
+    </div>
+  )}
 </div>

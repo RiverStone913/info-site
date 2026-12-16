@@ -55,7 +55,7 @@ for (const [path, src] of Object.entries(raw)) {
     const id = codeId(page, kind, key);
     if (seen.has(id)) throw new Error(`${path}: 한 쪽 안에 ${kind === 'trace' ? 'id' : '제목'}가 같은 <${x[1]}> 이 둘 있어요("${key}"). 다르게 해 주세요.`);
     seen.add(id);
-    codes.push({ id, page, day: Number(m[1]), period: Number(m[2]), kind, title });
+    codes.push({ id, page, day: Number(m[1]), period: Number(m[2]), kind, title, blanks: kind === 'box' && /(^|\s)blanks(?=[\s=/]|$)/.test(attrs) });
   }
 }
 // 같은 차시 안에서는 쪽에 나온 차례 그대로 둔다(정렬은 안정적이다).
