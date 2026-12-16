@@ -34,10 +34,10 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
         </p>
         <ul class="code-switch__list">
           {p.codes.map((c) => (
-            <li data-cs-item={c.id}>
+            <li data-cs-item={c.id} data-cs-blanks={c.blanks ? '1' : undefined}>
               <a href={`${periodUrl(day, p.n)}#code-${c.id}`} target="_blank" rel="noopener">{c.title}</a>
               <small>{KIND[c.kind]}</small>
-              {c.blanks && <small>(빈칸 판: 숨기면 뼈대 대신 빈칸 판이 보여요)</small>}
+              {c.blanks && <small>(빈칸 판: 처음에는 숨겨져 빈칸 판이 보여요)</small>}
               <span class="code-switch__state" data-cs-state>확인 중</span>
               <button type="button" class="btn btn--ghost code-switch__btn" data-cs-toggle disabled>…</button>
             </li>
@@ -58,6 +58,9 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
     const keyEl = document.querySelector('[data-cs-key]');
     const items = [...document.querySelectorAll('[data-cs-item]')];
     let hidden = null; // 숨긴 코드 id 의 Set. 아직 모르면 null
+    let opened = null; // 처음에 숨겨진 코드(빈칸 판) 가운데 연 것의 Set. 예전 판 서버면 null(빈칸 판도 다른 코드처럼 다룬다)
+    const isBlanks = (id) => !!document.querySelector(`[data-cs-item="${id}"][data-cs-blanks]`);
+    const isOff = (id) => (opened && isBlanks(id) ? !opened.has(id) : hidden.has(id));
     let busy = false;
 
     const sayAll = (attr, text, bad) => boxes.forEach((b) => {
@@ -74,7 +77,7 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
 
     function render() {
       items.forEach((li) => {
-        const off = hidden ? hidden.has(li.dataset.csItem) : false;
+        const off = hidden ? isOff(li.dataset.csItem) : false;
         const state = li.querySelector('[data-cs-state]');
         const btn = li.querySelector('[data-cs-toggle]');
         li.dataset.state = hidden ? (off ? 'hidden' : 'shown') : 'unknown';
@@ -85,7 +88,7 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
       });
       boxes.forEach((b) => {
         const mine = [...b.querySelectorAll('[data-cs-item]')];
-        const n = mine.filter((li) => hidden && hidden.has(li.dataset.csItem)).length;
+        const n = mine.filter((li) => hidden && isOff(li.dataset.csItem)).length;
         const now = b.querySelector('[data-cs-now]');
         if (hidden) {
           now.textContent = n === 0 ? `코드 ${mine.length}개가 모두 학생 화면에 전체가 보여요.` : `코드 ${mine.length}개 가운데 ${n}개는 뼈대만 보여요.`;
@@ -97,20 +100,23 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
 
     async function change(box, ids, hide) {
       if (!hidden || busy) return;
-      const want = ids.filter((id) => hidden.has(id) !== hide);
+      const want = ids.filter((id) => isOff(id) !== hide);
       if (want.length === 0) { say(box, hide ? '이미 모두 뼈대만 보여요.' : '이미 모두 전체가 보여요.'); return; }
       const key = keyEl ? keyEl.value : '';
       if (!key) { say(box, '교사용 열쇠를 입력해 주세요.', true); keyEl?.focus(); return; }
       busy = true; render();
       say(box, '바꾸는 중…');
       try {
-        const d = await post({ action: 'codes-set', key, hide: hide ? want : [], show: hide ? [] : want });
+        const plain = want.filter((id) => !(opened && isBlanks(id)));
+        const blank = want.filter((id) => opened && isBlanks(id));
+        const d = await post({ action: 'codes-set', key, hide: hide ? plain : [], show: hide ? [] : plain, open: hide ? [] : blank, close: hide ? blank : [] });
         if (!d.ok) {
           say(box, d.error === 'unknown-action' ? OLD : ERR[d.error] || `바꾸지 못했어요. (${d.error})`, true);
         } else {
           teacherKey(key);
           forgetSiteData();
           hidden = new Set(d.codes || []);
+          opened = Array.isArray(d.codesOpen) ? new Set(d.codesOpen) : null;
           say(box, `${new Date().toLocaleTimeString('ko-KR')}에 ${want.length}개를 ${hide ? '뼈대만 보이게 했어요' : '전체가 보이게 했어요'}. 학생 화면에는 30초 안에 반영돼요.`);
         }
       } catch { say(box, '기록 서버에 연결하지 못했어요.', true); }
@@ -121,7 +127,7 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
     boxes.forEach((box) => {
       box.querySelectorAll('[data-cs-toggle]').forEach((btn) => btn.addEventListener('click', () => {
         const id = btn.closest('[data-cs-item]').dataset.csItem;
-        change(box, [id], !hidden.has(id));
+        change(box, [id], !isOff(id));
       }));
       box.querySelectorAll('[data-cs-period-set]').forEach((btn) => btn.addEventListener('click', () => {
         change(box, idsIn(btn.closest('[data-cs-period]')), btn.dataset.csPeriodSet === 'hide');
@@ -137,6 +143,7 @@ const KIND = { trace: '한 줄씩 실행', box: '코랩 코드' };
       if (!d) { sayAll('now', '기록 서버에 연결하지 못했어요. 쪽을 새로 고쳐 다시 해 보세요.', true); return; }
       if (!Array.isArray(d.codes)) { sayAll('now', OLD, true); return; }
       hidden = new Set(d.codes);
+      opened = Array.isArray(d.codesOpen) ? new Set(d.codesOpen) : null;
       render();
     });
   }

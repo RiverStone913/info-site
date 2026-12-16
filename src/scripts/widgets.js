@@ -89,7 +89,8 @@ async function flush(keepalive = false) {
 }
 
 /** 문제 하나의 채점 결과를 기록한다. right/total은 부분 점수(분류·순서·빈칸)에 쓴다. */
-function record(w, ok, right = ok ? 1 : 0, total = 1) {
+// hints: 이번 확인 때까지 그 문항에서 연 힌트 수(힌트가 없는 문항은 0). 학생별 분석에서 힌트에 기댄 정도를 본다.
+function record(w, ok, right = ok ? 1 : 0, total = 1, hints = 0) {
   if (!page || !who || isTeacher) return;
   const id = w.dataset.qid;
   const p = prog[id] || { tries: 0, ok: false, first: null, right: 0, total };
@@ -101,7 +102,7 @@ function record(w, ok, right = ok ? 1 : 0, total = 1) {
   p.total = total;
   prog[id] = p;
   store.set(progKey(), JSON.stringify(prog));
-  enqueue({ page, item: id, kind: kindOf(w), label: labelOf(w), ok, right, total, try: p.tries });
+  enqueue({ page, item: id, kind: kindOf(w), label: labelOf(w), ok, right, total, try: p.tries, hints });
   renderStatus(w);
   renderMine();
 }
@@ -474,7 +475,7 @@ $$('[data-fill], [data-codefill]').forEach((box) => {
       if (hintKey()) store.set(hintKey(), JSON.stringify(level));
       showHints();
     }
-    record(box, all, right, inputs.length);
+    record(box, all, right, inputs.length, level.reduce((a, b) => a + b, 0));
   });
   box.querySelector('[data-reset]')?.addEventListener('click', () => {
     inputs.forEach((inp) => { inp.value = ''; delete inp.dataset.state; });
@@ -514,7 +515,7 @@ $$('[data-short]').forEach((box) => {
     if (answers.includes(v)) {
       solved();
       say(true, open === 0 ? '맞았어요. 힌트 없이 풀었어요.' : `맞았어요. (힌트 ${open}개를 보고 풀었어요.)`);
-      record(box, true);
+      record(box, true, 1, 1, open);
       return;
     }
     inp.dataset.state = 'no';
@@ -527,7 +528,7 @@ $$('[data-short]').forEach((box) => {
     } else {
       say(false, hints.length ? '아직 아니에요. 힌트를 다시 읽고 한 번 더 생각해 봐요.' : '아직 아니에요. 다시 생각해 봐요.');
     }
-    record(box, false);
+    record(box, false, 0, 1, open);
   };
   btn.addEventListener('click', check);
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); check(); } });
