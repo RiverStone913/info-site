@@ -31,7 +31,8 @@ const dateLabel = (d) => `${Number(d.date.slice(0, 4))}년 ${Number(d.date.slice
       <li>사이트를 고쳐 올릴 때마다 한 줄씩 저절로 늘어요. 번호(v1, v2, …)는 처음부터 센 차례예요.</li>
       <li>수업 쪽을 고친 판에는 <strong>바뀐 수업 쪽</strong>의 링크가 붙어요. 수업 전에 지난번과 달라진 곳을 볼 때 써요.</li>
       <li>학생 화면이 이 기록의 마지막 판과 다르게 보이면 학생 기기가 예전 화면을 기억하고 있는 거예요. 새로 고침(<kbd>Ctrl</kbd>+<kbd>F5</kbd>)을 하게 해요.</li>
-      <li>교사용 쪽에서 바꾸는 설정(일정, 예제 코드 공개, 수행평가 안내 공개)과 기록 서버의 스크립트는 사이트 파일이 아니라서 여기에 나오지 않아요.</li>
+      <li><span class="ver-tag ver-tag--server">기록 서버 교체</span> 표시가 붙은 판은 기록 서버의 스크립트(<code>backend/Code.gs</code>, <code>Forms.gs</code>)를 고친 판이에요. 구글 Apps Script에서 스크립트를 새 판으로 바꿔 <strong>새 버전으로 배포</strong>해야 동작해요. 방법은 <code>backend/설치 안내.md</code>에 있어요.</li>
+      <li>교사용 쪽에서 바꾸는 설정(일정, 예제 코드 공개, 수행평가 안내 공개)은 사이트 파일이 아니라서 여기에 나오지 않아요.</li>
     </ul>
   </Callout>
 
@@ -49,6 +50,7 @@ const dateLabel = (d) => `${Number(d.date.slice(0, 4))}년 ${Number(d.date.slice
               <span class="ver-no">v{v.no}</span>
               <span class="ver-time">{v.time}</span>
               <strong>{v.subject}</strong>
+              {v.server && <span class="ver-tag ver-tag--server">기록 서버 교체</span>}
             </p>
             {v.body.length > 0 && <p class="ver-body">{v.body.join('\n')}</p>}
             {v.pages.length > 0 && (
@@ -66,3 +68,8 @@ const dateLabel = (d) => `${Number(d.date.slice(0, 4))}년 ${Number(d.date.slice
     </>
   ))}
 </Base>
+
+<style>
+  .ver-tag { display: inline-block; vertical-align: middle; font-size: 0.74rem; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
+  .ver-tag--server { background: #fdebd6; color: #9a4a06; margin-left: 6px; }
+</style>

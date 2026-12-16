@@ -33,7 +33,9 @@ try {
       if (m) pages.push({ day: Number(m[1]), period: Number(m[2]) });
     }
     pages.sort((a, b) => a.day - b.day || a.period - b.period);
-    return { short, full, iso, ...kst(iso), weekday: WEEKDAY.format(new Date(iso)), subject: subject.trim(), body: bodyLines(body), pages };
+    // 기록 서버(Apps Script)의 스크립트를 고친 커밋: 새 판으로 바꿔 새 버전으로 배포해야 동작한다("기록 서버 교체" 표시).
+    const server = files.split('\n').some((f) => /^backend\/(Code|Forms)\.gs$/.test(f.trim()));
+    return { short, full, iso, ...kst(iso), weekday: WEEKDAY.format(new Date(iso)), subject: subject.trim(), body: bodyLines(body), pages, server };
   });
   try { partial = git(['rev-parse', '--is-shallow-repository']).trim() === 'true'; } catch { /* 옛 git */ }
   try {
