@@ -6,6 +6,9 @@
 // SYNTAX[id] = { title, body(HTML 조금), code, q, answer(여러 답은 |), explain }
 // PAGE_SYNTAX[쪽] = [카드 id…]   CHALLENGE[쪽] = { title, task(HTML), starter?(코드), check(교사용 볼 점) }
 
+// 심화 도전 입력 칸 위의 안내(과목마다 실행 환경이 달라서 여기에 둔다)
+export const CH_NOTE = '코랩에서 실행해 본 코드와 결과를 붙여 넣어도 돼요.';
+
 export const SYNTAX = {
   'var': {
     title: '변수에 값 넣기: =',

@@ -13,6 +13,14 @@ export const REPO = 'https://github.com/RiverStone913/info-site';
 
 export const versions = [
   {
+    v: '1.16.1',
+    date: '2026-12-18',
+    title: "'더 해 보기' 심화 안내 문구를 과목별로 정하게 정리",
+    changes: [
+      ['고침', '심화 도전 입력 칸의 안내 문구를 과목 자료(extras.js)에서 정하도록 바꿨어요. 정보 화면은 그대로예요(세 과목 공통 부품을 같게 두기 위한 정리).'],
+    ],
+  },
+  {
     v: '1.16',
     date: '2026-12-17',
     title: '교사용 학습지 만들기(학생용·교사용, 인쇄·PDF)',
