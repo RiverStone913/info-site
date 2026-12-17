@@ -1,75 +1,46 @@
 ---
-// 교사용: 사이트를 고친 기록. 내용은 빌드할 때 git 커밋 기록에서 만든다(src/lib/versions.js).
+// 버전 기록. 내용은 src/data/versions.js 에 있다(사이트를 고쳐 올릴 때마다 맨 위에 더한다).
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
-import { versions, versionDays, versionsPartial, latest, builtAt } from '../../lib/versions.js';
-import { lessons } from '../../data/course.js';
-import { u, periodUrl } from '../../lib/url.js';
+import { versions, current, REPO } from '../../data/versions.js';
+import { u } from '../../lib/url.js';
 
-const lessonOf = (p) => lessons.find((l) => l.day === p.day && l.period === p.period);
-const dateLabel = (d) => `${Number(d.date.slice(0, 4))}년 ${Number(d.date.slice(5, 7))}월 ${Number(d.date.slice(8, 10))}일 (${d.weekday})`;
+const day = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${y}년 ${m}월 ${dd}일`; };
+const kindOf = { '새 기능': 'new', '수업 쪽': 'lesson', '교사용': 'teacher', '고침': 'fix' };
 ---
 <Base title="교사용 · 버전 기록" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '버전 기록' }]}>
   <span class="eyebrow">교사용 · 목차에 나오지 않는 쪽</span>
   <h1>버전 기록</h1>
-  <p class="lead">이 사이트를 언제 어떻게 고쳤는지 새 것부터 적은 기록이에요.</p>
-
-  {latest ? (
-    <div class="ver-now">
-      <p><b>v{latest.no}</b><span>지금 보고 있는 판</span></p>
-      <p><b>{latest.date}</b><span>마지막으로 고친 날 ({latest.time})</span></p>
-      <p><b>{builtAt.date}</b><span>사이트를 만든(빌드한) 날 ({builtAt.time})</span></p>
-    </div>
-  ) : (
-    <Callout type="teacher" title="기록을 읽지 못했어요">
-      <p>사이트를 만들 때 고친 기록(git)을 읽지 못했어요. 사이트는 정상이고 이 쪽만 비어 있어요.</p>
-    </Callout>
-  )}
-
-  <Callout type="teacher" title="읽는 법">
+  <p class="lead">지금 버전은 <strong>{current.v}</strong>이에요({day(current.date)}). 사이트가 언제 어떻게 바뀌었는지 새 것부터 적어요.</p>
+  <Callout type="teacher" title="이 쪽에 대하여">
     <ul>
-      <li>사이트를 고쳐 올릴 때마다 한 줄씩 저절로 늘어요. 번호(v1, v2, …)는 처음부터 센 차례예요.</li>
-      <li>수업 쪽을 고친 판에는 <strong>바뀐 수업 쪽</strong>의 링크가 붙어요. 수업 전에 지난번과 달라진 곳을 볼 때 써요.</li>
-      <li>학생 화면이 이 기록의 마지막 판과 다르게 보이면 학생 기기가 예전 화면을 기억하고 있는 거예요. 새로 고침(<kbd>Ctrl</kbd>+<kbd>F5</kbd>)을 하게 해요.</li>
-      <li><span class="ver-tag ver-tag--server">기록 서버 교체</span> 표시가 붙은 판은 기록 서버의 스크립트(<code>backend/Code.gs</code>, <code>Forms.gs</code>)를 고친 판이에요. 구글 Apps Script에서 스크립트를 새 판으로 바꿔 <strong>새 버전으로 배포</strong>해야 동작해요. 방법은 <code>backend/설치 안내.md</code>에 있어요.</li>
-      <li>교사용 쪽에서 바꾸는 설정(일정, 예제 코드 공개, 수행평가 안내 공개)은 사이트 파일이 아니라서 여기에 나오지 않아요.</li>
+      <li>기능이나 수업 쪽이 더해지면 둘째 자리(1.1 → 1.2)가, 고치기만 했으면 셋째 자리(1.2 → 1.2.1)가 올라가요.</li>
+      <li><strong>선생님이 할 일</strong>이 적힌 버전은 그 일을 해야 새 기능이 동작해요.</li>
+      <li><span class="ver-tag ver-tag--server">기록 서버 교체</span> 표시가 붙은 버전은 구글 Apps Script의 스크립트(<code>backend/Code.gs</code>)를 새 판으로 바꿔 <strong>새 버전으로 배포</strong>해야 동작해요. 방법은 <code>backend/설치 안내.md</code>에 있어요.</li>
+      <li>더 자세한 기록은 <a href={`${REPO}/commits/main`} target="_blank" rel="noopener">저장소의 커밋 목록</a>에 있어요.</li>
     </ul>
   </Callout>
 
-  {versionsPartial && versions.length > 0 && (
-    <p class="mon-state" data-state="no">고친 기록의 일부만 읽었어요. 아래 목록은 전체가 아닐 수 있어요.</p>
-  )}
+  <p class="ver-jump">{versions.map((x) => <a href={`#v${x.v}`}>{x.v}</a>)}</p>
 
-  {versionDays.map((d) => (
-    <>
-      <h2 id={`d${d.date}`}>{dateLabel(d)}</h2>
-      <ol class="ver-list">
-        {d.items.map((v) => (
-          <li id={`v${v.no}`}>
-            <p class="ver-head">
-              <span class="ver-no">v{v.no}</span>
-              <span class="ver-time">{v.time}</span>
-              <strong>{v.subject}</strong>
-              {v.server && <span class="ver-tag ver-tag--server">기록 서버 교체</span>}
-            </p>
-            {v.body.length > 0 && <p class="ver-body">{v.body.join('\n')}</p>}
-            {v.pages.length > 0 && (
-              <p class="ver-pages">바뀐 수업 쪽 {v.pages.length}개:
-                {v.pages.map((p) => {
-                  const l = lessonOf(p);
-                  return l ? <a href={periodUrl(p.day, p.period)} title={l.title}>{l.label}</a> : null;
-                })}
-              </p>
-            )}
-            {v.url && <p class="ver-link"><a href={v.url} target="_blank" rel="noopener">고친 내용 자세히 보기 ({v.short})</a></p>}
-          </li>
-        ))}
-      </ol>
-    </>
+  {versions.map((x) => (
+    <section class="ver" id={`v${x.v}`}>
+      <h2><span class="ver__no">{x.v}</span> {x.title}{x.server && <span class="ver-tag ver-tag--server">기록 서버 교체</span>}</h2>
+      <p class="ver__meta">
+        <time datetime={x.date}>{day(x.date)}</time>
+        {x.commits && x.commits.length > 0 && (
+          <span> · 커밋 {x.commits.map((c, i) => <>{i > 0 && (x.commits.length === 2 ? ' ~ ' : ', ')}<a href={`${REPO}/commit/${c}`} target="_blank" rel="noopener"><code>{c}</code></a></>)}</span>
+        )}
+      </p>
+      <ul class="ver__list">
+        {x.changes.map(([kind, text]) => <li><span class="ver__kind" data-kind={kindOf[kind] || 'fix'}>{kind}</span><span>{text}</span></li>)}
+      </ul>
+      {x.todo && <p class="ver__todo"><strong>선생님이 할 일</strong> {x.todo}</p>}
+    </section>
   ))}
 </Base>
 
 <style>
   .ver-tag { display: inline-block; vertical-align: middle; font-size: 0.74rem; font-weight: 700; border-radius: 6px; padding: 2px 8px; }
-  .ver-tag--server { background: #fdebd6; color: #9a4a06; margin-left: 6px; }
+  .ver-tag--server { background: #fdebd6; color: #9a4a06; margin-left: 8px; }
 </style>
