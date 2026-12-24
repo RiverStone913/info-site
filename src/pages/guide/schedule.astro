@@ -1,13 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
-import { course, days, assessments, TOTAL_HOURS } from '../../data/course.js';
+import Sem from '../../components/Sem.astro';
+import { course, days, assessments, nameOf, WHENS, TOTAL_HOURS } from '../../data/course.js';
 import { plan } from '../../lib/schedule.js';
 import { u, dayUrl } from '../../lib/url.js';
 
 // 빌드할 때는 기본값(매주 perWeek 시간)으로 그린다. 교사가 일정을 저장해 두었으면 브라우저에서 그 일정으로 다시 그린다.
 const p = plan(null, TOTAL_HOURS, course.perWeek);
-const items = days.map((d) => ({ n: d.n, code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', url: dayUrl(d.n) }));
+const items = days.map((d) => ({ n: d.n, code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', url: dayUrl(d.n),
+  // [사용자 2026-12-24] 수행평가 쪽은 학기마다 이름과 시기가 다르다(세마고 1·2학기). 두 학기 것을 모두 넣고 보이는 학기만 드러낸다.
+  sem: d.assess ? [1, 2].map((k) => ({ title: `수행평가 ${assessments[d.assess].no} ${nameOf(assessments[d.assess], k)}`, when: WHENS[d.assess][k - 1] })) : null }));
 const inWeek = (w) => items.filter((d) => w.hours > 0 && d.from <= w.to && d.to >= w.from);
 ---
 <Base title="진도 계획" description={`${course.term} 「${course.title}」 주차별 진도 계획. 모두 ${TOTAL_HOURS}차시.`} section="schedule" crumbs={[{ label: '수업 안내', href: u('guide/') }, { label: '진도 계획' }]}>
@@ -27,8 +30,8 @@ const inWeek = (w) => items.filter((d) => w.hours > 0 && d.from <= w.to && d.to 
               <ul class="sched-items">
                 {inWeek(w).map((d) => (
                   <li>
-                    <a href={d.url}><b>{d.code}</b> {d.title}</a>
-                    {d.assess && <span class="chip chip--assess">수행평가 {d.assess}</span>}
+                    <a href={d.url}><b>{d.code}</b> {d.sem ? <Sem a={d.sem[0].title} b={d.sem[1].title} /> : d.title}</a>
+                    {d.assess && <span class="chip chip--assess">수행평가 {d.assess} · <Sem a={d.sem[0].when} b={d.sem[1].when} /></span>}
                   </li>
                 ))}
               </ul>
@@ -73,8 +76,11 @@ const inWeek = (w) => items.filter((d) => w.hours > 0 && d.from <= w.to && d.to 
       const td2 = el('td', '', w.hours ? (w.from === w.to ? String(w.from) : `${w.from}~${w.to}`) : '수업 없음');
       const td3 = el('td'); const ul = el('ul', 'sched-items');
       if (w.hours) items.filter((d) => d.from <= w.to && d.to >= w.from).forEach((d) => {
-        const li = el('li'); const a = el('a'); a.href = d.url; a.append(el('b', '', d.code), ` ${d.title}`); li.append(a);
-        if (d.assess) li.append(el('span', 'chip chip--assess', `수행평가 ${d.assess}`));
+        const li = el('li'); const a = el('a'); a.href = d.url; a.append(el('b', '', d.code), ' ');
+        const both = (key) => d.sem.map((x, k) => { const sp = el('span', '', x[key]); sp.dataset.semOnly = String(k + 1); return sp; });
+        if (d.sem) a.append(...both('title')); else a.append(d.title);
+        li.append(a);
+        if (d.assess) { const c = el('span', 'chip chip--assess', `수행평가 ${d.assess} · `); c.append(...both('when')); li.append(c); }
         ul.append(li);
       });
       td3.append(ul);

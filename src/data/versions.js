@@ -13,6 +13,12 @@ export const REPO = 'https://github.com/RiverStone913/info-site';
 
 export const versions = [
   {
+    v: '1.19.1',
+    date: '2026-12-24',
+    title: '진도 계획에 학기별 수행평가 이름과 시기 표시',
+    changes: [['고침', '진도 계획의 수행평가 줄이 학기에 맞는 평가 이름(예: 2학기 ① 데이터 활용 논술하기)과 시기(9월 4주 등)를 보여 줘요.']],
+  },
+  {
     v: '1.19',
     date: '2026-12-24',
     title: '학기별 안내: 교사용 학기 고르기, 수행평가 이름·시기·예고를 학기마다 다르게',
