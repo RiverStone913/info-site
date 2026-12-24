@@ -32,7 +32,7 @@ import When from '../components/When.astro';
           <li class:list={['day-item', { 'is-planned': !d.ready }]}>
             <a href={dayUrl(d.n)}>
               <span class="n">{d.code}<small>{d.hours}차시</small></span>
-              <span class="t">{d.title}<small>{d.topics.join(' · ')}</small></span>
+              <span class="t">{d.assess ? <Sem a={`수행평가 ${assessments[d.assess].no} ${nameOf(assessments[d.assess], 1)}`} b={`수행평가 ${assessments[d.assess].no} ${nameOf(assessments[d.assess], 2)}`} /> : d.title}<small>{d.topics.join(' · ')}</small></span>
               <span class="chips">
                 {d.assess && <span class="chip chip--assess">수행평가 {assessments[d.assess].no}</span>}
                 {!d.ready && <span class="chip chip--planned">준비 중</span>}

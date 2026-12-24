@@ -19,7 +19,7 @@ import When from '../../../components/When.astro';
 ---
 <Base title={`${d.code} ${d.title}`} description={d.topics.join(', ')} day={d.n} crumbs={[{ label: d.code }]}>
   <span class="eyebrow">{d.code} · {week}주차쯤 ({span})</span>
-  <h1>{d.title}</h1>
+  <h1>{a ? <Sem a={`수행평가 ${a.no} ${nameOf(a, 1)}`} b={`수행평가 ${a.no} ${nameOf(a, 2)}`} /> : d.title}</h1>
   <ul class="chips">
     <li class="chip">{d.hours}차시</li>
     {d.textbook && <li class="chip">교과서 {d.textbook}</li>}

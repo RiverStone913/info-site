@@ -115,7 +115,7 @@ const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to:
         tr.append(el('td', '', w && w.hours ? (w.from === w.to ? String(w.from) : `${w.from}~${w.to}`) : (w ? '수업 없음' : '(48차시가 끝난 뒤)')));
         const td6 = el('td'); const ul = el('ul');
         if (w && w.hours) items.filter((d) => d.from <= w.to && d.to >= w.from).forEach((d) => {
-          const li = el('li', '', `${d.code} ${d.title}`); if (d.assess) li.append(el('span', 'chip chip--assess', `수행 ${d.assess}`)); ul.append(li);
+          const li = el('li', '', d.assess ? `${d.code} 수행평가 ${d.assess} ${TERM.endsWith('-2') ? d.name2 : d.name}` : `${d.code} ${d.title}`); if (d.assess) li.append(el('span', 'chip chip--assess', `수행 ${d.assess}`)); ul.append(li);   // [2026-12-24] 수행평가 줄은 고른 학기의 평가 이름
         });
         td6.append(ul); tr.append(td6); body.append(tr);
       }
