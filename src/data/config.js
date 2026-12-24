@@ -14,12 +14,19 @@ export function termOf(d = new Date()) {
   if (year < 2027) { year = 2027; sem = 1; }
   return `${year}-${sem}`;
 }
-// 교사용 쪽에서는 주소 끝에 ?term=2027-2 를 붙여 다른 학기를 볼 수 있다(다음 학기의 일정을 미리 넣을 때).
+// 교사용 쪽에서는 위쪽 막대의 '학기' 고르기(또는 주소 끝의 ?term=2027-2)로 다른 학기를 볼 수 있다.
+// 고른 학기는 이 탭(sessionStorage 'info:term')에 기억되어 교사용 쪽을 옮겨 다녀도 그대로다. '자동'을 고르면 날짜를 따른다.
+// 학생 쪽은 언제나 날짜를 따른다. 머리(Base.astro)의 스크립트가 같은 규칙으로 html[data-term]을 먼저 정해 둔다.
+export const TERM_KEY = 'info:term';
+export const isTerm = (t) => /^\d{4}-[12]$/.test(t || '');
 function pickTerm() {
   try {
-    if (typeof location !== 'undefined' && /\/teacher\//.test(location.pathname)) {
-      const q = new URLSearchParams(location.search).get('term');
-      if (/^\d{4}-[12]$/.test(q || '')) return q;
+    if (typeof document !== 'undefined' && isTerm(document.documentElement.dataset.term)) return document.documentElement.dataset.term;
+    if (typeof location !== 'undefined' && (/\/teacher\//.test(location.pathname) || localStorage.getItem('info:teacher') === '1')) {
+      const q = /\/teacher\//.test(location.pathname) ? new URLSearchParams(location.search).get('term') : '';
+      if (isTerm(q)) return q;
+      const s = sessionStorage.getItem(TERM_KEY);
+      if (isTerm(s)) return s;
     }
   } catch { /* 무시 */ }
   return termOf();

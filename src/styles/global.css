@@ -521,3 +521,9 @@ li[data-state='hidden'] .code-switch__state { background: #f6d9d4; color: #a8281
 .ver__kind[data-kind='lesson'] { background: var(--teal-soft); color: var(--teal); }
 .ver__kind[data-kind='teacher'] { background: #fdebd9; color: #8a4500; }
 .ver__todo { margin: 0 0 12px; padding: 10px 14px; border-left: 4px solid #f28c28; background: #fff7ee; border-radius: 0 8px 8px 0; font-size: 0.93rem; }
+
+/* 교사용 학기 고르기(위쪽 막대) */
+.termpick { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 8px; font-size: 0.85rem; color: inherit; }
+.termpick[hidden] { display: none; }
+.termpick select { font: inherit; padding: 4px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.5); background: #fff; color: #222; }
+.termpick:not([hidden]) + .who { margin-left: 0; }

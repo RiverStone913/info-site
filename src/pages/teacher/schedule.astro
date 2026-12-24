@@ -2,12 +2,12 @@
 // 학사 일정에 맞춰 주마다 수업 시수를 넣는 쪽. 저장하면 진도 계획과 평가 시기가 다시 계산된다.
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
-import { course, days, assessments, exam, TOTAL_HOURS } from '../../data/course.js';
+import { course, days, assessments, exam, TOTAL_HOURS, nameOf } from '../../data/course.js';
 import { TERM, TRACK_URL } from '../../data/config.js';
 import { MAX_WEEKS } from '../../lib/schedule.js';
 import { u } from '../../lib/url.js';
 
-const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', name: d.assess ? assessments[d.assess].name : '' }));
+const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to: d.to, assess: d.assess ? assessments[d.assess].no : '', name: d.assess ? assessments[d.assess].name : '', name2: d.assess ? nameOf(assessments[d.assess], 2) : '' }));
 ---
 <Base title="교사용 · 일정 고치기" noindex={true} teacher={true} crumbs={[{ label: '교사용', href: u('teacher/') }, { label: '일정 고치기' }]} wide={true}>
   <span class="eyebrow">교사용 · <span data-termlabel>{course.term}</span> (<span data-termcode>{TERM}</span>)</span>
@@ -126,7 +126,7 @@ const items = days.map((d) => ({ code: d.code, title: d.title, from: d.from, to:
       // 평가계획서에 옮길 값
       const ab = $('[data-sa-assess]'); ab.replaceChildren();
       items.filter((d) => d.assess).forEach((d) => {
-        const tr = el('tr'); tr.append(el('th', '', `수행 ${d.assess} ${d.name}`), el('td', '', `${d.from}차시`), el('td', '', whenOfHour(p, d.from) || '(계획 밖)')); ab.append(tr);
+        const tr = el('tr'); tr.append(el('th', '', `수행 ${d.assess} ${TERM.endsWith('-2') ? d.name2 : d.name}`), el('td', '', `${d.from}차시`), el('td', '', whenOfHour(p, d.from) || '(계획 밖)')); ab.append(tr);
       });
       const tr = el('tr'); tr.append(el('th', '', '2차 정기시험'), el('td', '', `${total}차시 뒤`), el('td', '', s.exam || `${box.dataset.exam} (기본 글)`)); ab.append(tr);
       const byMonth = new Map();

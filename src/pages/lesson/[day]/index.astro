@@ -1,7 +1,8 @@
 ---
 import Base from '../../../layouts/Base.astro';
 import Callout from '../../../components/Callout.astro';
-import { days, getDay, assessments, course, standards } from '../../../data/course.js';
+import { days, getDay, assessments, course, standards, nameOf } from '../../../data/course.js';
+import Sem from '../../../components/Sem.astro';
 import { pad, dayUrl, periodUrl } from '../../../lib/url.js';
 
 export function getStaticPaths() {
@@ -68,7 +69,7 @@ import When from '../../../components/When.astro';
   {a && (
     <>
       <h2 id="assess">평가</h2>
-      <p><strong>수행평가 {a.no} {a.name}</strong> ({a.type}, <When no={d.assess} />). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
+      <p><strong>수행평가 {a.no} <Sem a={nameOf(a, 1)} b={nameOf(a, 2)} /></strong> ({a.type}, <When no={d.assess} />). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
     </>
   )}
 

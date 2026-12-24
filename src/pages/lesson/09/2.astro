@@ -1,5 +1,6 @@
 ---
 import Lesson from '../../../layouts/Lesson.astro';
+import Sem from '../../../components/Sem.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
 import Classify from '../../../components/Classify.astro';
@@ -114,7 +115,12 @@ const goals = [
     <p>데이터를 그래프로 나타내는 것을 <Blank answer="시각화" label="첫째 빈칸" hint="'눈으로 볼 수 있게 만든다'는 뜻이에요." />라고 해요. 그래프를 읽을 때는 전체의 흐름인 <Blank answer="경향" label="둘째 빈칸" hint="값이 대체로 어느 쪽으로 움직이는지를 가리키는 말이에요." />과 거기서 벗어난 예외를 수치와 함께 적어요. 지역끼리 견줄 때는 건수만 보지 말고 <Blank answer="인구" label="셋째 빈칸" hint="지역마다 '사는 사람의 수'가 달라요." />처럼 크기가 다른 점을 함께 따져야 하고, 결론에는 데이터의 <Blank answer="한계" label="넷째 빈칸" hint="이 데이터만으로는 말할 수 없는 것, 모자란 점이에요." />를 밝혀요.</p>
   </Fill>
   <Callout title="Ⅱ단원을 마쳤어요">
-    <p>다음 시간은 수행평가 {assessments[1].no} 「{assessments[1].name}」({assessments[1].type})이에요. Ⅱ단원에서 해 본 것으로 평가해요. 압축 방법을 데이터에 적용해 압축률을 구하는 것, 암호화하고 복호화하는 것, 그래프에서 경향과 예외를 수치와 함께 읽는 것, 결론에 한계를 밝히는 것을 스스로 할 수 있는지 돌아보세요.</p>
+    <Sem only={1}>
+      <p>다음 시간은 수행평가 {assessments[1].no} 「{assessments[1].name}」({assessments[1].type})이에요. Ⅱ단원에서 해 본 것으로 평가해요. 압축 방법을 데이터에 적용해 압축률을 구하는 것, 암호화하고 복호화하는 것, 그래프에서 경향과 예외를 수치와 함께 읽는 것, 결론에 한계를 밝히는 것을 스스로 할 수 있는지 돌아보세요.</p>
+    </Sem>
+    <Sem only={2}>
+      <p>다음 시간은 수행평가 ① 「데이터 활용 논술하기」(논술)예요. Ⅱ단원에서 해 본 것으로 평가해요. 이미지·소리 데이터의 크기를 계산하고 알맞은 압축 방법을 고르는 것, 키를 써서 암호화·복호화하고 키의 경우의 수로 안전성을 따지는 것, 문제에 맞는 데이터를 어디서 어떻게 모을지 정하고 편향을 점검하는 것, 두 그래프를 견주어 결론과 한계를 쓰는 것을 스스로 할 수 있는지 돌아보세요.</p>
+    </Sem>
   </Callout>
   <Callout title="끝내기 전에">
     <p>쪽 끝의 단추로 이 소단원의 메모를 PDF로 저장해 구글 클래스룸의 Ⅱ-02-2 게시물에 올려요. 코답 문서도 드라이브에 저장해요.</p>

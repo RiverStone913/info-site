@@ -1,8 +1,9 @@
 ---
+import Sem from '../../components/Sem.astro';
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
 import FormButton from '../../components/FormButton.astro';
-import { course, assessments, exam, TOTAL_HOURS, WEEKS } from '../../data/course.js';
+import { course, assessments, nameOf, exam, TOTAL_HOURS, WEEKS } from '../../data/course.js';
 import { u } from '../../lib/url.js';
 import When from '../../components/When.astro';
 ---
@@ -86,7 +87,7 @@ import When from '../../components/When.astro';
       <thead><tr><th>구분</th><th>평가 이름</th><th>유형</th><th>반영</th><th>시기</th></tr></thead>
       <tbody>
         {Object.values(assessments).map((a) => (
-          <tr><th>수행 {a.no}</th><td>{a.name}</td><td>{a.type}</td><td>{a.pct}%</td><td><When no={Object.keys(assessments).find((k) => assessments[k] === a)} /></td></tr>
+          <tr><th>수행 {a.no}</th><td><Sem a={nameOf(a, 1)} b={nameOf(a, 2)} /></td><td>{a.type}</td><td>{a.pct}%</td><td><When no={Object.keys(assessments).find((k) => assessments[k] === a)} /></td></tr>
         ))}
         <tr><th>정기</th><td>{exam.name}</td><td>{exam.type}</td><td>{exam.pct}%</td><td><When no="exam" /></td></tr>
       </tbody>

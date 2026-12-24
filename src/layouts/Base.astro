@@ -30,6 +30,25 @@ const fullTitle = title ? `${title} · ${course.title}` : `${course.title} ${cou
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="color-scheme" content="light" />
     <link rel="icon" href={u('favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      // 학기 정하기(config.js 의 termOf·pickTerm 과 같은 규칙). 학기마다 다른 안내(<Sem>)가 처음부터 알맞게 보이게 그리기 전에 정한다.
+      (function () {
+        var d = new Date(), m = d.getMonth() + 1, y = d.getFullYear(), s = 1;
+        if (m >= 8) s = 2; else if (m === 1) { y -= 1; s = 2; }
+        if (y < 2027) { y = 2027; s = 1; }
+        var auto = y + '-' + s, t = auto, re = /^\d{4}-[12]$/;
+        try {
+          // 교사용 쪽, 또는 교사용 쪽을 연 적이 있는 기기(학생 쪽 미리 보기)에서만 고른 학기를 따른다
+          if (/\/teacher\//.test(location.pathname) || localStorage.getItem('info:teacher') === '1') {
+            var q = /\/teacher\//.test(location.pathname) ? new URLSearchParams(location.search).get('term') : '';
+            if (re.test(q || '')) { sessionStorage.setItem('info:term', q); t = q; }
+            else { var o = sessionStorage.getItem('info:term'); if (re.test(o || '')) t = o; }
+          }
+        } catch (e) { /* 무시 */ }
+        var h = document.documentElement; h.dataset.term = t; h.dataset.sem = t.slice(5); h.dataset.termAuto = auto;
+      })();
+    </script>
+    <style is:inline>html[data-sem="1"] [data-sem-only="2"], html[data-sem="2"] [data-sem-only="1"] { display: none !important; }</style>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   </head>
   <body data-drawer="closed" data-day={day || undefined} data-page={page || undefined} data-teacher={teacher ? '1' : undefined}>
@@ -53,9 +72,36 @@ const fullTitle = title ? `${title} · ${course.title}` : `${course.title} ${cou
             </ol>
           </nav>
         )}
+        {(
+          <label class="termpick" hidden title="교사용 쪽에서 볼 학기. 학생 화면은 언제나 오늘 날짜의 학기를 따라요.">
+            <span>학기</span>
+            <select data-termpick aria-label="교사용 쪽에서 볼 학기"></select>
+          </label>
+        )}
         <button class="who" type="button" data-who data-teacher-href={teacherHref} hidden></button>
       </div>
     </header>
+    {(
+      <script is:inline>
+        // 교사용 학기 고르기(교사용 쪽과, 교사용 쪽을 연 적이 있는 기기에서만 보인다): 자동(날짜) / 1학기 / 2학기. 고르면 이 탭에 기억하고 쪽을 다시 연다.
+        (function () {
+          var sel = document.querySelector('[data-termpick]'); if (!sel) return;
+          var isT = /\/teacher\//.test(location.pathname); try { isT = isT || localStorage.getItem('info:teacher') === '1'; } catch (e) { /* 무시 */ }
+          if (!isT) return;
+          sel.closest('label').hidden = false;
+          var h = document.documentElement, auto = h.dataset.termAuto, cur = h.dataset.term, y = auto.slice(0, 4), saved = '';
+          try { saved = sessionStorage.getItem('info:term') || ''; } catch (e) { /* 무시 */ }
+          var opts = [['', '자동(오늘: ' + auto.slice(5) + '학기)'], [y + '-1', y + '학년도 1학기'], [y + '-2', y + '학년도 2학기']];
+          if (cur.slice(0, 4) !== y) opts.push([cur, cur.slice(0, 4) + '학년도 ' + cur.slice(5) + '학기']);
+          opts.forEach(function (o) { var e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; sel.append(e); });
+          sel.value = saved && saved !== auto ? saved : '';
+          sel.addEventListener('change', function () {
+            try { if (sel.value) sessionStorage.setItem('info:term', sel.value); else sessionStorage.removeItem('info:term'); } catch (e) { /* 무시 */ }
+            var u = new URL(location.href); u.searchParams.delete('term'); location.href = u.toString();
+          });
+        })();
+      </script>
+    )}
 
     {page && (
       <dialog class="login" data-login aria-labelledby="login-title">
