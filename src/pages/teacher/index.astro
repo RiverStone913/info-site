@@ -1,7 +1,9 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Callout from '../../components/Callout.astro';
-import { days } from '../../data/course.js';
+import AssessSwitch from '../../components/AssessSwitch.astro';
+import Sem from '../../components/Sem.astro';
+import { days, assessments, nameOf } from '../../data/course.js';
 import { noteDays } from '../../data/teacherNotes.js';
 import { u, pad } from '../../lib/url.js';
 import { current } from '../../data/versions.js';
@@ -29,6 +31,16 @@ const withNotes = days.filter((d) => noteDays.includes(d.n));
     <li><a href={u('teacher/worksheet/')}><strong>학습지 만들기</strong></a> — 차시(또는 소단원 전체)의 수업 쪽을 인쇄용 학습지로 바꿔 PDF로 저장해요. 학생용과 교사용(정답·해설)이 있어요.</li>
     <li><a href={u('teacher/versions/')}>버전 기록</a> — 지금 버전은 <strong>{current.v}</strong>({current.date})이에요. 사이트가 언제 어떻게 바뀌었는지 적어요.</li>
   </ul>
+
+  <h2 id="assess">수행평가 안내 공개</h2>
+  <p>수행평가 소단원 쪽(수행 ① 14차시, ② 21차시, ③ 37차시)의 학생용 안내(무엇을 하나요, 성취기준, 어떻게 보나요, 복습할 소단원, 준비물, 약속)는 아래 단추로 공개해야 학생에게 보여요. 평가 이름과 시기를 적은 첫 줄은 늘 보여요. 교사용 열쇠가 있어야 바뀌고, 학생 화면은 30초 안에 반영돼요. 문항과 채점 기준은 사이트에 없어요.</p>
+  <p>안내는 학기별로 따로 써 두었고 쪽에는 그 학기 것만 보여요. 1학기 반과 2학기 반이 같은 단추를 쓰므로, 한 학기의 평가가 끝나면 <strong>비공개</strong>로 돌려 두었다가 다음 학기 평가 1~2주 전에 다시 공개해요.</p>
+  {[1, 2, 3].map((no) => (
+    <>
+      <h3>수행평가 {assessments[no].no} <Sem a={nameOf(assessments[no], 1)} b={nameOf(assessments[no], 2)} /></h3>
+      <AssessSwitch no={no} />
+    </>
+  ))}
 
   <h2 id="notes">소단원별·차시별 교사 안내</h2>
   <p>수업 전에 선생님이 할 일, 차시별 시간 배분과 운영 메모, 학생이 자주 막히는 곳을 적어 두었어요. 수업 쪽의 오른쪽 위 "교사용 기기" 단추를 누르면 그 차시의 안내로 바로 와요.</p>

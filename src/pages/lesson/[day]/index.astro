@@ -3,6 +3,8 @@ import Base from '../../../layouts/Base.astro';
 import Callout from '../../../components/Callout.astro';
 import { days, getDay, assessments, course, standards, nameOf } from '../../../data/course.js';
 import Sem from '../../../components/Sem.astro';
+import AssessGate from '../../../components/AssessGate.astro';
+import { ASSESS_GUIDE } from '../../../data/assessGuide.js';
 import { pad, dayUrl, periodUrl } from '../../../lib/url.js';
 
 export function getStaticPaths() {
@@ -10,6 +12,7 @@ export function getStaticPaths() {
 }
 
 const d = getDay(Astro.params.day);
+const guide = d.assess ? ASSESS_GUIDE[d.assess] : null;
 const prev = getDay(d.n - 1);
 const next = getDay(d.n + 1);
 const a = d.assess ? assessments[d.assess] : null;
@@ -70,6 +73,26 @@ import When from '../../../components/When.astro';
     <>
       <h2 id="assess">평가</h2>
       <p><strong>수행평가 {a.no} <Sem a={nameOf(a, 1)} b={nameOf(a, 2)} /></strong> ({a.type}, <When no={d.assess} />). 자세한 방법은 평가 1~2주 전에 수업에서 안내해요.</p>
+      {guide && (
+        <AssessGate no={d.assess}>
+          {[1, 2].map((sem) => (
+            <Sem only={sem}>
+              <h3>무엇을 하나요</h3>
+              <ul>{guide[sem].what.map((t) => <li>{t}</li>)}</ul>
+              <h3>관련 성취기준</h3>
+              <ul>{d.std.map((c) => <li>[{c}] {standards[c]}</li>)}</ul>
+              <h3>어떻게 보나요</h3>
+              <p>{guide[sem].how} 자세한 과제지와 채점 기준은 평가 시간에 나눠 줘요.</p>
+              <h3>복습할 소단원</h3>
+              <ul>{guide[sem].review.map((t) => <li>{t}</li>)}</ul>
+              <p><strong>준비물</strong>: {guide[sem].bring}</p>
+              <Callout type="warn" title="평가 시간의 약속">
+                <ul>{guide[sem].rules.map((t) => <li>{t}</li>)}</ul>
+              </Callout>
+            </Sem>
+          ))}
+        </AssessGate>
+      )}
     </>
   )}
 
