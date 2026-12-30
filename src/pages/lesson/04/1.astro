@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -19,6 +20,7 @@ const goals = [
 ---
 <Lesson day={4} period={1} goals={goals}>
   <h2 id="open">생각 열기: 말을 알아듣는 집</h2>
+  <VideoClip id="mpexvMBJl7Y" start={0} end={169} title="IoT 3분 요약" channel="연합뉴스경제TV" ask="우리 집에서 인터넷에 이어진 사물은 몇 개일까요?" />
   <p>"공기 청정기를 켜 줘"라고 말하면 공기 청정기가 켜지고, 집 밖에서 스마트폰으로 에어컨을 켜요. 이런 집을 스마트 홈이라고 해요.</p>
   <Memo id="d04p1-open" label="스마트폰으로 집 밖에서 에어컨을 켜려면 에어컨에 무엇이 들어 있어야 할지 적어 보세요." rows={2} />
 

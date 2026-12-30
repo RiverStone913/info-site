@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -18,6 +19,7 @@ const goals = [
 ---
 <Lesson day={2} period={1} goals={goals}>
   <h2 id="open">생각 열기: 이 화면은 어떻게 여기까지 왔을까</h2>
+  <VideoClip id="BtvDMfAbcvw" start={0} end={300} title="바다로 하나 되는 세계(해저 광케이블)" channel="해양수산부" ask="이 쪽의 데이터도 바다 밑 케이블을 지나왔을까요?" />
   <p>지금 보고 있는 이 쪽은 멀리 있는 컴퓨터(서버)에 저장되어 있어요. 내 PC가 "이 쪽을 보여 줘"라고 요청했고, 서버가 보낸 데이터가 여러 장치를 거쳐 여기까지 왔어요.</p>
   <Memo id="d02p1-open" label="내 PC와 서버 사이에 무엇이 있을지 생각나는 대로 적어 보세요." rows={2} />
 

@@ -1,4 +1,5 @@
 ---
+import VideoClip from '../../../components/VideoClip.astro';
 import Lesson from '../../../layouts/Lesson.astro';
 import Callout from '../../../components/Callout.astro';
 import Quiz from '../../../components/Quiz.astro';
@@ -18,6 +19,7 @@ const goals = [
 ---
 <Lesson day={24} period={1} goals={goals}>
   <h2 id="open">생각 열기: 미운 오리 새끼</h2>
+  <VideoClip id="IiyYsAMmmw4" start={0} end={129} title="머신러닝(기계학습)" channel="소프트웨어야 놀자" ask="사람이 규칙을 주는 것과 데이터로 배우는 것은 어떻게 다를까요?" />
   <p>미운 오리 새끼는 오리 무리에서 오리의 모습과 습성만 보고 자라, 자신이 백조인 줄 몰랐어요. <strong>무엇을 보고 배웠는가</strong>가 판단을 정해요. 컴퓨터도 마찬가지예요. 지난 단원의 로봇 청소기는 날마다 본 것으로 기억을 고쳤어요. 이렇게 데이터에서 배우는 것이 오늘의 주제예요.</p>
 
   <h2 id="ml">기계학습이란</h2>
