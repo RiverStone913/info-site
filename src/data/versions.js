@@ -13,6 +13,14 @@ export const REPO = 'https://github.com/RiverStone913/info-site';
 
 export const versions = [
   {
+    v: '1.26',
+    date: '2026-12-30',
+    title: '웹 시뮬레이션: 학습·테스트 나누기',
+    changes: [
+      ['수업 쪽', 'Ⅳ-02-2 2차시 코랩에서 회귀 모델 만들기 "학습·테스트 나누기" 시뮬레이션: test_size·random_state 에 따른 나뉨과 점수, 데이터 범위 밖 예측은 믿기 어려움(만점 100을 넘는 예측)'],
+    ],
+  },
+  {
     v: '1.25',
     date: '2026-12-29',
     title: 'AI 윤리 생각해 보기(6차시, 12.5%)',

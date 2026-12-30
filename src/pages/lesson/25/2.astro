@@ -36,6 +36,7 @@ print(model.«score»(X_test, y_test))     # 테스트 데이터로 성능 평�
 const c4 = String.raw`new_data = pd.DataFrame([[«20»]], columns=["기온"])   # 기온이 20도인 날
 prediction = model.«predict»(new_data)
 print("예측 결과:", prediction)`;
+import SplitSim from '../../../components/SplitSim.astro';
 ---
 <Lesson day={25} period={2} goals={goals}>
   <h2 id="open">생각 열기: 지난 시간의 "학습하기" 단추</h2>
@@ -111,7 +112,9 @@ print("예측 결과:", prediction)`;
     <p slot="explain">12.5 × 20 + 40 = 290, 12.5 × 21 + 40 = 302.5라서 21℃예요. 절편을 빼지 않고 300 ÷ 12.5 = 24라고 하거나, 260 ÷ 12.5 = 20.8을 버림해 20이라고 하기 쉬워요. <code>model.predict()</code>가 하는 계산이 바로 이 식에 값을 넣는 일이에요.</p>
   </Short>
 
-  <h2 id="challenge">도전 문제</h2>
+  <SplitSim id="l25p2-split" />
+
+<h2 id="challenge">도전 문제</h2>
   <Memo id="d25p2-challenge" label="도전 1 (교과서 149쪽). 교과서는 광고 매체(TV, 라디오, 신문)별 광고비로 매출을 예측해요. 입력 변수가 여러 개일 때는 X = df[['TV', 'Radio']]처럼 열 이름을 더 적어요. 우리 데이터에 '습도' 열을 지어내어 더하고(값 16개), 입력 변수를 기온과 습도 두 개로 하는 모델을 만들어 점수를 견줘 보세요." rows={8} />
   <Memo id="d25p2-challenge2" label="도전 2. 분류 모델도 같은 차례로 만들 수 있어요. from sklearn.neighbors import KNeighborsClassifier 로 불러와 model = KNeighborsClassifier(n_neighbors=3) 으로 만들고 fit과 predict를 써요. 24일차의 사과·배 데이터 가운데 12개를 골라(무게, 붉은 정도, 이름) 모델을 만들고, 무게 305g·붉은 정도 7.0인 과일을 판정시켜 보세요. 무게와 붉은 정도의 단위가 크게 다른 것이 판정에 어떤 영향을 줄지도 적어요." rows={9} />
 

@@ -1,0 +1,74 @@
+---
+// 학습·테스트 나누기 시뮬레이션(Ⅳ-02-2 2차시): 데이터(연습용, 공부 시간 → 단어 시험 점수 20명)를
+// test_size 와 random_state 로 나눠 학습 데이터로만 직선을 맞추고, 테스트 데이터로 점수(R²)를 본다.
+// 데이터 범위 밖(예: 120분)을 예측하면 100점을 넘는 등 믿기 어려운 값이 나오는 것도 본다.
+const { id = 'split', title = '시뮬레이션: 나누는 방법과 "어디까지 믿을지"' } = Astro.props;
+const DATA = [
+  [10, 36], [12, 42], [15, 41], [18, 50], [20, 47], [22, 55], [25, 52], [27, 60], [30, 58], [32, 63],
+  [35, 61], [37, 68], [40, 66], [42, 72], [45, 70], [48, 77], [50, 74], [53, 80], [56, 79], [60, 85],
+];
+---
+<div class="widget splitsim" data-split={id} data-data={JSON.stringify(DATA)}>
+  <p class="widget__q">{title}</p>
+  <div class="splitsim__ctl">
+    <label>test_size <select data-ts><option>0.2</option><option>0.3</option><option>0.5</option><option>0.8</option></select></label>
+    <label>random_state <select data-rs><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+    <label>예측할 공부 시간 <input type="range" min="0" max="150" step="5" value="30" data-x /> <b data-xv></b></label>
+  </div>
+  <pre class="splitsim__code" data-code></pre>
+  <canvas width="520" height="280" data-cv aria-label="학습 데이터와 테스트 데이터, 맞춘 직선"></canvas>
+  <div class="table-wrap"><table><tbody>
+    <tr><th>학습 / 테스트 개수</th><td data-n></td></tr>
+    <tr><th>학습 데이터 점수(R²)</th><td data-r2tr></td></tr>
+    <tr><th>테스트 데이터 점수 model.score()</th><td data-r2te></td></tr>
+    <tr><th>예측</th><td data-pred></td></tr>
+  </tbody></table></div>
+  <p class="fb" data-say aria-live="polite"></p>
+</div>
+
+<style is:global>
+  .splitsim__ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-bottom: 8px; font-size: 0.9rem; }
+  .splitsim__ctl input[type=range] { width: 170px; vertical-align: middle; }
+  .splitsim__code { margin: 0 0 8px; padding: 8px 10px; background: var(--code-bg, #222); color: #f3f4f6; border-radius: 6px; font-family: var(--mono, monospace); font-size: 0.82rem; white-space: pre-wrap; }
+  .splitsim canvas { width: 100%; max-width: 520px; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; margin-bottom: 8px; }
+  .splitsim td { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+
+<script>
+  function setup(root) {
+    const $ = (s) => root.querySelector(s), cv = $('[data-cv]'), g = cv.getContext('2d'), W = cv.width, H = cv.height, D = JSON.parse(root.dataset.data);
+    const L = 40, R = 12, T = 12, B = 30, X = (x) => L + (x / 150) * (W - L - R), Y = (y) => T + (1 - y / 150) * (H - T - B);
+    // random_state 마다 같은 순서로 섞기(간단한 의사 난수)
+    function shuffle(seed) { let s = seed * 9301 + 49297; const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280); const idx = D.map((_, i) => i); for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; } return idx; }
+    const fit = (P) => { const n = P.length, mx = P.reduce((a, p) => a + p[0], 0) / n, my = P.reduce((a, p) => a + p[1], 0) / n; let sxy = 0, sxx = 0; P.forEach(([x, y]) => { sxy += (x - mx) * (y - my); sxx += (x - mx) ** 2; }); const a = sxx ? sxy / sxx : 0; return [a, my - a * mx]; };
+    const r2 = (P, [a, b]) => { const my = P.reduce((s, p) => s + p[1], 0) / P.length; let u = 0, v = 0; P.forEach(([x, y]) => { u += (y - (a * x + b)) ** 2; v += (y - my) ** 2; }); return v ? 1 - u / v : 0; };
+    function update() {
+      const ts = +$('[data-ts]').value, rs = +$('[data-rs]').value, xq = +$('[data-x]').value; $('[data-xv]').textContent = xq + '분';
+      const idx = shuffle(rs), nte = Math.ceil(D.length * ts), te = idx.slice(0, nte).map((i) => D[i]), tr = idx.slice(nte).map((i) => D[i]);
+      const m = fit(tr), yq = m[0] * xq + m[1], lo = Math.min(...tr.map((p) => p[0])), hi = Math.max(...tr.map((p) => p[0]));
+      g.clearRect(0, 0, W, H); g.font = '11px sans-serif'; g.strokeStyle = '#eee'; g.fillStyle = '#666';
+      for (let v = 0; v <= 150; v += 30) { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), H - B); g.stroke(); g.fillText(v + '분', X(v) - 10, H - B + 14); g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - R, Y(v)); g.stroke(); g.fillText(String(v), 8, Y(v) + 4); }
+      g.strokeStyle = '#c0392b'; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(L, Y(100)); g.lineTo(W - R, Y(100)); g.stroke(); g.setLineDash([]); g.fillStyle = '#c0392b'; g.fillText('만점 100', W - 60, Y(100) - 4);
+      g.fillStyle = 'rgba(26,127,134,0.08)'; g.fillRect(X(lo), T, X(hi) - X(lo), H - T - B);
+      g.strokeStyle = '#333'; g.lineWidth = 2; g.beginPath(); g.moveTo(X(0), Y(m[1])); g.lineTo(X(150), Y(m[0] * 150 + m[1])); g.stroke(); g.lineWidth = 1;
+      tr.forEach(([x, y]) => { g.fillStyle = '#1a7f86'; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.fill(); });
+      te.forEach(([x, y]) => { g.strokeStyle = '#e67e22'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(x), Y(y), 5, 0, 7); g.stroke(); g.lineWidth = 1; });
+      g.fillStyle = '#8e44ad'; g.beginPath(); g.arc(X(xq), Y(Math.max(0, Math.min(150, yq))), 6, 0, 7); g.fill();
+      g.fillStyle = '#1a7f86'; g.fillText('● 학습', L + 6, T + 12); g.fillStyle = '#e67e22'; g.fillText('○ 테스트', L + 52, T + 12); g.fillStyle = '#8e44ad'; g.fillText('● 예측', L + 112, T + 12); g.fillStyle = '#1a7f86'; g.fillText('옅은 칸: 학습 데이터의 범위', L + 160, T + 12);
+      $('[data-code]').textContent = `X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=${ts}, random_state=${rs})\nmodel.fit(X_train, y_train)\nmodel.predict([[${xq}]])   # ${yq.toFixed(1)}점`;
+      $('[data-n]').textContent = `${tr.length}개 / ${te.length}개`;
+      const s1 = r2(tr, m), s2 = r2(te, m);
+      $('[data-r2tr]').textContent = s1.toFixed(3); $('[data-r2te]').textContent = s2.toFixed(3);
+      const out = xq < lo || xq > hi;
+      $('[data-pred]').textContent = `${xq}분 → ${yq.toFixed(1)}점${out ? ' (학습 데이터 범위 밖)' : ''}`;
+      $('[data-say]').textContent = yq > 100 ? `${xq}분이면 ${yq.toFixed(0)}점이라고 예측해요. 시험은 100점이 만점인데요! 직선은 데이터 범위 밖에서도 똑같이 뻗어 가지만, 실제로는 그렇지 않아요. 학습 데이터의 범위(${lo}~${hi}분) 안에서만 믿어요.`
+        : out ? `학습 데이터는 ${lo}~${hi}분뿐이에요. 그 밖의 예측은 데이터로 확인한 적이 없어서 믿기 어려워요.`
+        : ts >= 0.8 ? `학습 데이터가 ${tr.length}개뿐이라 직선이 데이터에 따라 크게 흔들려요. random_state를 바꿔 보세요.`
+        : `random_state를 바꾸면 어떤 점이 테스트로 가는지가 바뀌고, 점수도 조금씩 달라져요. 개수는 그대로예요(테스트 = 20 × ${ts} = ${te.length}개).`;
+    }
+    root.querySelectorAll('select,input').forEach((e) => e.addEventListener('input', update));
+    root.querySelectorAll('select').forEach((e) => e.addEventListener('change', update));
+    update();
+  }
+  document.querySelectorAll('[data-split]').forEach(setup);
+</script>
